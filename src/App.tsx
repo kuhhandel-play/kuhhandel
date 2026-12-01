@@ -1229,10 +1229,10 @@ function TablePreview() {
     const [rec, setRec] = useState<'idle' | 'rec'>('idle');
     const pick = (k: number) => { setN(k); setS(mockState(k)); };
     return <>
-        <div className="kt-prevbar">
+        {q ? null : <div className="kt-prevbar">
             <span>معاينة التصميم الجديد</span>
             {[3, 4, 5].map(k => <button key={k} type="button" className={'k-btn small' + (n === k ? ' primary' : '')} onClick={() => pick(k)}>{k} لاعبين</button>)}
-        </div>
+        </div>}
         <Game s={s} meIdx={0} dispatch={() => { }} online reacts={[]} onReact={() => { }} unreadChat={2}
             top={<div className="k-room"><span>لعبة أونلاين</span><span className="k-ok">متصل</span></div>}
             onChat={() => { }} onVoice={() => setRec(rec === 'rec' ? 'idle' : 'rec')} voiceRec={rec} voiceSecs={7} />
