@@ -2704,6 +2704,31 @@ body {
   min-height: 186px;
   margin: 0;
 }
+.kt-felt.is-tappable {
+  cursor: pointer;
+}
+.kt-felt.is-tappable .k-deck {
+  filter: drop-shadow(0 0 10px rgba(244, 215, 139, .55));
+}
+.kt-tap {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 800;
+  color: #2b1f05;
+  background:
+    linear-gradient(
+      180deg,
+      #f6dc8e,
+      #dcae42);
+  border: 1px solid #fff3c4;
+  border-radius: 999px;
+  padding: 3px 12px;
+  z-index: 3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
 .kt-felt {
   position: absolute;
   inset: 22px 76px 8px 76px;

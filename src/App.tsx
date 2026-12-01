@@ -465,7 +465,13 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
         {TABLE_VIEW ? <>
             <div className={'kt-table n' + opps.length + (['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || ((s.phase as any).t === 'turn' && s.deck.length > 0) ? ' has-bid' : '')}>
-                <div className="kt-felt"><LotCenter s={s} /></div>
+                <div className={'kt-felt' + (s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? ' is-tappable' : '')}
+                    onClick={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? () => dispatch({ type: 'auction' }) : undefined}
+                    role={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? 'button' : undefined}
+                    aria-label={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? 'دوس على الكارت عشان تبيعه' : undefined}>
+                    <LotCenter s={s} />
+                    {s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? <span className="kt-tap">دوس على الكارت</span> : null}
+                </div>
                 {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
