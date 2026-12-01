@@ -167,9 +167,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         }
         return <div className="k-panel">
             <h3>دورك. اختار:</h3>
-            {s.deck.length
-                ? <p className="k-hint k-taphint">دوس على الكارت اللي في نص الترابيزة عشان تكشفه وتبدأ الهندلة</p>
-                : <p className="k-hint">مفيش كروت باقية في السوق.</p>}
+            {s.deck.length ? null : <p className="k-hint">مفيش كروت باقية في السوق.</p>}
             {trades.length ? <><p className="k-hint">أو كوهاندل مع لاعب عنده نفس الحيوان:</p>
                 <div className="k-col">{Array.from(new Set(trades.map(t => t.animal))).map(an => { const owners = trades.filter(t => t.animal === an); return <div key={an} className="k-tradegrp">
                     <span className="k-tc-pic"><Pic a={an} /><s className="k-val">{ANIMALS[an].v}</s></span>
@@ -472,8 +470,13 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     role={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? 'button' : undefined}
                     aria-label={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? 'دوس على الكارت عشان تبيعه' : undefined}>
                     <LotCenter s={s} />
-                    {s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? <span className="kt-tap">دوس على الكارت</span> : null}
                 </div>
+                    {(() => { const ph = s.phase as any;
+                        if (ph.t === 'turn' && s.deck.length > 0) return <div className="kt-status" role="status"><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على ' + s.players[s.turn].name}</small><b>{s.turn === meIdx ? 'دوس على الكارت عشان تبيع' : 'بيكشف كارت'}</b></div>;
+                        if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
+                        const sellerName = s.players[ph.seller].name;
+                        const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' هندل بـ ' + ph.high.amt : 'لسه محدش هندل') : '🤫 هندلات سرية') : s.players[ph.buyer].name + ' أعلى سعر';
+                        return <div className="kt-status" role="status"><small>🪙 البايع (الفلوس بتروحله): <u>{sellerName}</u></small><b>{line}</b></div>; })()}
                 {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
@@ -482,12 +485,6 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 </div>)}
             </div>
             <div className="kt-side">
-            {(() => { const ph = s.phase as any;
-                if (ph.t === 'turn' && s.deck.length > 0) return <div className="kt-bid" role="status"><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على'}</small><b>{s.turn === meIdx ? 'جاهز للبيع والهندلة' : s.players[s.turn].name + ' هيكشف كارت'}</b></div>;
-                if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
-                const sellerName = s.players[ph.seller].name;
-                const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' هندل بـ ' + ph.high.amt : 'لسه محدش هندل') : '🤫 هندلات سرية') : '🪙 ' + s.players[ph.buyer].name + ' أعلى سعر';
-                return <div className="kt-bid" role="status"><small>🪙 البايع (الفلوس بتروحله): <u>{sellerName}</u></small><b>{line}</b></div>; })()}
             <div className={'kt-me' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-menm"><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b></span></div>

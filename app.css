@@ -2710,6 +2710,56 @@ body {
 .kt-felt.is-tappable .k-deck {
   filter: drop-shadow(0 0 10px rgba(244, 215, 139, .55));
 }
+.kt-status {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: calc(100% - 24px);
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 12px;
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      180deg,
+      #f6dc8e,
+      #dcae42);
+  border: 2px solid #fff3c4;
+  color: #2b1f05;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .5);
+  text-align: center;
+  z-index: 3;
+}
+.kt-status small {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  opacity: .92;
+}
+.kt-status small u {
+  text-decoration: none;
+  font-weight: 900;
+}
+.kt-status b {
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .kt-status {
+    padding: 4px 10px;
+  }
+  .kt-status small {
+    font-size: 11px;
+  }
+  .kt-status b {
+    font-size: 16px;
+  }
+}
 .k-taphint {
   font-size: 15px;
   font-weight: 800;
