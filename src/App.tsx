@@ -308,7 +308,7 @@ function LotCenter({ s }: { s: S }) {
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
 
-function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number }) {
+function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
     const who = actor(s);
     const me = s.players[meIdx];
     const nP = s.players.length;
@@ -401,6 +401,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         </header>
         {onChat ? <button type="button" className="k-chatfab" aria-label="افتح الشات" title="الشات" onClick={onChat}>💬{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
         {onVoice ? <button type="button" className={'k-voicefab' + (voiceRec === 'rec' || callOn ? ' is-rec' : '')} aria-label={voiceRec === 'rec' ? 'وقف التسجيل وابعت' : callOn ? 'اقفل المكالمة الصوتية' : 'مكالمة صوت مباشرة مع اللاعبين'} title={callOn ? 'اقفل المكالمة' : 'مكالمة صوت مباشرة'} disabled={voiceRec === 'sending'} onClick={onVoice}>{voiceRec === 'rec' ? `⏹ ${voiceSecs || 0}` : voiceRec === 'sending' ? '⏳' : callOn ? '📞 ' + (callPeers || 0) : '📞'}</button> : null}
+        {callOn && onCallMute ? <button type="button" className={'k-mutfab' + (callMuted ? ' is-off' : '')} aria-label={callMuted ? 'شغّل المايك' : 'اكتم المايك'} title={callMuted ? 'شغّل المايك' : 'اكتم المايك'} onClick={onCallMute}>{callMuted ? '🔇' : '🎙️'}</button> : null}
         <ReactBubbles list={reacts || []} />
         {top}
         {result ? <div className={'k-result ' + (result.won ? 'is-win' : 'is-lose')} role="dialog" aria-label="نتيجة اللعبة">
@@ -625,11 +626,18 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const dead = useRef(false);
     const [live, setLive] = useState(false);
     const [livePeers, setLivePeers] = useState(0);
+    const [liveMuted, setLiveMuted] = useState(false);
     const liveRef = useRef<ReturnType<typeof makeLiveCall> | null>(null);
+    const toggleMute = () => {
+        const lc = liveRef.current;
+        if (!lc || !lc.active) return;
+        lc.setMuted(!lc.muted);
+        setLiveMuted(lc.muted);
+    };
     const toggleCall = async () => {
         if (liveRef.current && liveRef.current.active) {
             liveRef.current.stop(); liveRef.current = null;
-            setLive(false); setLivePeers(0);
+            setLive(false); setLivePeers(0); setLiveMuted(false);
             return;
         }
         const st = sRef.current;
@@ -645,7 +653,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
             await lc.start();
             setLive(true);
         } catch (e: any) {
-            liveRef.current = null; setLive(false);
+            liveRef.current = null; setLive(false); setLiveMuted(false);
             const n = e && e.name;
             setChatNote(n === 'NotAllowedError' || n === 'SecurityError'
                 ? 'المتصفح رفض المايك. اسمح بالوصول للمايك من إعدادات المتصفح وجرب تاني.'
@@ -976,7 +984,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         <button type="button" className="k-btn" onClick={onExit}>رجوع</button></div></div>;
     const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
     const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
-    return <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { const d = document.querySelector('.k-chat-box') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} bottom={<>
+    return <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { const d = document.querySelector('.k-chat-box') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
         <ChatBox msgs={msgs} me={pid} unread={unread} onOpen={o => { chatOpen.current = o; if (o) setUnread(0); }}
             onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote} others={chatOthers} />
         {away.length ? <details className="k-rules"><summary>لو حد فصل أو وقّف اللعبة</summary>
