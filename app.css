@@ -3818,20 +3818,20 @@ body {
   }
 }
 .kt-bid {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 0;
-  width: calc(100% - 150px);
-  max-width: 360px;
-  min-height: 40px;
+  position: static;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 50px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding: 3px 12px;
-  border-radius: 14px;
+  gap: 1px;
+  padding: 6px 12px;
+  margin: 0 0 3px;
+  border-radius: 16px;
   background:
     linear-gradient(
       180deg,
@@ -3839,19 +3839,19 @@ body {
       #dcae42);
   border: 2px solid #fff3c4;
   color: #2b1f05;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, .45);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .5);
   text-align: center;
   z-index: 2;
 }
 .kt-bid small {
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.15;
-  opacity: .85;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  opacity: .9;
 }
 .kt-bid b {
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 22px;
+  font-weight: 900;
   line-height: 1.2;
 }
 .kt-table.has-bid .kt-felt .k-bidchip {
@@ -3887,16 +3887,14 @@ body {
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .kt-bid {
-    min-height: 34px;
-    padding: 2px 10px;
-    width: calc(100% - 170px);
-    max-width: 290px;
+    min-height: 40px;
+    padding: 4px 10px;
   }
   .kt-bid small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .kt-bid b {
-    font-size: 16px;
+    font-size: 18px;
   }
   .k-app.kt .kt-table.has-bid .kt-felt {
     bottom: 46px;
