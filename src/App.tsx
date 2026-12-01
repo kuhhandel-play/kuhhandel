@@ -167,7 +167,9 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         }
         return <div className="k-panel">
             <h3>دورك. اختار:</h3>
-            <button type="button" className="k-btn primary" disabled={!s.deck.length} onClick={() => dispatch({ type: 'auction' })}>اكشف كارت وابدأ هندلة</button>
+            {s.deck.length
+                ? <p className="k-hint k-taphint">دوس على الكارت اللي في نص الترابيزة عشان تكشفه وتبدأ الهندلة</p>
+                : <p className="k-hint">مفيش كروت باقية في السوق.</p>}
             {trades.length ? <><p className="k-hint">أو كوهاندل مع لاعب عنده نفس الحيوان:</p>
                 <div className="k-col">{Array.from(new Set(trades.map(t => t.animal))).map(an => { const owners = trades.filter(t => t.animal === an); return <div key={an} className="k-tradegrp">
                     <span className="k-tc-pic"><Pic a={an} /><s className="k-val">{ANIMALS[an].v}</s></span>

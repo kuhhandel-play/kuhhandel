@@ -2710,6 +2710,16 @@ body {
 .kt-felt.is-tappable .k-deck {
   filter: drop-shadow(0 0 10px rgba(244, 215, 139, .55));
 }
+.k-taphint {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffe9a8;
+  background: rgba(244, 215, 139, .12);
+  border: 1px solid rgba(244, 215, 139, .35);
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: center;
+}
 .kt-tap {
   position: absolute;
   bottom: 8px;
