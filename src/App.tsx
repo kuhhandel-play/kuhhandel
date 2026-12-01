@@ -413,8 +413,12 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         </div> : null}
         {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
         {TABLE_VIEW ? <>
-            <div className={'kt-table n' + opps.length}>
+            <div className={'kt-table n' + opps.length + ((s.phase as any).t === 'auction' || (s.phase as any).t === 'sellerChoice' || (s.phase as any).t === 'buyerChoice' ? ' has-bid' : '')}>
                 <div className="kt-felt"><LotCenter s={s} /></div>
+                {(() => { const ph = s.phase as any; if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
+                    const sellerName = s.players[ph.seller].name;
+                    const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' زايد بـ ' + ph.high.amt : 'لسه محدش زايد') : '🤫 مزايدات سرية') : '🪙 ' + s.players[ph.buyer].name + ' هو أعلى مزايد';
+                    return <div className="kt-bid" role="status"><small>البايع: {sellerName}</small><b>{line}</b></div>; })()}
                 {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{s.turn === i ? <em>دوره</em> : null}</div>
                     <div className="kt-smeta">💵 {p.money.length}{online && !p.human ? ' • 🤖' : ''}</div>
