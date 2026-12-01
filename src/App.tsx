@@ -388,7 +388,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         }
         if (w === meIdx && pw !== meIdx) setTimeout(() => { play('turn'); if (s.phase.t === 'turn') say('my_turn'); }, 250);
     }, [s]);
-    return <div className={"k-app k-game" + (onChat ? " has-fabs" : "")} dir="rtl" lang="ar" onClickCapture={e => { if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
+    return <div className={"k-app k-game" + (onChat ? " has-fabs" : "") + (TABLE_VIEW ? " kt" : "")} dir="rtl" lang="ar" onClickCapture={e => { if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
         <header className="k-head">
             <div className="k-head-right">
                 {onLeave ? <button type="button" className="k-exit" aria-label="خروج من اللعبة" onClick={() => { if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕ خروج</button> : null}
@@ -421,6 +421,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <Badges animals={p.animals} />
                 </div>)}
             </div>
+            <div className="kt-side">
             <div className={'kt-me' + (who === meIdx ? ' is-turn' : '')}>
                 <div className="kt-menm"><span className="k-av big">{av(meIdx)}</span><b>{me.name}</b>{s.turn === meIdx ? <em>دورك</em> : null}
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b></span></div>
@@ -432,7 +433,8 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
             <p className="kt-msg" role="status">{s.msg}</p>
             <div className="kt-act"><Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></div>
-            <div className="k-down">
+            </div>
+            <div className="k-down kt-down">
                 {bottom}
                 <details className="k-log"><summary>اللي حصل</summary><ol>{s.log.slice(0, 6).map((l, i) => <li key={i}>{l}</li>)}</ol></details>
                 <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
@@ -1220,8 +1222,10 @@ function mockState(n: number): S {
 }
 
 function TablePreview() {
-    const [n, setN] = useState(3);
-    const [s, setS] = useState<S>(() => mockState(3));
+    const q = /[?&]n=([345])/.exec(location.search);
+    const start = q ? Number(q[1]) : 3;
+    const [n, setN] = useState(start);
+    const [s, setS] = useState<S>(() => mockState(start));
     const [rec, setRec] = useState<'idle' | 'rec'>('idle');
     const pick = (k: number) => { setN(k); setS(mockState(k)); };
     return <>
