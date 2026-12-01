@@ -921,3 +921,8 @@ body { background: #06301f; }
 .kt-rv-win { font-size: 22px; font-weight: 800; color: #7fe0a4; }
 .kt-rv-hint { opacity: .6; font-size: 12px; }
 @media (orientation: landscape) and (max-height: 520px) { .kt-rv-card { padding: 8px; gap: 4px; } .kt-rv-title { font-size: 16px; } .kt-rv-an { font-size: 17px; } .kt-rv-an span { font-size: 28px; } .kt-rv-side b { font-size: 16px; } .kt-rv-win { font-size: 17px; } }
+
+/* in-table bid line during the هندلة (the big box lives above his money box) */
+.kt-status.kt-status-bid { width: auto; max-width: calc(100% - 20px); flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 4px 14px; border-radius: 999px; min-height: 0; }
+.kt-status.kt-status-bid b { font-size: 16px; font-weight: 900; line-height: 1.25; }
+@media (orientation: landscape) and (max-height: 520px) { .kt-status.kt-status-bid b { font-size: 13px; } }
