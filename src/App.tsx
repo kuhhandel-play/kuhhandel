@@ -417,7 +417,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 <div className="kt-felt"><LotCenter s={s} /></div>
                 {(() => { const ph = s.phase as any; if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
                     const sellerName = s.players[ph.seller].name;
-                    const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' زايد بـ ' + ph.high.amt : 'لسه محدش زايد') : '🤫 مزايدات سرية') : '🪙 ' + s.players[ph.buyer].name + ' هو أعلى مزايد';
+                    const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' زايد بـ ' + ph.high.amt : 'لسه محدش زايد') : '🤫 مزايدات سرية') : '🪙 ' + s.players[ph.buyer].name + ' أعلى سعر';
                     return <div className="kt-bid" role="status"><small>البايع: {sellerName}</small><b>{line}</b></div>; })()}
                 {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{s.turn === i ? <em>دوره</em> : null}</div>
@@ -502,8 +502,10 @@ function useLeaveGuard(active: boolean) {
 }
 
 function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resume?: S }) {
-    const mk = () => newGame(['أنت', ...pickBots(n)]);
-    const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? mk() : reduce(st, a), undefined, () => resume || mk());
+    const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? newGame(a.names) : reduce(st, a), undefined, () => resume || newGame(['أنت', ...pickBots(n)]));
+    const [sure, setSure] = useState(false);
+    useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 4000); return () => clearTimeout(t); }, [sure]);
+    const newRound = () => { if (s.phase.t !== 'over' && !sure) { setSure(true); return; } setSure(false); dispatch0({ type: 'reset', names: ['أنت', ...pickBots(n)] } as any); };
     const dispatch = dispatch0 as (a: any) => void;
     useLeaveGuard(s.phase.t !== 'over');
     useEffect(() => { try { if (s.phase.t === 'over') clearSaved(); else localStorage.setItem(SAVE_KEY, JSON.stringify({ s, n })); } catch { /* ignore */ } }, [s]);
@@ -527,7 +529,7 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
             setTimeout(() => pushReact(nm, REACTS[Math.floor(Math.random() * REACTS.length)]), 1300);
         }
     };
-    return <Game s={s} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={() => dispatch({ type: 'reset' })}>ابدأ لعبة جديدة</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />;
+    return <Game s={s} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>{sure ? 'متأكد؟ اللعبة الحالية هتتلغي، دوس تاني' : 'ابدأ لعبة جديدة'}</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />;
 }
 
 type Lobby = { pid: string; name: string }[];
