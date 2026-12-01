@@ -180,6 +180,7 @@ function startAuction(s: S) {
 // sealed bids: each player secretly puts an amount, then all are revealed together.
 // The highest wins. A tie for the highest is settled by a random draw among the tied players.
 export const SEALED_AFTER = 3;
+function notesAr(n: number) { return n === 1 ? 'ورقة واحدة' : n === 2 ? 'ورقتين' : n >= 3 && n <= 10 ? n + ' ورقات' : n + ' ورقة'; }
 function advanceAuction(s: S) {
     const ph = s.phase as Extract<Phase, { t: 'auction' }>;
     const len = ph.order.length;
@@ -196,12 +197,13 @@ function submitBid(s: S, amt: number) {
     if (ph.i + 1 < ph.order.length) { ph.i++; return; }
     const entries = ph.order.map(p => ({ p, amt: ph.sealed[p] || 0 }));
     const best = Math.max(...entries.map(e => e.amt));
-    // secrecy: the reveal names the winner only, never an amount and never how many notes anyone put in
-    if (best <= 0) { ph.high = null; say(s, `الهندلات اتكشفت. محدش زايد.`); return endAuction(s); }
+    // secrecy: counts are shown, amounts never are
+    const counts = ph.order.map(p => `${s.players[p].name} ${notesAr(ph.sealed[p] || 0)}`).join(' • ');
+    if (best <= 0) { ph.high = null; say(s, `الهندلات اتكشفت: ${counts}. محدش زايد.`); return endAuction(s); }
     const tied = entries.filter(e => e.amt === best);
     const win = tied[Math.floor(rnd() * tied.length)];
     ph.high = { p: win.p, amt: best };
-    say(s, `أعلى سعر كان من ${s.players[win.p].name}.` + (tied.length > 1 ? ' تعادل، والقرعة وقعت عليه.' : ''));
+    say(s, `الهندلات اتكشفت: ${counts}. أعلى سعر كان من ${s.players[win.p].name}.` + (tied.length > 1 ? ' تعادل، والقرعة وقعت عليه.' : ''));
     endAuction(s);
 }
 function endAuction(s: S) {

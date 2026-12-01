@@ -896,6 +896,10 @@ body { background: #06301f; }
 .kt-rv-side { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-radius: 14px; background: rgba(255,255,255,.07); border: 2px solid transparent; }
 .kt-rv-side.win { border-color: #7fe0a4; background: rgba(127,224,164,.18); }
 .kt-rv-side b { font-size: 20px; } .kt-rv-side small { font-size: 12px; opacity: .75; } .kt-rv-side i { font-style: normal; font-size: 16px; font-weight: 700; color: #f4d78b; }
+.kt-rv-cnt { font-size: 13px; font-weight: 700; color: #f4d78b; }
+.kt-backs { display: inline-flex; flex-wrap: wrap; gap: 2px; vertical-align: middle; margin: 0 3px; }
+.kt-back { width: 10px; height: 15px; border-radius: 2px; border: 1px solid #f0d9a8; background: repeating-linear-gradient(45deg, #7d1616 0 2px, #b32d2d 2px 4px); box-shadow: 0 1px 1px rgba(0,0,0,.45); }
+.kt-back-more { font-size: 12px; font-weight: 800; color: #f4d78b; align-self: center; }
 .kt-rv-vs { align-self: center; font-weight: 800; opacity: .8; }
 .kt-rv-win { font-size: 22px; font-weight: 800; color: #7fe0a4; }
 .kt-rv-hint { opacity: .6; font-size: 12px; }
