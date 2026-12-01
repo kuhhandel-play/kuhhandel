@@ -435,7 +435,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
                 </div>
             </div>
-            <p className="kt-msg" role="status">{s.msg}</p>
+            {['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) ? null : <p className="kt-msg" role="status">{s.msg}</p>}
             <div className="kt-act"><Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></div>
             </div>
             <div className="k-down kt-down">
@@ -533,7 +533,7 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
 type Lobby = { pid: string; name: string }[];
 
 type Msg = { id: string; pid: string; name: string; text?: string; audio?: string; dur?: number; at: number; to?: string[] };
-const REACTS = ['👍', '😂', '😮', '😭', '😡', '🎉'];
+const REACTS = ['👍', '😂', '😮', '😭', '😡', '🎉', '👏', '🔥', '😎', '🤔'];
 type Bub = { id: string; name: string; emoji: string };
 
 function ReactBubbles({ list }: { list: Bub[] }) {

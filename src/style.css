@@ -866,3 +866,10 @@ body { background: #06301f; }
   .k-app.kt .kt-table.has-bid .kt-felt { bottom: 46px; }
 }
 .k-app.kt:not(.has-fabs) .kt-me .k-hint, .k-app.kt .kt-me .kt-menm + .k-hint { margin: 0; }
+/* emoji row directly under the money line */
+.k-app.kt:not(.has-fabs) .kt-me { display: grid; grid-template-columns: minmax(0,1fr); grid-template-areas: "nm" "emo" "cards" "money"; gap: 3px; align-items: stretch; }
+.k-app.kt:not(.has-fabs) .kt-me .kt-moneylow { display: contents; }
+.k-app.kt:not(.has-fabs) .kt-me .k-reactrow { grid-area: emo; justify-self: stretch; min-width: 0; width: 100%; gap: 0; padding: 1px 3px; }
+.k-app.kt:not(.has-fabs) .kt-me .k-reactrow button { min-width: 0; min-height: 24px; font-size: 16px; padding: 0; }
+.k-app.kt:not(.has-fabs) .kt-me .k-chips { grid-area: money; }
+@media (orientation: landscape) and (max-height: 520px) { .k-app.kt:not(.has-fabs) .kt-me .k-reactrow button { font-size: 12.5px; min-height: 20px; } }
