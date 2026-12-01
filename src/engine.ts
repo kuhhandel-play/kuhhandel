@@ -1,0 +1,485 @@
+export const ANIMALS = [
+    { n: 'ديك', v: 10, e: '🐓' },
+    { n: 'وزة', v: 40, e: '🦆' },
+    { n: 'قطة', v: 90, e: '🐈' },
+    { n: 'كلب', v: 160, e: '🐕' },
+    { n: 'خروف', v: 250, e: '🐑' },
+    { n: 'معزة', v: 350, e: '🐐' },
+    { n: 'حمار', v: 500, e: '🫏' },
+    { n: 'أسد', v: 650, e: '🦁' },
+    { n: 'بقرة', v: 800, e: '🐄' },
+    { n: 'حصان', v: 1000, e: '🐎' },
+];
+const BOT_POOL = ['عم سيد', 'الحاجة نعيمة', 'أبو عمر', 'الأستاذ كمال', 'ست هدى', 'عم فتحي', 'سمير', 'منى', 'خالد', 'نادية', 'أبو علي', 'الحاج منصور', 'ليلى', 'هشام', 'تيتة سعاد', 'كابتن رامي', 'دكتور ياسر', 'أم كريم', 'عم عبده', 'شيماء'];
+export function pickBots(n: number, avoid: string[] = []): string[] {
+    const p = BOT_POOL.filter(x => !avoid.includes(x));
+    for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    return p.slice(0, n);
+}
+export const DONKEY = 6;
+export const DONKEY_PAY = [50, 100, 200, 500];
+export const MONEY_VALUES = [0, 10, 50, 100, 200, 500];
+
+export type P = { name: string; human: boolean; money: number[]; animals: number[] };
+export type Phase =
+    | { t: 'turn' }
+    | { t: 'auction'; animal: number; seller: number; order: number[]; i: number; high: { p: number; amt: number } | null; pass: number; limits: Record<number, number>; sealed: Record<number, number>; mode: 'open' | 'sealed' }
+    | { t: 'sellerChoice'; animal: number; seller: number; buyer: number; amt: number; raises?: number }
+    | { t: 'buyerChoice'; animal: number; seller: number; buyer: number; amt: number; raises: number }
+    | { t: 'trade'; c: number; d: number; animal: number; qty: number; offer: number[]; round: number; stage: 'defend' | 'rebid' }
+    | { t: 'over' };
+export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number };
+export type Action =
+    | { type: 'auction' }
+    | { type: 'bid'; amt: number }
+    | { type: 'pass' }
+    | { type: 'sellerBuy' }
+    | { type: 'sellerTake' }
+    | { type: 'buyerAccept' }
+    | { type: 'buyerRaise'; amt: number }
+    | { type: 'challenge'; d: number; animal: number; offer: number[] }
+    | { type: 'accept' }
+    | { type: 'counter'; offer: number[] }
+    | { type: 'rebid'; offer: number[] };
+
+export const MAX_RAISES = 3;
+export const sum = (m: number[]) => m.reduce((a, b) => a + b, 0);
+const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+const rnd = Math.random;
+function shuffle<T>(a: T[]): T[] {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+}
+const sortMoney = (m: number[]) => m.sort((a, b) => a - b);
+
+export function newGame(names?: string[], humans?: boolean[]): S {
+    const deck = shuffle(Array.from({ length: 40 }, (_, i) => Math.floor(i / 4)));
+    const nm = names ?? ['أنت', ...pickBots(3)];
+    const players: P[] = nm.map((name, i) => ({ name, human: humans ? humans[i] : i === 0, money: [0, 0, 10, 10, 10, 10, 50], animals: Array(10).fill(0) }));
+    const turn = Math.floor(rnd() * nm.length);
+    return { sold: players.map(() => 0), players, deck, turn, donkeys: 0, phase: { t: 'turn' }, log: [], msg: `اللعبة بدأت. الدور على ${players[turn].name}.`, emptyTurns: 0 };
+}
+
+function say(s: S, t: string) { s.log = [t, ...s.log].slice(0, 40); s.msg = t; }
+
+// pick cards from `from` worth at least amt with the smallest overpay
+function pickPayment(money: number[], amt: number): number[] {
+    const cards = money.filter(v => v > 0);
+    let reach = new Map<number, number[]>([[0, []]]);
+    for (let i = 0; i < cards.length; i++) {
+        const next = new Map(reach);
+        reach.forEach((idx, sm) => {
+            const ns = sm + cards[i];
+            if (!next.has(ns)) next.set(ns, [...idx, i]);
+        });
+        reach = next;
+    }
+    let best = -1;
+    reach.forEach((_, sm) => { if (sm >= amt && (best < 0 || sm < best)) best = sm; });
+    if (best < 0) return cards;
+    return (reach.get(best) || []).map(i => cards[i]);
+}
+function removeCards(m: number[], cards: number[]) {
+    for (const c of cards) { const i = m.indexOf(c); if (i >= 0) m.splice(i, 1); }
+}
+function owns(money: number[], cards: number[]): boolean {
+    const pool = money.slice();
+    for (const v of cards) { const i = pool.indexOf(v); if (i < 0) return false; pool.splice(i, 1); }
+    return true;
+}
+function transfer(s: S, from: number, to: number, cards: number[]) {
+    removeCards(s.players[from].money, cards);
+    s.players[to].money.push(...cards);
+    sortMoney(s.players[to].money);
+}
+function pay(s: S, from: number, to: number, amt: number): number {
+    const cards = pickPayment(s.players[from].money, amt);
+    transfer(s, from, to, cards);
+    return sum(cards);
+}
+
+export function validTrades(s: S, c: number) {
+    const out: { d: number; animal: number; qty: number }[] = [];
+    // duels open up only once every player has put at least 3 animals up for sale
+    if (!(s.sold || []).length || !s.sold.every(x => x >= SEALED_AFTER)) return out;
+    for (let d = 0; d < s.players.length; d++) {
+        if (d === c) continue;
+        for (let a = 0; a < 10; a++) {
+            const cc = s.players[c].animals[a], dd = s.players[d].animals[a];
+            if (cc > 0 && dd > 0 && cc < 4 && dd < 4) out.push({ d, animal: a, qty: cc === 2 && dd === 2 ? 2 : 1 });
+        }
+    }
+    return out;
+}
+
+export function scores(s: S) {
+    return s.players.map(p => {
+        let pts = 0, q = 0;
+        p.animals.forEach((n, a) => { if (n === 4) { pts += ANIMALS[a].v; q++; } });
+        return { pts: pts * q, quartets: q, base: pts };
+    });
+}
+
+function endTurn(s: S) {
+    const done = ANIMALS.every((_, a) => s.players.some(p => p.animals[a] === 4));
+    if (done) return finish(s);
+    if (s.deck.length === 0) {
+        s.emptyTurns++;
+        if (s.emptyTurns > 14) return finish(s);
+    }
+    const n = s.players.length;
+    for (let k = 1; k <= n; k++) {
+        const nxt = (s.turn + k) % n;
+        if (s.deck.length > 0 || validTrades(s, nxt).length > 0) {
+            s.turn = nxt;
+            s.phase = { t: 'turn' };
+            return;
+        }
+    }
+    finish(s);
+}
+function finish(s: S) {
+    s.phase = { t: 'over' };
+    const sc = scores(s);
+    const best = Math.max(...sc.map(x => x.pts));
+    const winners = s.players.filter((_, i) => sc[i].pts === best).map(p => p.name).join(' و ');
+    say(s, `خلصت اللعبة. الفايز: ${winners} (${best} نقطة).`);
+}
+
+function startAuction(s: S) {
+    const card = s.deck.shift() as number;
+    const seller = s.turn;
+    const n = s.players.length;
+    if (card === DONKEY) {
+        const amt = DONKEY_PAY[Math.min(s.donkeys, 3)];
+        s.donkeys++;
+        s.players.forEach(p => { p.money.push(amt); sortMoney(p.money); });
+        say(s, `اتكشف حمار! كل لاعب خد ${amt} من البنك.`);
+    }
+    const all = Array.from({ length: n - 1 }, (_, k) => (seller + 1 + k) % n);
+    // sealed rounds: only players who already hold this animal bid (secretly); with fewer than 2 such owners the round stays an open auction among everyone
+    if (!s.sold) s.sold = s.players.map(() => 0);
+    // every auction is an open auction among everyone; secret bids exist only in duels
+    const mode: 'open' | 'sealed' = 'open';
+    const order = all;
+    const limits: Record<number, number> = {};
+    order.forEach(p => {
+        const pl = s.players[p];
+        if (pl.human) return;
+        let base = ANIMALS[card].v * (0.45 + rnd() * 0.6);
+        if (pl.animals[card] >= 2) base *= 1.7;
+        base = Math.max(base, 10 + rnd() * 30);
+        limits[p] = Math.round(Math.min(base, sum(pl.money) * 0.85) / 10) * 10;
+    });
+    s.sold[seller]++;
+    s.phase = { t: 'auction', animal: card, seller, order, i: 0, high: null, pass: 0, limits, sealed: {}, mode };
+    say(s, `${s.players[seller].name} كشف ${ANIMALS[card].e} ${ANIMALS[card].n} للمزاد.`);
+}
+
+// sealed bids: each player secretly puts an amount, then all are revealed together.
+// The highest wins. A tie for the highest is settled by a random draw among the tied players.
+export const SEALED_AFTER = 3;
+function advanceAuction(s: S) {
+    const ph = s.phase as Extract<Phase, { t: 'auction' }>;
+    const len = ph.order.length;
+    if (ph.high ? ph.pass >= len - 1 : ph.pass >= len) return endAuction(s);
+    let i = ph.i;
+    do { i = (i + 1) % len; } while (ph.high && ph.order[i] === ph.high.p);
+    ph.i = i;
+}
+function submitBid(s: S, amt: number) {
+    const ph = s.phase as Extract<Phase, { t: 'auction' }>;
+    const bidder = ph.order[ph.i];
+    ph.sealed[bidder] = Math.max(0, Math.floor(amt));
+    say(s, `${s.players[bidder].name} حط مزايدته السرية.`);
+    if (ph.i + 1 < ph.order.length) { ph.i++; return; }
+    const entries = ph.order.map(p => ({ p, amt: ph.sealed[p] || 0 }));
+    const best = Math.max(...entries.map(e => e.amt));
+    // secrecy: the reveal names the winner only, never an amount and never how many notes anyone put in
+    if (best <= 0) { ph.high = null; say(s, `المزايدات اتكشفت. محدش زايد.`); return endAuction(s); }
+    const tied = entries.filter(e => e.amt === best);
+    const win = tied[Math.floor(rnd() * tied.length)];
+    ph.high = { p: win.p, amt: best };
+    say(s, `أعلى مزايدة كانت من ${s.players[win.p].name}.` + (tied.length > 1 ? ' تعادل، والقرعة وقعت عليه.' : ''));
+    endAuction(s);
+}
+function endAuction(s: S) {
+    const ph = s.phase as Extract<Phase, { t: 'auction' }>;
+    const a = ANIMALS[ph.animal];
+    if (!ph.high) {
+        s.players[ph.seller].animals[ph.animal]++;
+        say(s, `ولا حد زايد. ${s.players[ph.seller].name} خد ${a.e} ${a.n} ببلاش.`);
+        return endTurn(s);
+    }
+    s.phase = { t: 'sellerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.high.p, amt: ph.high.amt };
+    say(s, `أعلى مزايدة من ${s.players[ph.high.p].name}. ${s.players[ph.seller].name} يختار.`);
+}
+
+function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[] | null) {
+    const { c, d, animal } = ph;
+    // safety net: a duel can never move more animals than both sides actually hold
+    const qty = Math.min(ph.qty, s.players[c].animals[animal], s.players[d].animals[animal]);
+    if (qty <= 0) { say(s, `الكوهاندل اتلغى، الحيوان مش موجود عند الطرفين.`); return endTurn(s); }
+    const A = ANIMALS[animal];
+    const nm = (i: number) => s.players[i].name;
+    const sc = sum(ph.offer);
+    let winner = c;
+    if (offerD === null) {
+        // accepted: the challenger takes the animal and pays his own hidden offer to the defender
+        transfer(s, c, d, ph.offer);
+        say(s, `${nm(d)} قبل عرض ${nm(c)} وسلّم ${qty} ${A.n} ${A.e}.`);
+    } else {
+        const sd = sum(offerD);
+        winner = sd > sc ? d : c;
+        const loser = winner === c ? d : c;
+        // only the winner pays: his own hidden notes go to the other player, the loser keeps every note he put in
+        if (winner === c) transfer(s, c, d, ph.offer);
+        else transfer(s, d, c, offerD);
+        say(s, `${nm(winner)} كسب ${qty} ${A.n} ${A.e} من ${nm(loser)}.`);
+    }
+    const loserIdx = winner === c ? d : c;
+    s.players[loserIdx].animals[animal] -= qty;
+    s.players[winner].animals[animal] += qty;
+    endTurn(s);
+}
+
+export function reduce(prev: S, act: Action): S {
+    const s = clone(prev);
+    const ph = s.phase;
+    const nm = (i: number) => s.players[i].name;
+    switch (act.type) {
+        case 'auction':
+            if (ph.t === 'turn' && s.deck.length > 0) startAuction(s);
+            break;
+        case 'bid':
+            if (ph.t === 'auction') {
+                if (!(Number.isFinite(act.amt) && act.amt <= sum(s.players[ph.order[ph.i]].money))) break; // no debt: cannot bid more than he holds
+                if (ph.mode === 'sealed') submitBid(s, act.amt);
+                else {
+                    const bidder = ph.order[ph.i];
+                    ph.high = { p: bidder, amt: act.amt };
+                    ph.pass = 0;
+                    say(s, `${nm(bidder)} بيزايد بـ ${act.amt}.`);
+                    advanceAuction(s);
+                }
+            }
+            break;
+        case 'pass':
+            if (ph.t === 'auction') {
+                if (ph.mode === 'sealed') submitBid(s, 0);
+                else {
+                    const bidder = ph.order[ph.i];
+                    ph.pass++;
+                    s.msg = `${nm(bidder)} عدّى.`;
+                    advanceAuction(s);
+                }
+            }
+            break;
+        case 'sellerBuy':
+            if (ph.t === 'sellerChoice') {
+                if (sum(s.players[ph.seller].money) < ph.amt) return reduce(prev, { type: 'sellerTake' });
+                s.phase = { t: 'buyerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.buyer, amt: ph.amt, raises: ph.raises || 0 };
+                say(s, `${nm(ph.seller)} هيشتري ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بنفس سعر المزايدة. المزايد يزوّد السعر أو يقبل ياخد الفلوس.`);
+            }
+            break;
+        case 'buyerAccept':
+            if (ph.t === 'buyerChoice') {
+                if (sum(s.players[ph.seller].money) < ph.amt) {
+                    const paid = pay(s, ph.buyer, ph.seller, ph.amt);
+                    s.players[ph.buyer].animals[ph.animal]++;
+                    void paid;
+                    say(s, `${nm(ph.buyer)} خد ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} من ${nm(ph.seller)}.`);
+                    endTurn(s);
+                    break;
+                }
+                const paid = pay(s, ph.seller, ph.buyer, ph.amt);
+                s.players[ph.seller].animals[ph.animal]++;
+                void paid;
+                say(s, `${nm(ph.buyer)} قبل. ${nm(ph.seller)} اشترى ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بـ ${ph.amt}.`);
+                endTurn(s);
+            }
+            break;
+        case 'buyerRaise':
+            if (ph.t === 'buyerChoice') {
+                const amt = Math.floor(Number(act.amt));
+                if (!(Number.isFinite(amt) && amt > ph.amt && amt <= sum(s.players[ph.buyer].money))) break; // بلا حد للزيادة: الفلوس بس هي الحد
+                s.phase = { t: 'sellerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.buyer, amt, raises: ph.raises + 1 };
+                say(s, `${nm(ph.buyer)} زوّد السعر لـ ${amt}. ${nm(ph.seller)} يختار تاني.`);
+            }
+            break;
+        case 'sellerTake':
+            if (ph.t === 'sellerChoice') {
+                const paid = pay(s, ph.buyer, ph.seller, ph.amt);
+                s.players[ph.buyer].animals[ph.animal]++;
+                void paid;
+                say(s, `${nm(ph.buyer)} خد ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} من ${nm(ph.seller)}.`);
+                endTurn(s);
+            }
+            break;
+        case 'challenge':
+            if (ph.t === 'turn') {
+                const t = validTrades(s, s.turn).find(x => x.d === act.d && x.animal === act.animal);
+                if (!t || !owns(s.players[s.turn].money, act.offer)) break;
+                s.phase = { t: 'trade', c: s.turn, d: act.d, animal: act.animal, qty: t.qty, offer: act.offer, round: 1, stage: 'defend' };
+                say(s, `${nm(s.turn)} تحدّى ${nm(act.d)} على ${ANIMALS[act.animal].e} ${ANIMALS[act.animal].n} بعرض مخفي.`);
+            }
+            break;
+        case 'accept':
+            if (ph.t === 'trade' && ph.stage === 'defend') resolveTrade(s, ph, null);
+            break;
+        case 'counter':
+            if (ph.t === 'trade' && ph.stage === 'defend') {
+                if (!owns(s.players[ph.d].money, act.offer)) break;
+                if (sum(act.offer) === sum(ph.offer)) {
+                    if (ph.round === 1) {
+                        ph.stage = 'rebid';
+                        ph.round = 2;
+                        say(s, `تعادل بين ${nm(ph.c)} و${nm(ph.d)}. ${nm(ph.c)} يعرض من تاني.`);
+                    } else {
+                        say(s, `تعادل تاني. ${nm(ph.c)} كسب بالتعادل.`);
+                        resolveTrade(s, { ...ph, offer: ph.offer }, act.offer.length ? act.offer : []);
+                    }
+                } else resolveTrade(s, ph, act.offer);
+            }
+            break;
+        case 'rebid':
+            if (ph.t === 'trade' && ph.stage === 'rebid') {
+                if (!owns(s.players[ph.c].money, act.offer)) break;
+                ph.offer = act.offer;
+                ph.stage = 'defend';
+                say(s, `${nm(ph.c)} حط عرض جديد مخفي.`);
+            }
+            break;
+    }
+    return s;
+}
+
+export function actor(s: S): number | null {
+    const ph = s.phase;
+    switch (ph.t) {
+        case 'turn': return s.turn;
+        case 'auction': return ph.order[ph.i];
+        case 'sellerChoice': return ph.seller;
+        case 'buyerChoice': return ph.buyer;
+        case 'trade': return ph.stage === 'defend' ? ph.d : ph.c;
+        default: return null;
+    }
+}
+
+// ---------- computer players ----------
+function chooseCards(money: number[], target: number, bluff: boolean): number[] {
+    const out: number[] = [];
+    let rem = Math.max(0, target);
+    const sorted = money.filter(v => v > 0).sort((a, b) => b - a);
+    for (const v of sorted) if (v <= rem) { out.push(v); rem -= v; }
+    if (rem >= 5) {
+        const bigger = money.filter(v => v > 0 && !out.includes(v)).sort((a, b) => a - b)[0];
+        if (bigger !== undefined && bigger - rem <= 40 && out.length < 6) out.push(bigger);
+    }
+    if (bluff) {
+        const zeros = money.filter(v => v === 0).length;
+        const z = Math.min(zeros, Math.floor(rnd() * 3));
+        for (let k = 0; k < z; k++) out.push(0);
+    }
+    return out;
+}
+
+export function aiAct(s: S, p: number): Action {
+    const pl = s.players[p];
+    const ph = s.phase;
+    const mt = sum(pl.money);
+    if (ph.t === 'turn') {
+        const trades = validTrades(s, p);
+        if (trades.length && (s.deck.length === 0 || rnd() < 0.55)) {
+            trades.sort((x, y) => pl.animals[y.animal] * ANIMALS[y.animal].v - pl.animals[x.animal] * ANIMALS[x.animal].v);
+            let t = rnd() < 0.7 ? trades[0] : trades[Math.floor(rnd() * trades.length)];
+            // several owners of the same animal: pick the target (usually the one holding the fewest notes)
+            const same = trades.filter(x => x.animal === t.animal);
+            if (same.length > 1) t = rnd() < 0.6 ? same.slice().sort((x, y) => s.players[x.d].money.length - s.players[y.d].money.length)[0] : same[Math.floor(rnd() * same.length)];
+            const v = ANIMALS[t.animal].v * t.qty;
+            const target = Math.min(mt * 0.6, v * (0.3 + rnd() * 0.7));
+            return { type: 'challenge', d: t.d, animal: t.animal, offer: mt > 0 ? chooseCards(pl.money, Math.round(target / 10) * 10, true) : [] };
+        }
+        return { type: 'auction' };
+    }
+    if (ph.t === 'auction') {
+        const limit = ph.limits[p] ?? 0;
+        if (ph.mode === 'sealed') {
+            const bid = Math.floor(Math.min(limit * (0.75 + rnd() * 0.25), mt) / 10) * 10;
+            return bid >= 10 ? { type: 'bid', amt: bid } : { type: 'pass' };
+        }
+        const h = ph.high ? ph.high.amt : 0;
+        if (limit >= h + 10 && mt >= h + 10) {
+            let bid = h + 10 * (1 + Math.floor(rnd() * 3));
+            if (!ph.high) bid = 10 * (1 + Math.floor(rnd() * 4));
+            bid = Math.min(bid, limit, Math.floor(mt / 10) * 10);
+            if (bid > h) return { type: 'bid', amt: bid };
+        }
+        return { type: 'pass' };
+    }
+    if (ph.t === 'sellerChoice') {
+        const v = ANIMALS[ph.animal].v;
+        const want = pl.animals[ph.animal] >= 2 ? 1.6 : 0.9;
+        return mt >= ph.amt && ph.amt <= v * want ? { type: 'sellerBuy' } : { type: 'sellerTake' };
+    }
+    if (ph.t === 'buyerChoice') {
+        const v = ANIMALS[ph.animal].v;
+        if (mt >= ph.amt + 10 && ph.amt + 10 <= v * 0.9 && rnd() < 0.5) {
+            const amt = Math.min(Math.floor(mt / 10) * 10, ph.amt + 10 * (1 + Math.floor(rnd() * 3)));
+            if (amt > ph.amt) return { type: 'buyerRaise', amt };
+        }
+        return { type: 'buyerAccept' };
+    }
+    if (ph.t === 'trade') {
+        const v = ANIMALS[ph.animal].v * ph.qty;
+        if (ph.stage === 'rebid') {
+            const target = Math.min(mt * 0.7, v * (0.5 + rnd() * 0.8));
+            return { type: 'rebid', offer: mt > 0 ? chooseCards(pl.money, Math.round(target / 10) * 10, true) : [] };
+        }
+        const desire = pl.animals[ph.animal] >= 2;
+        if (mt === 0 || (!desire && rnd() < 0.3)) return { type: 'accept' };
+        const guess = ph.offer.length * 45 * (0.7 + rnd() * 0.6);
+        let target = Math.max(10, guess * (desire ? 1.4 : 1.1));
+        target = Math.min(target, mt * 0.75);
+        return { type: 'counter', offer: chooseCards(pl.money, Math.round(target / 10) * 10, true) };
+    }
+    return { type: 'pass' };
+}
+
+// ---------- online helpers ----------
+export function isBot(s: S, i: number | null) { return i !== null && !s.players[i].human; }
+// let the computer seats play until a human has to decide
+export function settle(s0: S): S {
+    let s = s0;
+    for (let k = 0; k < 400; k++) {
+        const w = actor(s);
+        if (w === null || s.players[w].human) break;
+        s = reduce(s, aiAct(s, w));
+    }
+    return s;
+}
+export function legal(s: S, seat: number, a: Action): boolean {
+    if (actor(s) !== seat) return false;
+    const ph = s.phase;
+    if (a.type === 'bid') return ph.t === 'auction' && Number.isFinite(a.amt) && a.amt <= sum(s.players[seat].money) && (ph.mode === 'sealed' ? a.amt >= 0 : a.amt > (ph.high ? ph.high.amt : 0));
+    if (a.type === 'buyerRaise') return ph.t === 'buyerChoice' && Number.isFinite(a.amt) && a.amt > ph.amt && a.amt <= sum(s.players[seat].money);
+    if (a.type === 'auction') return ph.t === 'turn' && s.deck.length > 0;
+    if (a.type === 'challenge') return ph.t === 'turn' && validTrades(s, seat).some(x => x.d === a.d && x.animal === a.animal) && owns(s.players[seat].money, a.offer);
+    if (a.type === 'counter' || a.type === 'rebid') return owns(s.players[seat].money, a.offer);
+    return true;
+}
+// viewer = the seat this copy is for: only that seat keeps its own banknote values,
+// every other player travels as a count of notes with the values zeroed.
+export function slim(s: S, viewer = -1): any {
+    const o: any = { ...s, deck: s.deck.length, log: s.log.slice(0, 6) };
+    o.players = s.players.map((p, i) => (i === viewer ? p : { ...p, money: p.money.map(() => 0) }));
+    // sealed bids must not leave the host before the reveal
+    if (s.phase.t === 'auction' && s.phase.mode === 'sealed') { const sealed: Record<number, number> = {}; Object.keys(s.phase.sealed).forEach(k => { sealed[Number(k)] = 0; }); o.phase = { ...s.phase, sealed, limits: {} }; }
+    // a duel offer is hidden: clients get no notes and no note count
+    if (s.phase.t === 'trade') { o.phase = { ...s.phase, offer: [] }; }
+    // the price only exists for the two sides of the sale
+    if ((s.phase.t === 'sellerChoice' || s.phase.t === 'buyerChoice') && viewer !== s.phase.seller && viewer !== s.phase.buyer) o.phase = { ...s.phase, amt: 0 };
+    return o;
+}
+export function unslim(x: any): S { return { ...x, deck: Array(x.deck).fill(0) }; }

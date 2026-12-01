@@ -1,0 +1,1166 @@
+import { useLocalState } from './shim';
+import { useAcct, signIn, signUp, signOut, saveProgress, cleanName } from './account';
+import qrcode from 'qrcode-generator';
+import { say, getVoice, setVoice, type VoiceMode } from './voice';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
+import { play, playAnimal, isMuted, setMuted, isMusicOn, setMusic, startMusic } from './sound';
+import { DISCOVER, makeCode, makePid, post, putAttachment, sendRetry, subscribe, topicFor } from './net';
+import an_rooster from './an/rooster.jpg';
+import an_goose from './an/goose.jpg';
+import an_cat from './an/cat.jpg';
+import an_dog from './an/dog.jpg';
+import an_sheep from './an/sheep.jpg';
+import an_goat from './an/goat.jpg';
+import an_donkey from './an/donkey.jpg';
+import an_lion from './an/lion.jpg';
+import an_cow from './an/cow.jpg';
+import an_horse from './an/horse.jpg';
+import { ANIMALS, MAX_RAISES, pickBots, MONEY_VALUES, aiAct, actor, newGame, reduce, scores, sum, validTrades, settle, legal, slim, unslim, S } from './engine';
+
+const AVATARS = ['🧔', '👩', '👨‍🦳', '👵', '🧑', '👴', '👩‍🦰', '🧑‍🦱'];
+const av = (i: number) => AVATARS[((i % AVATARS.length) + AVATARS.length) % AVATARS.length];
+
+const IMGS = [an_rooster, an_goose, an_cat, an_dog, an_sheep, an_goat, an_donkey, an_lion, an_cow, an_horse];
+function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]} alt={ANIMALS[a].n} draggable={false} />; }
+
+function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
+    const items = animals.map((n, a) => ({ n, a })).filter(x => x.n > 0);
+    if (!items.length) return <span className="k-dim">لسه معندوش حيوانات</span>;
+    return <span className={'k-cards' + (big ? ' big' : '')}>{items.map(({ n, a }) => (
+        <span key={a} className={'k-card-an' + (n === 4 ? ' is-set' : '')} title={ANIMALS[a].n}>
+            <Pic a={a} />
+            <b>{ANIMALS[a].n}</b>
+            <s className="k-val">{ANIMALS[a].v}</s>
+            {n > 1 ? <i>×{n}</i> : null}
+        </span>
+    ))}</span>;
+}
+
+function Note({ v, n, big }: { v: number; n?: number; big?: boolean }) {
+    return <span className={'k-note n' + v + (big ? ' big' : '')}>{v}<i>ج.م</i>{n && n > 1 ? <b>×{n}</b> : null}</span>;
+}
+
+function Chips({ money }: { money: number[] }) {
+    const counts = MONEY_VALUES.map(v => ({ v, n: money.filter(x => x === v).length })).filter(x => x.n > 0);
+    return <span className="k-chips k-bills">{counts.map(({ v, n }) => <span key={v} className="k-billgrp">{Array.from({ length: Math.min(n, 12) }).map((_, k) => <Note key={k} v={v} />)}</span>)}</span>;
+}
+
+function Picker({ money, onSubmit, onCancel, submitLabel, hint }: { money: number[]; onSubmit: (o: number[]) => void; onCancel?: () => void; submitLabel: string; hint?: string }) {
+    const [sel, setSel] = useState<Record<number, number>>({});
+    const offer: number[] = [];
+    MONEY_VALUES.forEach(v => { for (let k = 0; k < (sel[v] || 0); k++) offer.push(v); });
+    return <div className="k-picker">
+        {hint ? <p className={"k-hint" + (submitLabel === "ابعت مزايدتي" ? " k-bidhint" : "")}>{hint}</p> : null}
+        <div className="k-pick-grid">
+            {MONEY_VALUES.map(v => {
+                const own = money.filter(x => x === v).length;
+                if (!own) return null;
+                const cur = sel[v] || 0;
+                return <div key={v} className="k-pick">
+                    <Note v={v} big />
+                    <div className="k-step">
+                        <button type="button" disabled={cur <= 0} onClick={() => setSel({ ...sel, [v]: cur - 1 })}>−</button>
+                        <span>{cur}/{own}</span>
+                        <button type="button" disabled={cur >= own} onClick={() => setSel({ ...sel, [v]: cur + 1 })}>+</button>
+                    </div>
+                </div>;
+            })}
+        </div>
+        <p className="k-sum">العرض: <b>{sum(offer)}</b> ({offer.length} ورقة)</p>
+        <div className="k-row">
+            <button type="button" className="k-btn primary" onClick={() => onSubmit(offer)}>{submitLabel}</button>
+            {onCancel ? <button type="button" className="k-btn" onClick={onCancel}>رجوع</button> : null}
+        </div>
+    </div>;
+}
+
+function Timer({ id, secs, label, onExpire }: { id: string; secs: number; label: string; onExpire: () => void }) {
+    const [left, setLeft] = useState(secs);
+    const cb = useRef(onExpire);
+    cb.current = onExpire;
+    useEffect(() => {
+        const end = Date.now() + secs * 1000;
+        let fired = false, lastTick = secs + 1;
+        setLeft(secs);
+        const iv = setInterval(() => {
+            const l = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+            setLeft(l);
+            if (l <= 5 && l > 0 && l < lastTick) play('tick');
+            if (l === 5 && lastTick > 5) say('timer');
+            lastTick = l;
+            if (l === 0 && !fired) { fired = true; clearInterval(iv); cb.current(); }
+        }, 250);
+        return () => clearInterval(iv);
+    }, [id, secs]);
+    return <div className={'k-timer' + (left <= 5 ? ' is-low' : '')} role="timer" aria-label={label}>
+        <span className="k-timer-n">⏱ {left}</span>
+        <span className="k-timer-bar"><i style={{ width: (left / secs) * 100 + '%' }} /></span>
+        <small>{label}</small>
+    </div>;
+}
+
+function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => void; meIdx: number; online: boolean }) {
+    const [picking, setPicking] = useState<{ d: number; animal: number } | null>(null);
+    const [counter, setCounter] = useState(false);
+    const ph = s.phase;
+    const me = s.players[meIdx];
+    const myMoney = sum(me.money);
+    const who = actor(s);
+    const latest = useRef(s);
+    latest.current = s;
+    // Timers act only if the same decision is still open and it is still this player's turn.
+    const stillOpen = (kind: 'auction' | 'sellerChoice' | 'buyerChoice' | 'trade' | 'turn', key: string) => {
+        const c = latest.current, p = c.phase as any;
+        if (kind === 'turn') return p.t === 'turn' && c.turn === meIdx && key === 'pick-' + c.turn;
+        if (kind === 'trade') return p.t === 'trade' && actor(c) === meIdx && key === 'trd-' + p.stage + '-' + p.round + '-' + p.c + '-' + p.d + '-' + p.animal;
+        if (p.t !== kind || actor(c) !== meIdx) return false;
+        return kind === 'auction' ? (p.mode === 'sealed' ? 'bid-' + p.i : 'bid-' + p.i + '-' + (p.high ? p.high.amt : 0) + '-' + p.pass) === key : (kind === 'buyerChoice' ? 'buy-' : 'sell-') + p.animal + '-' + p.amt + '-' + (p.raises || 0) === key;
+    };
+    useEffect(() => { setPicking(null); setCounter(false); }, [s.phase.t, s.turn, who, (s.phase as any).stage, (s.phase as any).round]);
+
+    if (ph.t === 'over') {
+        const sc = scores(s);
+        return <div className="k-panel">
+            <h2>خلصت اللعبة</h2>
+            <ul className="k-score">{s.players.map((p, i) => <li key={i}><span className="k-name"><span className="k-av">{av(i)}</span>{p.name}</span><b>{sc[i].pts}</b><small>{sc[i].quartets} مجموعة كاملة</small></li>)}</ul>
+            <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'reset' })}>{online ? 'خروج من الغرفة' : 'العب تاني'}</button>
+        </div>;
+    }
+    if (ph.t === 'turn' && who === meIdx) {
+        const trades = validTrades(s, meIdx);
+        if (picking) {
+            const A = ANIMALS[picking.animal];
+            return <div className="k-panel">
+                <h3>تحدّي {s.players[picking.d].name} على {A.e} {A.n}</h3>
+                <Timer id={'pick-' + s.turn + '-' + picking.d + '-' + picking.animal} secs={60} label="عندك 60 ثانية تحط عرضك، ولو خلصت هيتبعت عرض فاضي" onExpire={() => { if (stillOpen('turn', 'pick-' + latest.current.turn)) dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer: [] }); }} />
+                <Picker money={me.money} submitLabel="ابعت العرض" onCancel={() => setPicking(null)}
+                    hint="اختار فلوس بتحطها مخفية. ممكن تلف بأوراق الصفر أو من غير ورق خالص (خدعة)."
+                    onSubmit={offer => dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer })} />
+            </div>;
+        }
+        return <div className="k-panel">
+            <h3>دورك. اختار:</h3>
+            <button type="button" className="k-btn primary" disabled={!s.deck.length} onClick={() => dispatch({ type: 'auction' })}>اكشف كارت وابدأ مزاد</button>
+            {trades.length ? <><p className="k-hint">أو كوهاندل مع لاعب عنده نفس الحيوان:</p>
+                <div className="k-col">{Array.from(new Set(trades.map(t => t.animal))).map(an => { const owners = trades.filter(t => t.animal === an); return <div key={an} className="k-tradegrp">
+                    <span className="k-tc-pic"><Pic a={an} /><s className="k-val">{ANIMALS[an].v}</s></span>
+                    <div className="k-col"><b>{ANIMALS[an].n}{owners[0].qty > 1 ? ' (الاتنين)' : ''}</b>
+                        <small className="k-hint">{owners.length > 1 ? 'اختار تتحدى مين:' : 'تتحدى:'}</small>
+                        <div className="k-row wrap">{owners.map(t => <button type="button" key={t.d} className="k-btn small" onClick={() => setPicking({ d: t.d, animal: t.animal })}>{av(t.d)} {s.players[t.d].name} ({s.players[t.d].money.length} ورقة){t.qty > 1 ? ' ×2' : ''}</button>)}</div></div>
+                </div>; })}</div></> : <p className="k-hint">{s.sold.every(x => x >= 3) ? 'مفيش كوهاندل متاح دلوقتي، محدش عنده نفس حيواناتك.' : 'الكوهاندل بيفتح لما كل لاعب يبيع 3 حيوانات على الأقل.'}</p>}
+        </div>;
+    }
+    if (ph.t === 'auction' && ph.mode === 'open') {
+        const h = ph.high ? ph.high.amt : 0;
+        const mine = who === meIdx;
+        return <div className="k-panel">
+            <p className="k-big">أعلى سعر: {ph.high ? `${h} (${s.players[ph.high.p].name})` : 'لسه محدش زايد'}</p>
+            {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتزايد. بتستنى الباقيين.</p>
+                : mine ? <>
+                    <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={20} label="وقتك للمزايدة، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} />
+                    <p className="k-hint">فلوسك: {sum(me.money)}. دورك تزايد:</p>
+                    <div className="k-row wrap">
+                        {[10, 50, 100, 500].map(inc => <button type="button" key={inc} className="k-btn" disabled={h + inc > sum(me.money)} onClick={() => dispatch({ type: 'bid', amt: h + inc })}>زوّد {inc} (={h + inc})</button>)}
+                        <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button>
+                    </div></>
+                    : <p className="k-hint">{s.players[who as number].name} بيفكر...</p>}
+        </div>;
+    }
+    if (ph.t === 'auction') {
+        const mine = who === meIdx;
+        const done = Object.keys(ph.sealed).length;
+        return <div className="k-panel">
+            <p className="k-big">مزايدة سرية: كل واحد بيحط فلوسه من غير ما حد يشوف ({done}/{ph.order.length})</p>
+            {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتزايد. بتستنى الباقيين. المزايدات هتتكشف مرة واحدة في الآخر.</p>
+                : !ph.order.includes(meIdx) ? <p className="k-hint">المزايدة السرية للي معاه {ANIMALS[ph.animal].n} بس. انت بتتفرج.</p>
+                : mine ? <>
+                    <Timer id={'bid-' + ph.i} secs={60} label="وقتك تحط فلوسك (60 ثانية)، ولو خلص مزايدتك هتبقى صفر" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i)) dispatch({ type: 'pass' }); }} />
+                    <Picker key={'sb' + ph.i} money={me.money} submitLabel="ابعت مزايدتي" hint={`حط كم فلوس عايز تزايد بيها على الحيوان. محدش هيشوفها لحد ما الكل يخلص. مفيش حاجة = تعدّي.`}
+                        onSubmit={offer => dispatch({ type: 'bid', amt: sum(offer) })} />
+                    <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button></>
+                    : <p className="k-hint">{s.players[who as number].name} بيحط مزايدته...</p>}
+        </div>;
+    }
+    if (ph.t === 'sellerChoice') {
+        const A = ANIMALS[ph.animal];
+        if (ph.seller === meIdx) return <div className="k-panel">
+            <p className="k-big">أعلى مزايدة على {A.n}: {ph.amt} من {s.players[ph.buyer].name}</p>
+            <p className="k-hint">السعر ده بيظهرلك انت بس لأنك اللي بتبيع. الباقيين مش شايفين غير مين كسب.</p>
+            <Timer id={'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0)} secs={20} label="وقتك تقرر، ولو خلص هيتباع بالسعر ده" onExpire={() => { if (stillOpen('sellerChoice', 'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0))) dispatch({ type: 'sellerTake' }); }} />
+            <div className="k-col">
+                <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'sellerTake' })}>بيعه وخد {ph.amt}</button>
+                <button type="button" className="k-btn" disabled={myMoney < ph.amt} onClick={() => dispatch({ type: 'sellerBuy' })}>اشتريه انت بـ {ph.amt}</button>
+            </div>
+        </div>;
+    }
+    if (ph.t === 'buyerChoice') {
+        const A = ANIMALS[ph.animal];
+        const sn = s.players[ph.seller].name;
+        if (ph.buyer === meIdx) {
+            const key = 'buy-' + ph.animal + '-' + ph.amt + '-' + ph.raises;
+            const canRaise = true; // بلا حد للزيادة طالما معاه فلوس
+            return <div className="k-panel">
+                <p className="k-big">{sn} قرر يشتري {A.n} بالسعر ده: {ph.amt}</p>
+                <p className="k-hint">تقدر تزوّد السعر تاني، أو تقبل وتاخد الفلوس.</p>
+                <Timer id={key} secs={20} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
+                <div className="k-row wrap">
+                    {[10, 50, 100, 500].map(st => <button key={st} type="button" className="k-btn" disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}>زوّد {st} (={ph.amt + st})</button>)}
+                </div>
+                <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'buyerAccept' })}>اقبل وخد {ph.amt}</button>
+            </div>;
+        }
+        return <div className="k-panel">
+            <p className="k-big">{ph.seller === meIdx ? 'انت قررت تشتري ' + A.n : sn + ' قرر يشتري ' + A.n}</p>
+            <p className="k-hint">مستنيين {s.players[ph.buyer].name} يزوّد السعر أو يقبل...</p>
+        </div>;
+    }
+    if (ph.t === 'trade') {
+        const A = ANIMALS[ph.animal];
+        const cHas = s.players[ph.c].animals[ph.animal], dHas = s.players[ph.d].animals[ph.animal];
+        const head = <p className="k-big">كوهاندل على {ph.qty > 1 ? 'اتنين ' : ''}{A.n}: {s.players[ph.c].name} عنده {cHas} ضد {s.players[ph.d].name} عنده {dHas}</p>;
+        if (ph.d === meIdx && ph.stage === 'defend') {
+            return <div className="k-panel">{head}
+                <p className="k-big">{s.players[ph.c].name} حط عرض مخفي</p>
+                <Timer id={'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal} secs={60} label="عندك 60 ثانية تقرر، ولو خلصت هتقبل العرض" onExpire={() => { if (stillOpen('trade', 'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal)) dispatch({ type: 'accept' }); }} />
+                {counter ? <Picker money={me.money} submitLabel="ابعت العرض المقابل" onCancel={() => setCounter(false)}
+                    hint="اللي يعرض أكتر ياخد الحيوان. كل واحد بيحتفظ بالفلوس اللي جاتله."
+                    onSubmit={offer => dispatch({ type: 'counter', offer })} />
+                    : <div className="k-col">
+                        <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'accept' })}>اقبل العرض وسلّم الحيوان</button>
+                        <button type="button" className="k-btn" onClick={() => setCounter(true)}>اعرض عرض مقابل</button>
+                    </div>}
+            </div>;
+        }
+        if (ph.c === meIdx && ph.stage === 'rebid') {
+            return <div className="k-panel">{head}
+                <Timer id={'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal} secs={60} label="عندك 60 ثانية تعرض من تاني، ولو خلصت هيتبعت عرض فاضي" onExpire={() => { if (stillOpen('trade', 'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal)) dispatch({ type: 'rebid', offer: [] }); }} />
+                <Picker money={me.money} submitLabel="ابعت عرض جديد" hint="حصل تعادل. اعرض من تاني (ممكن مبلغ مختلف)." onSubmit={offer => dispatch({ type: 'rebid', offer })} />
+            </div>;
+        }
+        return <div className="k-panel">{head}<p className="k-hint">{s.players[who as number].name} بيفكر...</p></div>;
+    }
+    return <div className="k-panel"><p className="k-hint">{who !== null ? `${s.players[who].name} بيفكر...` : ''}</p></div>;
+}
+
+const RULES = [
+    'الهدف: تجمع مجموعات كاملة (4 كروت من نفس الحيوان). الفلوس مالهاش قيمة في الآخر.',
+    'في دورك تختار حاجة واحدة: مزاد (تكشف كارت)، أو كوهاندل مع لاعب عنده نفس الحيوان. الكوهاندل بيفتح بعد ما كل لاعب يبيع 3 حيوانات.',
+    'المزاد: بتكشف كارت والباقيين يزايدوا (انت مش بتزايد). في الآخر تقدر تشتريه بنفس أعلى سعر بدل ما تاخد الفلوس.',
+    'الكوهاندل: تتحدى لاعب عنده نفس الحيوان بعرض فلوس مخفي. هو يقبل، أو يعرض عرض مقابل مخفي. اللي عرضه أكتر ياخد الحيوان، وكل واحد بيحتفظ بالفلوس اللي جاتله. تعادل: بتعرض من تاني، ولو اتعادلتوا تاني بتكسب.',
+    'الحمار: كل ما يتكشف حمار، كل اللاعبين ياخدوا فلوس من البنك (50، 100، 200، 500).',
+    'الفلوس بتتدفع أوتوماتيك بأقل زيادة ممكنة، ومفيش فكة.',
+    'النقط: مجموع قيم المجموعات الكاملة × عددها. 4 بقرات = 800. لو معاك مجموعتين، النقط × 2.',
+];
+
+
+const PRAISE = ['برافو {n}! 👏', 'جامد يا {n}! 🔥', 'صفقة حلوة يا {n}! 💰', 'شاطر يا {n}، كمّل! 🌟', 'عاش يا {n}! 🎉'];
+const PRAISE_ME = ['برافو عليك! 👏', 'أنت جامد النهارده! 🔥', 'صفقة حلوة، كمّل! 💰', 'عاش يا بطل! 🎉'];
+const TEASE = ['معلش يا {n}، حظ أوفر! 😅', 'يا خسارة يا {n}! 🙈', 'مرة تانية يا {n}، متزعلش 😜', '{n} اتسلّب! 😂'];
+const TEASE_ME = ['معلش، حظ أوفر المرة الجاية! 😅', 'اتسلبت! بس لسه الجولة طويلة 💪', 'متزعلش، ردّها في الدور الجاي 😜'];
+const WIN_ST = ['🎉', '👏', '🔥', '🏆', '💰'];
+const LOSE_ST = ['😅', '🙈', '😜', '😂'];
+const pick = <T,>(x: T[]) => x[Math.floor(Math.random() * x.length)];
+function who_(text: string, names: string[]) { return names.map((n, i) => ({ n, i })).sort((x, y) => y.n.length - x.n.length).find(x => text.startsWith(x.n))?.i ?? -1; }
+function reactionFor(head: string, names: string[]) {
+    let win = -1, lose = -1;
+    if (head.includes(' كسب ') && head.includes(' من ')) { win = who_(head, names); const t = head.split(' من ').pop()!.replace(/\.$/, ''); lose = names.findIndex(n => t.startsWith(n)); }
+    else if (head.includes(' قبل عرض ')) { lose = who_(head, names); const t = head.split(' قبل عرض ')[1]; win = names.map((n, i) => ({ n, i })).sort((x, y) => y.n.length - x.n.length).find(x => t.startsWith(x.n))?.i ?? -1; }
+    else if (/ (خد|اشترى) /.test(head)) win = who_(head, names);
+    return { win, lose };
+}
+function speak(_text: string) { return; }
+function speakOld(text: string) {
+    try {
+        const ss = (window as any).speechSynthesis; if (!ss || isMuted()) return;
+        const u = new (window as any).SpeechSynthesisUtterance(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
+        u.lang = 'ar-EG'; u.rate = 1.05; ss.cancel(); ss.speak(u);
+    } catch { /* no voice available */ }
+}
+
+type Prog = { pts: number; wins: number; losses: number };
+const ZERO: Prog = { pts: 0, wins: 0, losses: 0 };
+const levelOf = (pts: number) => Math.floor(pts / 150) + 1;
+
+function Stack({ n, label, hide }: { n: number; label: string; hide?: boolean }) {
+    return <div className="k-stack"><span className="k-sbox">{Array.from({ length: Math.min(Math.max(n, 1), 4) }).map((_, k) => <span key={k} className="k-sback" style={{ transform: `translate(${k * 3}px, ${-k * 3}px)` }}>{k === Math.min(Math.max(n, 1), 4) - 1 ? (hide ? '؟' : n) : ''}</span>)}</span><small>{label}</small></div>;
+}
+function LotCenter({ s }: { s: S }) {
+    const ph = s.phase;
+    if (ph.t === 'trade') {
+        const A = ANIMALS[ph.animal];
+        return <div className="k-duel">
+            <Stack n={1} hide label={s.players[ph.c].name} />
+            <div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v}</span><Pic a={ph.animal} />{ph.qty > 1 ? <i className="k-qty">×2</i> : null}<b>{A.n}</b><small>كوهاندل!</small></div>
+            <Stack n={1} hide label={s.players[ph.d].name} />
+        </div>;
+    }
+    if (ph.t === 'auction' || ph.t === 'sellerChoice' || ph.t === 'buyerChoice') {
+        const A = ANIMALS[ph.animal];
+        const amt = ph.t === 'auction' ? 0 : ph.amt;
+        const who = ph.t === 'auction' ? '' : s.players[ph.buyer].name;
+        return <div className="k-auc"><div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v}</span><Pic a={ph.animal} /><b>{A.n}</b><small>{ph.t === 'auction' ? 'مزاد' : 'البيع'}</small></div>
+            <div className="k-bidchip">{ph.t !== 'auction' ? <><span className="k-coin">🪙</span><small>{who}</small></> : <small>{ph.mode === 'open' ? 'لسه محدش زايد' : '🤫 مزايدات سرية'}</small>}</div></div>;
+    }
+    return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
+}
+
+function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number }) {
+    const who = actor(s);
+    const me = s.players[meIdx];
+    const nP = s.players.length;
+    const opps = s.players.map((p, i) => ({ p, i })).filter(x => x.i !== meIdx).sort((x, y) => ((x.i - meIdx + nP) % nP) - ((y.i - meIdx + nP) % nP));
+    const [muted, setM] = useState(isMuted());
+    const prev = useRef<S | null>(null);
+    const acct = useAcct();
+    const [guestProg, setGuestProg] = useState<Prog>(ZERO);
+    const prog: Prog = acct.user ? (acct.prog || ZERO) : guestProg;
+    const progRef = useRef(prog);
+    progRef.current = prog;
+    const setProg = (p: Prog) => { progRef.current = p; if (acct.user) { if (acct.prog) void saveProgress(p); } else setGuestProg(p); };
+    const loadProg = () => progRef.current; const saveProg = (_p: Prog) => {};
+    const saveNote = acct.user ? (acct.saveState === 'saving' ? 'بيتحفظ…' : acct.saveState === 'saved' ? 'اتحفظ على حسابك: ' + acct.user : acct.saveState === 'error' ? 'مقدرتش أحفظ الرصيد، جرب تاني' : 'حسابك: ' + acct.user) : 'إنت لاعب ضيف: الرصيد مش بيتحفظ. سجّل دخول من القايمة.';
+    const [result, setResult] = useState<{ won: boolean; delta: number; before: number; after: number; pts: Prog } | null>(null);
+    const sideRef = useRef<HTMLDivElement>(null);
+    useEffect(() => { if (who === meIdx) sideRef.current?.scrollIntoView({ block: 'nearest' }); }, [who, meIdx, s.phase]);
+    useEffect(() => { const t = setTimeout(() => say('welcome'), 600); return () => clearTimeout(t); }, []);
+    const [toast, setToast] = useState<{ k: number; st: string; txt: string; win: boolean } | null>(null);
+    useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t); }, [toast]);
+    useEffect(() => {
+        const p = prev.current;
+        prev.current = s;
+        if (!p) return;
+        const w = actor(s), pw = actor(p);
+        if (s.phase.t === 'over' && p.phase.t !== 'over') {
+            const sc = scores(s).map(x => x.pts);
+            const won = sc[meIdx] === Math.max(...sc);
+            play(won ? 'win' : 'lose');
+            const q = scores(s)[meIdx].quartets, cur = loadProg();
+            const delta = won ? 100 + 20 * q : -40;
+            const np: Prog = { pts: Math.max(0, cur.pts + delta), wins: cur.wins + (won ? 1 : 0), losses: cur.losses + (won ? 0 : 1) };
+            saveProg(np); setProg(np);
+            setResult({ won, delta: np.pts - cur.pts, before: levelOf(cur.pts), after: levelOf(np.pts), pts: np });
+            say(won ? 'win' : 'lose', true);
+            return;
+        }
+        if (s.phase.t === 'auction' && p.phase.t !== 'auction' && s.donkeys === p.donkeys) setTimeout(() => playAnimal((s.phase as any).animal), 150);
+        const head = s.log[0];
+        if (s.donkeys > p.donkeys) { playAnimal(6); say('donkey'); }
+        else if (head && head !== p.log[0]) {
+            if (head.includes('مزايدته السرية')) play('bid');
+            else if (head.includes('كشف')) play('flip');
+            else if (head.includes('تعادل')) { play('tie'); say('tie'); }
+            else if (/دفع|خد |قبل|كسب|اشترى|ببلاش/.test(head)) { play('coin'); if (head.includes('ببلاش')) say('free'); else if (head.includes('كوهاندل')) say('trade'); }
+            else if (head.includes('أعلى مزايدة')) play('gavel');
+            {
+                const meN = s.players[meIdx] ? s.players[meIdx].name : '';
+                if (head.includes('بيزايد بـ')) { /* صمت: بلا جملة زايد */ }
+                else if (head.includes('عدّى.')) say('pass');
+                else if (head.includes('هيشتري')) say('seller_buys');
+                else if (head.includes('زوّد السعر لـ')) say('buyer_raise');
+                else if (head.includes('قبل. ')) { /* صمت */ }
+                else if (head.includes('تحدّى') && head.includes('بعرض مخفي')) say('challenge');
+                else if (head.includes('عرض جديد مخفي') || head.includes('يعرض من تاني')) say('counter');
+                else if (head.includes(' كسب ') && head.includes(' من ')) { const parts = head.split(' كسب '); if (meN && parts[0].startsWith(meN)) say('duel_win'); else if (meN && head.endsWith(' من ' + meN + '.')) say('duel_lose'); }
+                else if (/ خد .* من /.test(head)) say('sold');
+                else if (head.includes('كشف')) say('flip');
+            }
+            const r = reactionFor(head, s.players.map(x => x.name));
+            if (r.win >= 0) {
+                const mine = r.win === meIdx, txt = mine ? pick(PRAISE_ME) : pick(PRAISE).replace('{n}', s.players[r.win].name);
+                setToast({ k: Date.now(), st: pick(WIN_ST), txt, win: true }); play('cheer'); if (mine) say('won_auction');
+                if (r.lose >= 0) setTimeout(() => {
+                    const lt = r.lose === meIdx ? pick(TEASE_ME) : pick(TEASE).replace('{n}', s.players[r.lose].name);
+                    setToast({ k: Date.now(), st: pick(LOSE_ST), txt: lt, win: false }); play('boo'); if (r.lose === meIdx) say('lost_auction');
+                }, 2400);
+            }
+        }
+        {
+            const me = s.players[meIdx], pm = p.players[meIdx];
+            if (me && pm) {
+                if (me.animals.some((n, i) => n === 4 && pm.animals[i] < 4)) setTimeout(() => say('quartet', true), 400);
+                else if (me.animals.some((n, i) => n === 3 && pm.animals[i] < 3)) setTimeout(() => say('three_animals'), 400);
+                else if (me.money.length > 0 && me.money.every(x => x === 0) && !pm.money.every(x => x === 0)) setTimeout(() => say('no_money'), 400);
+                else if (me.animals.reduce((x, y) => x + y, 0) > pm.animals.reduce((x, y) => x + y, 0) && !(head || '').includes('ببلاش')) setTimeout(() => say('bought_animal'), 400);
+            }
+        }
+        if (w === meIdx && pw !== meIdx) setTimeout(() => { play('turn'); if (s.phase.t === 'turn') say('my_turn'); }, 250);
+    }, [s]);
+    return <div className="k-app k-game" dir="rtl" lang="ar" onClickCapture={e => { if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
+        <header className="k-head">
+            <div className="k-head-right">
+                {onLeave ? <button type="button" className="k-exit" aria-label="خروج من اللعبة" onClick={() => { if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕ خروج</button> : null}
+                {onChat ? <button type="button" className="k-chatbtn" aria-label="افتح الشات" onClick={onChat}>💬{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
+            </div>
+            <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
+            <div className="k-meta"><span>الكروت الباقية: <b>{s.deck.length}</b></span><span>حمير اتكشفت: <b>{s.donkeys}/4</b></span><span className="k-lv">⭐ مستوى <b>{levelOf(prog.pts)}</b> • {prog.pts} نقطة</span>
+                <MusicBtn />
+                <button type="button" className="k-mute" aria-label={muted ? 'شغّل الصوت' : 'اكتم الصوت'} onClick={() => { setMuted(!muted); setM(!muted); }}>{muted ? '🔇' : '🔊'}</button></div>
+        </header>
+        <ReactBubbles list={reacts || []} />
+        {top}
+        {result ? <div className={'k-result ' + (result.won ? 'is-win' : 'is-lose')} role="dialog" aria-label="نتيجة اللعبة">
+            <div className="k-trophy">{result.won ? '🏆' : '🎖️'}</div>
+            <h2>{result.won ? 'مبروك! أنت الفايز' : 'خسرت المرة دي'}</h2>
+            <p className="k-delta">{result.delta > 0 ? '+' + result.delta + ' نقطة مكافأة' : result.delta < 0 ? result.delta + ' نقطة' : 'رصيدك صفر، مفيش حاجة تتخصم'}</p>
+            <p>رصيدك: <b>{result.pts.pts}</b> نقطة • مستوى <b>{result.after}</b>{result.after > result.before ? ' ⬆️ طلعت مستوى!' : result.after < result.before ? ' ⬇️ نزلت مستوى' : ''}</p>
+            <small>{result.pts.wins} فوز • {result.pts.losses} خسارة </small>
+            <small>{saveNote}</small>
+            <button type="button" className="k-btn primary" onClick={() => setResult(null)}>تمام</button>
+        </div> : null}
+        {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
+        <section className={'k-table n' + opps.length}>
+            <div className="k-felt"><LotCenter s={s} /></div>
+            {opps.map(({ p, i }, idx) => <div key={i} className={'k-opp k-seat seat' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
+                <div className="k-name"><span className="k-av">{av(i)}</span>{p.name}{s.turn === i ? <em>دوره</em> : null}</div>
+                <div className="k-dim">💵 {p.money.length} ورقة{online && !p.human ? ' • كمبيوتر' : ''}</div>
+                <Badges animals={p.animals} />
+            </div>)}
+        </section>
+        <div className="k-side" ref={sideRef}>
+            <p className="k-msg" role="status">{s.msg}</p>
+            <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />
+            <section className={'k-me' + (who === meIdx ? ' is-turn' : '')}>
+                <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{s.turn === meIdx ? <em>دورك</em> : null}</div>
+                <Badges animals={me.animals} big />
+                {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
+                <div className="k-money k-mine"><span>فلوسك: <b>{sum(me.money)}</b></span><Chips money={me.money} /></div>
+            </section>
+        </div>
+        <div className="k-down">
+            {bottom}
+            <details className="k-log"><summary>اللي حصل</summary><ol>{s.log.slice(0, 6).map((l, i) => <li key={i}>{l}</li>)}</ol></details>
+            <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
+        </div>
+    </div>;
+}
+
+const SAVE_KEY = 'kh-solo-v1';
+function loadSaved(): { s: S; n: number } | null {
+    try { const x = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (x && x.s && x.s.players && x.s.phase && x.s.phase.t !== 'over') return x; } catch { /* ignore */ }
+    return null;
+}
+const OKEY = 'kh-online-v1';
+type OSave = { role: 'host' | 'guest'; code: string; pid: string; name: string; at: number; s?: S; roster?: string[]; n?: number };
+function loadOnline(): OSave | null {
+    try { const x = JSON.parse(localStorage.getItem(OKEY) || 'null'); if (x && x.code && x.pid && Date.now() - (x.at || 0) < 2 * 3600 * 1000) return x; } catch { /* ignore */ }
+    return null;
+}
+const clearOnline = () => { try { localStorage.removeItem(OKEY); } catch { /* ignore */ } };
+const clearSaved = () => { try { localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ } };
+// browsers only allow their own generic "leave this page?" prompt, so it is armed while a game is running
+function useLeaveGuard(active: boolean) {
+    useEffect(() => {
+        if (!active) return;
+        const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; return ''; };
+        window.addEventListener('beforeunload', h);
+        return () => window.removeEventListener('beforeunload', h);
+    }, [active]);
+}
+
+function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resume?: S }) {
+    const mk = () => newGame(['أنت', ...pickBots(n)]);
+    const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? mk() : reduce(st, a), undefined, () => resume || mk());
+    const dispatch = dispatch0 as (a: any) => void;
+    useLeaveGuard(s.phase.t !== 'over');
+    useEffect(() => { try { if (s.phase.t === 'over') clearSaved(); else localStorage.setItem(SAVE_KEY, JSON.stringify({ s, n })); } catch { /* ignore */ } }, [s]);
+    const who = actor(s);
+    useEffect(() => {
+        if (who === null || who === 0) return;
+        const t = setTimeout(() => dispatch({ ...aiAct(s, who) }), 1000);
+        return () => clearTimeout(t);
+    }, [s, who]);
+    const [reacts, setReacts] = useState<Bub[]>([]);
+    const pushReact = (nm: string, emoji: string) => {
+        const id = Math.random().toString(36).slice(2);
+        setReacts(l => [...l, { id, name: nm, emoji }].slice(-4));
+        setTimeout(() => setReacts(l => l.filter(x => x.id !== id)), 3200);
+    };
+    const onReact = (emoji: string) => {
+        pushReact('أنت', emoji);
+        if (Math.random() < .55) {
+            const i = 1 + Math.floor(Math.random() * Math.max(1, s.players.length - 1));
+            const nm = s.players[i] ? s.players[i].name : 'كمبيوتر';
+            setTimeout(() => pushReact(nm, REACTS[Math.floor(Math.random() * REACTS.length)]), 1300);
+        }
+    };
+    return <Game s={s} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={() => dispatch({ type: 'reset' })}>ابدأ لعبة جديدة</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />;
+}
+
+type Lobby = { pid: string; name: string }[];
+
+type Msg = { id: string; pid: string; name: string; text?: string; audio?: string; dur?: number; at: number; to?: string[] };
+const REACTS = ['👍', '😂', '😮', '😭', '😡', '🎉'];
+type Bub = { id: string; name: string; emoji: string };
+
+function ReactBubbles({ list }: { list: Bub[] }) {
+    return <div className="k-reacts" aria-live="polite">{list.map(b => <div key={b.id} className="k-reactbub"><span>{b.emoji}</span><b>{b.name}</b></div>)}</div>;
+}
+
+function ReactBar({ onPick }: { onPick?: (e: string) => void }) {
+    const [open, setOpen] = useState(false);
+    if (!onPick) return null;
+    return <div className="k-reactbar">
+        <button type="button" className="k-reactbtn" aria-label="ابعت إيموشن للاعبين" onClick={() => setOpen(o => !o)}>😊</button>
+        {open ? <div className="k-reactpick" role="menu">{REACTS.map(e => <button key={e} type="button" role="menuitem" aria-label={'إيموشن ' + e} onClick={() => { onPick(e); setOpen(false); }}>{e}</button>)}</div> : null}
+    </div>;
+}
+
+function ChatBox({ msgs, me, unread, onOpen, onText, onVoice, rec, secs, note, others = [] }: {
+    msgs: Msg[]; me: string; unread: number; onOpen: (open: boolean) => void;
+    onText: (t: string, to: string[]) => void; onVoice: () => void;
+    rec: 'idle' | 'rec' | 'sending'; secs: number; note: string;
+    others?: { pid: string; name: string }[];
+}) {
+    const [draft, setDraft] = useState('');
+    const [to, setTo] = useState<string[]>([]);
+    const box = useRef<HTMLDivElement>(null);
+    const shown = msgs.filter(m => !m.to || !m.to.length || m.pid === me || m.to.includes(me));
+    useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [shown.length, rec]);
+    const send = () => { const t = draft.trim(); if (!t) return; onText(t, to); setDraft(''); };
+    return <details className="k-chat-box" onToggle={e => onOpen((e.currentTarget as HTMLDetailsElement).open)}>
+        <summary>💬 الشات{unread ? ` (${unread})` : ''}</summary>
+        <div className="k-chat">
+            <div className="k-chat-list" ref={box} aria-live="polite">
+                {shown.length ? shown.map(m => <div key={m.id} className={'k-chat-msg' + (m.pid === me ? ' is-me' : '') + (m.to && m.to.length ? ' is-priv' : '')}>
+                    <span className="k-chat-who">{m.name}{m.audio ? ' 🎤' : ''}{m.to && m.to.length ? ' 🔒' : ''}</span>
+                    {m.audio
+                        ? <><audio className="k-chat-audio" controls preload="metadata" src={m.audio} /><small className="k-chat-dur">{m.dur ? m.dur + ' ثانية' : 'رسالة صوتية'}</small></>
+                        : <span className="k-chat-txt">{m.text}</span>}
+                </div>) : <p className="k-hint">لسه مفيش كلام. ابدأ انت.</p>}
+            </div>
+            {note ? <p className="k-hint k-err" role="alert">{note}</p> : null}
+            {others.length ? <div className="k-chat-to">
+                <button type="button" className={'k-chip' + (to.length ? '' : ' is-on')} onClick={() => setTo([])}>الكل</button>
+                {others.map(o => <button key={o.pid} type="button" className={'k-chip' + (to.includes(o.pid) ? ' is-on' : '')}
+                    onClick={() => setTo(v => v.includes(o.pid) ? v.filter(x => x !== o.pid) : [...v, o.pid])}>{o.name}</button>)}
+            </div> : null}
+            <div className="k-chat-in">
+                <input className="k-input" value={draft} maxLength={200} placeholder={to.length ? 'رسالة خاصة…' : 'اكتب رسالة…'} aria-label="رسالة"
+                    onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); send(); } }} />
+                <button type="button" className="k-btn primary" disabled={!draft.trim()} onClick={send}>ابعت</button>
+                <button type="button" className={'k-btn k-mic' + (rec === 'rec' ? ' is-rec' : '')} disabled={rec === 'sending'}
+                    aria-label={rec === 'rec' ? 'وقف التسجيل' : 'سجّل رسالة صوتية'} onClick={onVoice}>
+                    {rec === 'rec' ? `⏹ ${secs}` : rec === 'sending' ? '⏳' : '🎤'}
+                </button>
+            </div>
+            <p className="k-hint k-chat-note">«الكل» رسالة للجميع، ولو اخترت اسم واحد أو أكتر تبقى رسالة خاصة بينكم بس. الصوت لحد 20 ثانية وبيتشغّل عند الباقيين، مش مكالمة مباشرة. الشات زي اللعبة على نفس السيرفر المجاني، فممكن يتأخر أو يقطع.</p>
+        </div>
+    </details>;
+}
+
+function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFail, showCode = true, resume }: { role: 'host' | 'guest'; name: string; code: string; onExit: () => void; advertise?: boolean; autoStart?: boolean; onFail?: () => void; showCode?: boolean; resume?: OSave }) {
+    const onExit = () => { clearOnline(); onExit0(); };
+    const topic = topicFor(code);
+    const pid = useRef(resume?.pid || makePid()).current;
+    const resumed = useRef(role === 'host' && resume && resume.s ? settle(resume.s) : null).current;
+    const lastAd = useRef(0);
+    const [cd, setCd] = useState<number | null>(null);
+    const [conn, setConn] = useState(false);
+    const [lobby, setLobby] = useState<Lobby>(role === 'host' ? [{ pid, name }] : []);
+    const [bots, setBots] = useState(1);
+    const [s, setS] = useState<S | null>(resumed);
+    const [roster, setRoster] = useState<string[]>(resumed && resume ? resume.roster || [] : []);
+    const [pending, setPending] = useState(false);
+    const sRef = useRef<S | null>(resumed);
+    const rosterRef = useRef<string[]>(resumed && resume ? resume.roster || [] : []);
+    const lobbyRef = useRef<Lobby>(lobby);
+    const seen = useRef(new Set<string>());
+    const nRef = useRef(resumed && resume ? (resume.n || 0) + 1000 : 0);
+    const lastN = useRef(0);
+    const lastStateAt = useRef(Date.now());
+    const cid = useRef(0);
+    const pubRef = useRef<null | (() => void)>(null);
+    const startedRef = useRef(!!resumed);
+
+    // room chat: plain text messages ride the same relay, voice notes ride it as attachments
+    const [msgs, setMsgs] = useState<Msg[]>([]);
+    const [unread, setUnread] = useState(0);
+    const [rec, setRec] = useState<'idle' | 'rec' | 'sending'>('idle');
+    const [recSecs, setRecSecs] = useState(0);
+    const [chatNote, setChatNote] = useState('');
+    const [bubs, setBubs] = useState<Bub[]>([]);
+    const pushBub = (nm: string, emoji: string) => {
+        const id = 'r' + Math.random().toString(36).slice(2);
+        setBubs(l => [...l, { id, name: nm, emoji }].slice(-4));
+        setTimeout(() => setBubs(l => l.filter(x => x.id !== id)), 3200);
+    };
+    const chatOpen = useRef(false);
+    const chatIds = useRef(new Set<string>());
+    const recRef = useRef<null | { mr: MediaRecorder; stream: MediaStream; timer: any }>(null);
+    const recStart = useRef(0);
+    const dead = useRef(false);
+
+    const myName = () => {
+        const seat = rosterRef.current.indexOf(pid);
+        const st = sRef.current;
+        return seat >= 0 && st ? st.players[seat].name : name;
+    };
+    const pushMsg = (m: Msg) => {
+        if (chatIds.current.has(m.id)) return;
+        chatIds.current.add(m.id);
+        setMsgs(list => [...list, m].slice(-60));
+        if (m.pid !== pid && !chatOpen.current) { setUnread(u => u + 1); play('chat'); }
+    };
+
+    const apply = (seat: number, a: any) => {
+        const prev = sRef.current;
+        if (!prev || !legal(prev, seat, a)) return;
+        const nx = settle(reduce(prev, a));
+        sRef.current = nx; setS(nx);
+        pubRef.current?.();
+    };
+
+    useEffect(() => {
+        const lobbyPayload = () => ({ t: 'lobby', players: lobbyRef.current });
+        const publishLobby = () => { void sendRetry(topic, lobbyPayload()); };
+        if (role === 'host') {
+            // the board goes out once, then each human gets a copy carrying only his own notes
+            pubRef.current = (() => {
+                const st = sRef.current;
+                if (!st) return;
+                const n = ++nRef.current;
+                const roster = rosterRef.current;
+                void post(topic, { t: 'state', n, roster, s: slim(st) });
+                roster.forEach((p, seat) => { if (p && p !== pid && st.players[seat] && st.players[seat].human) void post(topic + ':' + p, { t: 'state', n, roster, personal: true, s: slim(st, seat) }); });
+            }) as any;
+        }
+        const onMsg = (m: any, ev?: any) => {
+            if (!m || typeof m !== 'object') return;
+            if (m.t === 'chat' && typeof m.id === 'string') {
+                const audio = ev && ev.attachment && typeof ev.attachment.url === 'string' ? String(ev.attachment.url) : undefined;
+                if (!m.text && !audio) return;
+                pushMsg({
+                    id: String(m.id), pid: String(m.pid || ''), name: String(m.name || 'لاعب').slice(0, 14),
+                    text: typeof m.text === 'string' ? m.text.slice(0, 300) : undefined,
+                    audio, dur: Number(m.dur) || 0, at: Number(m.at) || Date.now(),
+                    to: Array.isArray(m.to) ? m.to.map(String).slice(0, 5) : undefined,
+                });
+                return;
+            }
+            if (m.t === 'react' && typeof m.emoji === 'string') {
+                if (m.pid === pid) return;
+                pushBub(String(m.name || 'لاعب').slice(0, 14), m.emoji.slice(0, 4));
+                play('chat');
+                return;
+            }
+            if (role === 'host') {
+                if (m.t === 'join' && !startedRef.current && typeof m.pid === 'string') {
+                    if (!lobbyRef.current.some(x => x.pid === m.pid) && lobbyRef.current.length < 5) {
+                        lobbyRef.current = [...lobbyRef.current, { pid: m.pid, name: String(m.name || 'لاعب').slice(0, 14) }];
+                        setLobby(lobbyRef.current);
+                    }
+                    publishLobby();
+                } else if (m.t === 'act' && startedRef.current) {
+                    const key = m.pid + ':' + m.cid;
+                    if (seen.current.has(key)) return;
+                    seen.current.add(key);
+                    const seat = rosterRef.current.indexOf(m.pid);
+                    if (seat >= 0) apply(seat, m.a);
+                } else if (m.t === 'hello' && startedRef.current) {
+                    pubRef.current?.();
+                } else if (m.t === 'leave' && startedRef.current && typeof m.pid === 'string') {
+                    const seat = rosterRef.current.indexOf(m.pid);
+                    if (seat >= 0 && sRef.current && sRef.current.players[seat].human) botify(seat);
+                }
+            } else {
+                if (m.t === 'closed') { clearOnline(); onExit0(); return; }
+                if (m.t === 'lobby' && Array.isArray(m.players)) { setLobby(m.players); lobbyRef.current = m.players; }
+                if (m.t === 'state' && typeof m.n === 'number' && (m.n > lastN.current || (m.personal && m.n >= lastN.current))) {
+                    lastN.current = m.n; lastStateAt.current = Date.now();
+                    const st = unslim(m.s);
+                    sRef.current = st; rosterRef.current = m.roster;
+                    setS(st); setRoster(m.roster); setPending(false);
+                }
+            }
+        };
+        const stop = subscribe(topic, onMsg, setConn);
+        const stopMe = role === 'guest' ? subscribe(topic + ':' + pid, onMsg, () => {}) : () => {};
+        let iv: any;
+        if (role === 'guest') {
+            const hello = () => {
+                if (!sRef.current) { void sendRetry(topic, { t: 'join', pid, name }, 2); return; }
+                // a lost broadcast would leave this client on a stale board: ask the host to resend
+                if (Date.now() - lastStateAt.current > 9000) void sendRetry(topic, { t: 'hello', pid }, 1);
+            };
+            hello();
+            iv = setInterval(hello, 7000);
+        } else {
+            // periodic resync so a dropped state message never freezes a guest
+            iv = setInterval(() => { if (startedRef.current) pubRef.current?.(); }, 4000);
+        }
+        return () => { stop(); stopMe(); if (iv) clearInterval(iv); };
+    }, []);
+
+    const advert = (n: number) => {
+        if (!advertise || startedRef.current || n >= 5) return;
+        void sendRetry(DISCOVER, { t: 'open', code, host: pid, n }, 2);
+    };
+    const advertThrottled = () => {
+        if (Date.now() - lastAd.current < 2500) return;
+        lastAd.current = Date.now();
+        advert(lobbyRef.current.length);
+    };
+    useEffect(() => {
+        if (role !== 'host' || !advertise) return;
+        advertThrottled();
+        const iv = setInterval(advertThrottled, 9000);
+        const stopD = subscribe(DISCOVER, (m: any) => {
+            if (m && m.t === 'probe' && m.pid !== pid && !startedRef.current) advertThrottled();
+        }, () => {});
+        return () => {
+            clearInterval(iv); stopD();
+            if (!startedRef.current) void sendRetry(DISCOVER, { t: 'close', code, host: pid }, 1);
+        };
+    }, []);
+    useEffect(() => {
+        if (role !== 'host' || !advertise || startedRef.current) return;
+        lastAd.current = Date.now();
+        advert(lobby.length);
+    }, [lobby.length]);
+    useEffect(() => {
+        if (role !== 'host' || !advertise) return;
+        const bye = () => {
+            void sendRetry(DISCOVER, { t: "close", code, host: pid }, 1);
+        };
+        window.addEventListener('pagehide', bye);
+        return () => window.removeEventListener('pagehide', bye);
+    }, []);
+    useEffect(() => {
+        if (role !== 'guest' || !onFail) return;
+        const t = setTimeout(() => { if (!sRef.current && lobbyRef.current.length === 0) onFail(); }, 9000);
+        return () => clearTimeout(t);
+    }, []);
+
+    const start = () => {
+        const humans = lobbyRef.current;
+        const seats = [...humans.map(h => ({ pid: h.pid, name: h.name, human: true })), ...pickBots(Math.min(bots, 5 - humans.length), humans.map(h => h.name)).map(n => ({ pid: '', name: n, human: false }))];
+        for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
+        const cnt: Record<string, number> = {};
+        seats.forEach(x => { cnt[x.name] = (cnt[x.name] || 0) + 1; if (cnt[x.name] > 1) x.name = x.name + ' ' + cnt[x.name]; });
+        startedRef.current = true;
+        void sendRetry(DISCOVER, { t: 'close', code, host: pid }, 1);
+        rosterRef.current = seats.map(x => x.pid);
+        const st = settle(newGame(seats.map(x => x.name), seats.map(x => x.human)));
+        sRef.current = st; setRoster(rosterRef.current); setS(st);
+        pubRef.current?.();
+    };
+    const botify = (seat: number) => {
+        const prev = sRef.current; if (!prev) return;
+        const c = JSON.parse(JSON.stringify(prev)) as S;
+        c.players[seat].human = false;
+        rosterRef.current = rosterRef.current.map((x, i) => (i === seat ? '' : x));
+        setRoster(rosterRef.current);
+        const nx = settle(c); sRef.current = nx; setS(nx); pubRef.current?.();
+    };
+
+    const leaveRoom = () => {
+        if (role === 'guest') { if (sRef.current) void sendRetry(topic, { t: 'leave', pid }, 3); }
+        else void sendRetry(topic, { t: 'closed', pid }, 3);
+        onExit();
+    };
+    const sendText = (text: string, to: string[] = []) => {
+        const t = text.trim().slice(0, 200);
+        if (!t) return;
+        const m: Msg = { id: 'c' + makePid() + Date.now().toString(36), pid, name: myName(), text: t, at: Date.now(), to: to.length ? to : undefined };
+        pushMsg(m);
+        void sendRetry(topic, { t: 'chat', id: m.id, pid, name: m.name, text: t, at: m.at, to: m.to }, 3);
+    };
+    const sendReact = (emoji: string) => {
+        pushBub('أنت', emoji);
+        void sendRetry(topic, { t: 'react', pid, name: myName(), emoji, at: Date.now() }, 3);
+    };
+
+    const sendVoice = async (chunks: Blob[], mime: string) => {
+        try {
+            const blob = new Blob(chunks, { type: mime || 'audio/webm' });
+            if (blob.size < 1200) { setRec('idle'); setRecSecs(0); setChatNote('التسجيل قصير أوي، جرّب تاني.'); return; }
+            const id = 'v' + makePid() + Date.now().toString(36);
+            const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+            const dur = Math.max(1, Math.round((Date.now() - recStart.current) / 1000));
+            await putAttachment(topic, blob, 'voice-' + id + '.' + ext, { t: 'chat', id, pid, name: myName(), dur, at: Date.now() });
+            if (dead.current) return;
+            setRec('idle'); setRecSecs(0); setChatNote('');
+        } catch {
+            if (dead.current) return;
+            setRec('idle'); setRecSecs(0);
+            setChatNote('الصوت مابعتش، الشبكة قطعت. جرّب تاني.');
+        }
+    };
+
+    const stopRec = () => {
+        const r = recRef.current;
+        if (!r) return;
+        clearTimeout(r.timer);
+        recRef.current = null;
+        setRec('sending');
+        try { r.mr.stop(); } catch { setRec('idle'); }
+    };
+
+    const startRec = async () => {
+        if (recRef.current) return;
+        setChatNote('');
+        try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const MR = (window as any).MediaRecorder;
+            if (!MR) throw new Error('unsupported');
+            const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+            const mime = types.find(t => { try { return MR.isTypeSupported(t); } catch { return false; } }) || '';
+            const mr = mime ? new MR(stream, { mimeType: mime }) : new MR(stream);
+            const chunks: Blob[] = [];
+            mr.ondataavailable = (e: any) => { if (e.data && e.data.size) chunks.push(e.data); };
+            mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); void sendVoice(chunks, mr.mimeType); };
+            mr.start();
+            recStart.current = Date.now();
+            recRef.current = { mr, stream, timer: setTimeout(() => stopRec(), 20000) };
+            setRec('rec'); setRecSecs(0);
+        } catch (e: any) {
+            const n = e && e.name;
+            setChatNote(n === 'NotAllowedError' || n === 'SecurityError'
+                ? 'المتصفح رفض المايك. اسمح بالوصول للمايك من إعدادات المتصفح وجرب تاني، أو اكتب رسالة.'
+                : 'مفيش مايك متاح على الجهاز ده. تقدر تكتب رسالة بدل الصوت.');
+        }
+    };
+
+    useEffect(() => {
+        dead.current = false;
+        return () => {
+            dead.current = true;
+            const r = recRef.current;
+            if (!r) return;
+            clearTimeout(r.timer);
+            try { r.mr.stop(); } catch { /* ignore */ }
+            r.stream.getTracks().forEach(t => t.stop());
+        };
+    }, []);
+    useEffect(() => {
+        if (rec !== 'rec') return;
+        const t = setInterval(() => setRecSecs(x => x + 1), 1000);
+        return () => clearInterval(t);
+    }, [rec]);
+
+    useEffect(() => {
+        if (!autoStart || role !== 'host' || s || startedRef.current) return;
+        if (cd === null && lobby.length >= 2 && lobby.length + Math.min(bots, 5 - lobby.length) >= 3) setCd(8);
+    }, [lobby.length, bots, s, autoStart, role, cd]);
+    useEffect(() => {
+        if (cd === null) return;
+        if (cd <= 0) { setCd(null); if (!startedRef.current) start(); return; }
+        const t = setTimeout(() => setCd(c => (c === null ? null : c - 1)), 1000);
+        return () => clearTimeout(t);
+    }, [cd]);
+
+    useLeaveGuard(!!s && s.phase.t !== 'over');
+    useEffect(() => {
+        try {
+            if (!s) return;
+            if (s.phase.t === 'over') { clearOnline(); return; }
+            const base = { role, code, pid, name, at: Date.now() };
+            localStorage.setItem(OKEY, JSON.stringify(role === 'host' ? { ...base, s: sRef.current, roster: rosterRef.current, n: nRef.current } : base));
+        } catch { /* ignore */ }
+    }, [s]);
+    const dispatch = (a: any) => {
+        if (a.type === 'reset') return onExit();
+        const meSeat = roster.indexOf(pid);
+        if (role === 'host') return apply(meSeat, a);
+        if (pending) return;
+        setPending(true);
+        cid.current++;
+        void sendRetry(topic, { t: 'act', pid, cid: cid.current, a }).then(ok => { if (!ok) setPending(false); });
+        setTimeout(() => setPending(false), 9000);
+    };
+
+    const statusBar = <div className="k-room">
+        {showCode ? <span>الغرفة: <b className="k-code">{code}</b></span> : <span>لعبة أونلاين</span>}
+        <span className={conn ? 'k-ok' : 'k-bad'}>{conn ? 'متصل' : 'بيحاول يتصل...'}</span>
+        {pending ? <span className="k-dim">بيتبعت...</span> : null}
+    </div>;
+
+    if (!s) {
+        const total = lobby.length + (role === 'host' ? Math.min(bots, Math.max(0, 5 - lobby.length)) : 0);
+        return <div className="k-app" dir="rtl" lang="ar">
+            <header className="k-head"><h1>غرفة أونلاين</h1></header>
+            {statusBar}
+            <div className="k-panel">
+                {role === 'host' ? <>
+                    <p className="k-hint">أي حد يفتح اللعبة ويدوس «العب أونلاين» هيدخل الغرفة دي تلقائي، من غير كود.</p>
+                    {showCode ? <p className="k-codebig">{code}</p> : null}
+                </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...</p>}
+                <h3>اللاعبين ({lobby.length})</h3>
+                <ul className="k-list">{lobby.map((x, ix) => <li key={x.pid}><span className="k-av">{av(ix)}</span> {x.name}{x.pid === pid ? ' (انت)' : ''}</li>)}{!lobby.length ? <li className="k-dim">لسه...</li> : null}</ul>
+                <ChatBox msgs={msgs} me={pid} unread={unread} onOpen={o => { chatOpen.current = o; if (o) setUnread(0); }}
+                    onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote}
+                    others={lobby.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name }))} />
+                {role === 'host' ? <>
+                    <div className="k-row"><span>لاعبين كمبيوتر:</span>
+                        <div className="k-step"><button type="button" disabled={bots <= 0} onClick={() => setBots(bots - 1)}>−</button><span>{bots}</span><button type="button" disabled={lobby.length + bots >= 5} onClick={() => setBots(bots + 1)}>+</button></div>
+                    </div>
+                    <p className="k-hint">الإجمالي {total} (اللعبة من 3 لـ 5 لاعبين).</p>
+                    {cd !== null ? <p className="k-big">اللعبة هتبدأ خلال {cd} ثانية…</p> : null}
+                    <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={start}>{cd !== null ? 'ابدأ دلوقتي' : 'ابدأ اللعبة'}</button>
+                    {cd !== null ? <button type="button" className="k-btn small" onClick={() => setCd(null)}>استنى لاعبين كمان</button> : null}
+                </> : null}
+                {role === 'guest' && onFail ? <button type="button" className="k-btn small" onClick={onFail}>دوّر على غرفة تانية</button> : null}
+                <button type="button" className="k-btn small" onClick={onExit}>خروج</button>
+            </div>
+        </div>;
+    }
+    const meSeat = roster.indexOf(pid);
+    if (meSeat < 0) return <div className="k-app" dir="rtl"><div className="k-panel"><p>اللعبة بدأت من غير ما تدخل.</p>
+        {onFail ? <button type="button" className="k-btn primary" onClick={onFail}>دوّر على غرفة تانية</button> : null}
+        <button type="button" className="k-btn" onClick={onExit}>رجوع</button></div></div>;
+    const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
+    const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
+    return <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { const d = document.querySelector('.k-chat-box') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } }} bottom={<>
+        <ChatBox msgs={msgs} me={pid} unread={unread} onOpen={o => { chatOpen.current = o; if (o) setUnread(0); }}
+            onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote} others={chatOthers} />
+        {away.length ? <details className="k-rules"><summary>لو حد فصل أو وقّف اللعبة</summary>
+            <div className="k-col">{away.map(({ p, i }) => <button type="button" key={i} className="k-btn small" onClick={() => botify(i)}>خلّي الكمبيوتر يلعب بدل {p.name}</button>)}</div></details> : null}
+        <button type="button" className="k-btn small" onClick={onExit}>خروج من الغرفة</button>
+    </>} />;
+}
+
+function Auto({ name, onExit }: { name: string; onExit: () => void }) {
+    const pid = useRef(makePid()).current;
+    const [stage, setStage] = useState<'search' | 'join' | 'host'>('search');
+    const [code, setCode] = useState('');
+    const [tries, setTries] = useState(0);
+    const [secs, setSecs] = useState(0);
+    const skip = useRef(new Set<string>());
+    const busy = useRef(false);
+
+    useEffect(() => {
+        if (stage !== 'search') return;
+        busy.current = false;
+        setSecs(0);
+        const rooms = new Map<string, { n: number; at: number }>();
+        let live = false;
+        const pick = () => {
+            if (busy.current) return;
+            let best: { code: string; n: number; at: number } | null = null;
+            rooms.forEach((v, c) => {
+                if (skip.current.has(c)) return;
+                if (!best || v.n > best.n || (v.n === best.n && v.at > best.at)) best = { code: c, n: v.n, at: v.at };
+            });
+            if (best) { busy.current = true; setCode(best.code); setStage('join'); }
+        };
+        const stop = subscribe(DISCOVER, (m: any, ev: any) => {
+            if (!m || typeof m !== 'object') return;
+            if (!live) return;
+            const at = ev && typeof ev.time === 'number' ? ev.time * 1000 : Date.now();
+            if (m.t === 'close' && typeof m.code === 'string') { rooms.delete(m.code); return; }
+            if (m.t === 'open' && typeof m.code === 'string') {
+                if (Date.now() - at < 180000 && Number(m.n) < 5) rooms.set(m.code, { n: Number(m.n) || 1, at });
+                else rooms.delete(m.code);
+                pick();
+            }
+        }, () => {});
+        const liveTimer = setTimeout(() => { live = true; }, 1500);
+        const probe = () => { void sendRetry(DISCOVER, { t: 'probe', pid }, 2); };
+        probe();
+        const pv = setInterval(probe, 3500);
+        const tv = setInterval(() => setSecs(x => x + 1), 1000);
+        const giveUp = setTimeout(() => {
+            if (!busy.current) { busy.current = true; setCode(makeCode()); setStage('host'); }
+        }, 7000);
+        return () => { stop(); clearInterval(pv); clearInterval(tv); clearTimeout(giveUp); clearTimeout(liveTimer); };
+    }, [stage, tries]);
+
+    const retry = () => { skip.current.add(code); setTries(x => x + 1); setStage('search'); };
+
+    if (stage === 'join') return <Online key={'j' + code} role="guest" name={name} code={code} onExit={onExit} onFail={retry} showCode={false} />;
+    if (stage === 'host') return <Online key={'h' + code} role="host" name={name} code={code} onExit={onExit} advertise autoStart showCode={false} />;
+    return <div className="k-app" dir="rtl" lang="ar">
+        <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
+        <div className="k-panel">
+            <h3>بندور على غرفة فيها لاعبين…</h3>
+            <p className="k-hint">من غير كود. لو مفيش حد فاتح دلوقتي، هنعمل غرفة ونستنى أصحابك يدخلوا.</p>
+            <p className="k-dim">بندور من {secs} ثانية</p>
+            <button type="button" className="k-btn small" onClick={onExit}>رجوع</button>
+        </div>
+    </div>;
+}
+
+function AccountPanel({ onGuest }: { onGuest?: () => void }) {
+    const acct = useAcct();
+    const [last, setLast, savedLast] = useLocalState<string>('kuh-user.v1', '');
+    const [name, setName] = useState('');
+    const [pw, setPw] = useState('');
+    const [mode, setMode] = useState<'in' | 'up'>('in');
+    const shown = name || (savedLast.ready ? last : '');
+    const go = async () => {
+        const ok = mode === 'up' ? await signUp(shown, pw) : await signIn(shown, pw);
+        if (ok) { if (savedLast.ready) setLast(cleanName(shown)); setPw(''); }
+    };
+    if (acct.user) return <div className="k-panel k-acct">
+        <h3>حسابك: {acct.user}</h3>
+        <p className="k-hint">{acct.prog ? <>رصيدك <b>{acct.prog.pts}</b> نقطة • مستوى <b>{levelOf(acct.prog.pts)}</b> • {acct.prog.wins} فوز • {acct.prog.losses} خسارة</> : 'بحمّل رصيدك…'}</p>
+        {acct.msg ? <p className="k-hint" role="alert">{acct.msg}</p> : null}
+        <button type="button" className="k-btn small" onClick={signOut}>خروج</button>
+    </div>;
+    return <div className="k-panel k-acct">
+        <h3>{mode === 'in' ? 'دخول' : 'تسجيل لاعب جديد'}</h3>
+        <p className="k-hint">رصيدك بيتحفظ على اسم المستخدم وكلمة السر، ويرجعلك من أي موبايل. من غير حساب بتلعب كضيف والرصيد مش بيتحفظ. مفيش استرجاع لكلمة السر لو اتنسيت.</p>
+        <label className="k-label">اسم المستخدم (إنجليزي)<input className="k-input" dir="ltr" autoComplete="username" autoCapitalize="none" value={shown} maxLength={20} onChange={e => setName(e.target.value)} /></label>
+        <label className="k-label">كلمة السر<input className="k-input" dir="ltr" type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !acct.busy) void go(); }} /></label>
+        {acct.msg ? <p className="k-hint k-err" role="alert">{acct.msg}</p> : null}
+        <div className="k-row">
+            <button type="button" className="k-btn primary" disabled={acct.busy || !shown || !pw} onClick={() => { void go(); }}>{acct.busy ? 'ثواني…' : mode === 'in' ? 'ادخل' : 'سجّل اللاعب'}</button>
+            <button type="button" className="k-btn small" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>{mode === 'in' ? 'تسجيل لاعب جديد' : 'عندي حساب'}</button>
+            {onGuest ? <button type="button" className="k-btn small" onClick={onGuest}>اللعب كزائر</button> : null}
+        </div>
+    </div>;
+}
+
+function AppInner() {
+    const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick'>('home');
+    const [saved, setSaved] = useState(() => loadSaved());
+    const [savedOn, setSavedOn] = useState(() => loadOnline());
+    const [resumeOn, setResumeOn] = useState<OSave | null>(null);
+    const [resumeS, setResumeS] = useState<S | null>(null);
+    const [soloN, setSoloN] = useState(3);
+    const [name, setName] = useState('');
+    const [code, setCode] = useState('');
+    const [step, setStep] = useState<'main' | 'join'>('main');
+    const acct = useAcct();
+    const nm = name.trim() || acct.user || 'لاعب';
+    const exit = () => { setMode('home'); setStep('main'); };
+    if (mode === 'pick') return <div className="k-app" dir="rtl" lang="ar">
+        <header className="k-head"><h1>اللعب كزائر</h1></header>
+        <div className="k-panel">
+            <p className="k-hint">من غير حساب. اختار تلعب إزاي:</p>
+            <button type="button" className="k-btn primary big" onClick={() => { setSoloN(2); setMode('solo'); }}>🤖 العب ضد الكمبيوتر</button>
+            <button type="button" className="k-btn primary big" onClick={() => setMode('auto')}>🌍 العب أونلاين</button>
+            <button type="button" className="k-btn small" onClick={exit}>رجوع</button>
+        </div>
+    </div>;
+    if (savedOn && !saved && mode === 'home') return <div className="k-app" dir="rtl" lang="ar">
+        <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
+        <div className="k-panel">
+            <h3>عندك لعبة أونلاين شغالة</h3>
+            <p className="k-hint">عايز تخرج من اللعبة ولا تكمل في نفس الدور؟ ({savedOn.role === 'host' ? 'انت صاحب الغرفة' : 'انت لاعب في الغرفة'})</p>
+            <button type="button" className="k-btn primary big" onClick={() => { setResumeOn(savedOn); setCode(savedOn.code); setName(savedOn.name); setSavedOn(null); setMode(savedOn.role); }}>كمّل اللعبة</button>
+            <button type="button" className="k-btn big" onClick={() => { clearOnline(); setSavedOn(null); setMode('auto'); }}>ابدأ لعبة جديدة</button>
+            <button type="button" className="k-btn warn big" onClick={() => { clearOnline(); setSavedOn(null); }}>اخرج من اللعبة</button>
+        </div>
+    </div>;
+    if (saved && mode === 'home') return <div className="k-app" dir="rtl" lang="ar">
+        <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
+        <div className="k-panel">
+            <h3>عندك لعبة شغالة</h3>
+            <p className="k-hint">عايز تخرج من اللعبة ولا تكمل في نفس الدور؟</p>
+            <button type="button" className="k-btn primary big" onClick={() => { setSoloN(saved.n); setResumeS(saved.s); setSaved(null); setMode('solo'); }}>كمّل اللعبة</button>
+            <button type="button" className="k-btn big" onClick={() => { setSoloN(saved.n); setResumeS(null); clearSaved(); setSaved(null); setMode('solo'); }}>ابدأ لعبة جديدة</button>
+            <button type="button" className="k-btn warn big" onClick={() => { clearSaved(); setSaved(null); }}>اخرج من اللعبة</button>
+        </div>
+    </div>;
+    if (mode === 'solo') return <Solo onExit={() => { clearSaved(); setResumeS(null); exit(); }} n={soloN} resume={resumeS || undefined} />;
+    if (mode === 'auto') return <Auto name={nm} onExit={exit} />;
+    if (mode === 'host') return <Online key={code} role="host" name={resumeOn ? resumeOn.name : nm} code={code} onExit={() => { setResumeOn(null); exit(); }} advertise={!resumeOn} resume={resumeOn || undefined} />;
+    if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} resume={resumeOn || undefined} />;
+    return <div className="k-app" dir="rtl" lang="ar">
+        <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
+        <div className="k-hero">
+            <div className="k-fan">
+                {[0, 3, 7, 9, 8].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
+            </div>
+            <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
+        </div>
+        <AccountPanel onGuest={() => setMode('pick')} />
+        <div className="k-panel">
+            <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder={acct.user || 'مثلا: محمد'} onChange={e => setName(e.target.value)} /></label>
+        </div>
+        <div className="k-panel">
+            <h3>العب أونلاين مع أي حد</h3>
+            <p className="k-hint">دوس الزرار وهتدخل غرفة شغالة لوحدك، من غير كود. لو مفيش غرفة، هتفتح واحدة وتستنى أصحابك. تجريبي: بيعتمد على خدمة خارجية مجانية وممكن يتأخر أو يقطع.</p>
+            <button type="button" className="k-btn primary big" onClick={() => setMode('auto')}>العب أونلاين دلوقتي</button>
+        </div>
+        <div className="k-panel">
+            <h3>العب لوحدك</h3>
+            <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>
+        </div>
+        <details className="k-more">
+            <summary>غرفة بكود (اختياري)</summary>
+            <div className="k-panel">
+                <button type="button" className="k-btn" onClick={() => { setCode(makeCode()); setMode('host'); }}>اعمل غرفة جديدة</button>
+                {step === 'main' ? <button type="button" className="k-btn" onClick={() => { setCode(''); setStep('join'); }}>ادخل غرفة بكود</button>
+                    : <div className="k-row"><input className="k-input code" value={code} maxLength={6} placeholder="الكود" dir="ltr" onChange={e => setCode(e.target.value.toUpperCase())} />
+                        <button type="button" className="k-btn primary" disabled={code.trim().length !== 6} onClick={() => setMode('guest')}>ادخل</button></div>}
+            </div>
+        </details>
+    </div>;
+}
+
+function MusicBtn() {
+    const [on, setOn] = useState(isMusicOn());
+    useEffect(() => {
+        const go = () => { if (isMusicOn()) startMusic(); };
+        const evs = ['pointerdown', 'touchend', 'keydown'];
+        evs.forEach(e => window.addEventListener(e, go, { passive: true }));
+        const iv = setInterval(go, 1500);
+        return () => { evs.forEach(e => window.removeEventListener(e, go)); clearInterval(iv); };
+    }, []);
+    return <button type="button" className="k-music" aria-label={on ? 'وقّف الموسيقى' : 'شغّل الموسيقى'} onClick={() => { setMusic(!on); setOn(!on); }}>{on ? '🎵' : '🎵\u0338'}</button>;
+}
+
+function QrBtn() {
+    const [open, setOpen] = useState(false);
+    // shown on the home page only (the page with the animal-card hero), never inside a game or room
+    const [home, setHome] = useState(() => !!document.querySelector('.k-hero'));
+    useEffect(() => { const t = setInterval(() => setHome(!!document.querySelector('.k-hero')), 300); return () => clearInterval(t); }, []);
+    if (!home && !open) return null;
+    const link = window.location.origin + window.location.pathname;
+    let img = '';
+    if (open) { try { const q = qrcode(0, 'M'); q.addData(link); q.make(); img = q.createDataURL(8, 16); } catch { img = ''; } }
+    return <>
+        <button type="button" className="k-qrbtn" aria-label="QR للعبة" onClick={() => setOpen(true)}>QR</button>
+        {open ? <div className="k-qrback" onClick={() => setOpen(false)}>
+            <div className="k-qrbox" dir="rtl" onClick={e => e.stopPropagation()}>
+                <h3>صوّر الكود وادخل اللعبة</h3>
+                {img ? <img src={img} alt="QR" width={240} height={240} /> : <p>مقدرتش أعمل الكود</p>}
+                <small dir="ltr">{link}</small>
+                <button type="button" className="k-btn primary" onClick={() => setOpen(false)}>قفل</button>
+            </div>
+        </div> : null}
+    </>;
+}
+
+function ExitBtn() {
+    // home page only, same trick as QrBtn
+    const [confirm, setConfirm] = useState(false);
+    const [bye, setBye] = useState(false);
+    const [home, setHome] = useState(() => !!document.querySelector('.k-hero'));
+    useEffect(() => { const t = setInterval(() => setHome(!!document.querySelector('.k-hero')), 300); return () => clearInterval(t); }, []);
+    if (!home && !confirm && !bye) return null;
+    const go = () => {
+        setConfirm(false);
+        try { signOut(); } catch { /* ignore */ }
+        setBye(true);
+        try { window.close(); } catch { /* browsers usually refuse */ }
+    };
+    if (bye) return <div className="k-qrback"><div className="k-qrbox" dir="rtl">
+        <h3>مع السلامة 👋</h3>
+        <p>تقدر تقفل الصفحة دلوقتي.</p>
+        <button type="button" className="k-btn" onClick={() => setBye(false)}>ارجع للعبة</button>
+    </div></div>;
+    return <>
+        <button type="button" className="k-exitbtn" aria-label="خروج من اللعبة" onClick={() => setConfirm(true)}>✕</button>
+        {confirm ? <div className="k-qrback" onClick={() => setConfirm(false)}>
+            <div className="k-qrbox" dir="rtl" onClick={e => e.stopPropagation()}>
+                <h3>متأكد إنك عايز تقفل اللعبة؟</h3>
+                <div className="k-row"><button type="button" className="k-exit" onClick={go}>خروج</button><button type="button" className="k-btn" onClick={() => setConfirm(false)}>رجوع</button></div>
+            </div>
+        </div> : null}
+    </>;
+}
+
+function VoiceBtn() {
+    const [m, setM] = useState<VoiceMode>(getVoice());
+    const next: VoiceMode = m === 'f' ? 'm' : m === 'm' ? 'off' : 'f';
+    const label = m === 'f' ? 'صوت: بنت' : m === 'm' ? 'صوت: ولد' : 'الصوت مقفول';
+    return <button type="button" className="k-voicebtn" aria-label={label} title={label} onClick={() => { setVoice(next); setM(next); if (next !== 'off') say('welcome', true); }}>{m === 'f' ? '👩' : m === 'm' ? '👨' : '🔇'}</button>;
+}
+
+export function App() {
+    return <><AppInner /><QrBtn /><ExitBtn /></>;
+}

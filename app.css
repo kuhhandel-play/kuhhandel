@@ -362,7 +362,10 @@ body { background: #06301f; }
 .k-music { position: fixed; left: 8px; top: 8px; z-index: 50; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.35); color: #fff; font-size: 16px; cursor: pointer; padding: 0; opacity: .85; }
 .k-music[aria-label^="شغّل"] { opacity: .5; text-decoration: line-through; }
 
-.k-qrbtn { position: fixed; left: 48px; top: 8px; z-index: 50; height: 34px; padding: 0 10px; border-radius: 17px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.35); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; opacity: .85; }
+.k-qrbtn { position: fixed; left: 0; top: 8px; z-index: 50; height: 34px; padding: 0 12px; border-radius: 0 17px 17px 0; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.35); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; opacity: .85; }
+.k-exitbtn { position: fixed; right: 0; top: 8px; z-index: 50; height: 34px; min-width: 40px; padding: 0 12px; border-radius: 17px 0 0 17px; border: 2px solid #ff9d9d; border-right: none; background: linear-gradient(180deg, #ff5a5a, #e30000); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; opacity: .9; box-shadow: 0 2px 0 #8f0000; text-shadow: 0 1px 1px rgba(0,0,0,.4); }
+.k-exitbtn:active { transform: translateY(1px); box-shadow: 0 1px 0 #8f0000; }
+
 .k-qrback { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
 .k-qrbox { background: #fffdf5; color: #1b3a2a; border-radius: 16px; padding: 18px; max-width: 320px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .k-qrbox h3 { margin: 0; font-size: 16px; }
@@ -385,7 +388,8 @@ body { background: #06301f; }
     .k-game .k-head { padding-bottom: 0; }
     .k-game .k-head h1 { font-size: 15px; margin: 0; }
     .k-music, .k-qrbtn { position: fixed; left: 6px; width: 34px; height: 30px; padding: 0; font-size: 12px; border-radius: 15px; }
-    .k-music { top: 6px; } .k-qrbtn { top: 42px; }
+    .k-music { top: 6px; } .k-qrbtn { top: 8px; left: 0; border-radius: 0 15px 15px 0; }
+    .k-exitbtn { top: 8px; height: 30px; min-width: 34px; padding: 0 10px; border-radius: 15px 0 0 15px; font-size: 13px; }
     .k-qrbox img { width: 170px; height: 170px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
