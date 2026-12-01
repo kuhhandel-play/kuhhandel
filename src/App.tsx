@@ -1216,6 +1216,7 @@ function AppInner() {
     return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <div className="k-hero">
+            <p className="k-slogan">الألماني بقى مصري</p>
             <div className="k-fan">
                 {[0, 3, 7, 9, 8].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
             </div>
