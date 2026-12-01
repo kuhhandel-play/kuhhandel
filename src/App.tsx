@@ -54,7 +54,7 @@ function Picker({ money, onSubmit, onCancel, submitLabel, hint }: { money: numbe
     const offer: number[] = [];
     MONEY_VALUES.forEach(v => { for (let k = 0; k < (sel[v] || 0); k++) offer.push(v); });
     return <div className="k-picker">
-        {hint ? <p className={"k-hint" + (submitLabel === "ابعت مزايدتي" ? " k-bidhint" : "")}>{hint}</p> : null}
+        {hint ? <p className={"k-hint" + (submitLabel === "ابعت هندلتي" ? " k-bidhint" : "")}>{hint}</p> : null}
         <div className="k-pick-grid">
             {MONEY_VALUES.map(v => {
                 const own = money.filter(x => x === v).length;
@@ -144,7 +144,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         }
         return <div className="k-panel">
             <h3>دورك. اختار:</h3>
-            <button type="button" className="k-btn primary" disabled={!s.deck.length} onClick={() => dispatch({ type: 'auction' })}>اكشف كارت وابدأ مزاد</button>
+            <button type="button" className="k-btn primary" disabled={!s.deck.length} onClick={() => dispatch({ type: 'auction' })}>اكشف كارت وابدأ هندلة</button>
             {trades.length ? <><p className="k-hint">أو كوهاندل مع لاعب عنده نفس الحيوان:</p>
                 <div className="k-col">{Array.from(new Set(trades.map(t => t.animal))).map(an => { const owners = trades.filter(t => t.animal === an); return <div key={an} className="k-tradegrp">
                     <span className="k-tc-pic"><Pic a={an} /><s className="k-val">{ANIMALS[an].v}</s></span>
@@ -161,7 +161,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
             <p className="k-big">أعلى سعر: {ph.high ? `${h} (${s.players[ph.high.p].name})` : 'لسه محدش زايد'}</p>
             {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتزايد. بتستنى الباقيين.</p>
                 : mine ? <>
-                    <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={20} label="وقتك للمزايدة، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} />
+                    <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={30} label="وقتك للهندلة، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} />
                     <p className="k-hint">فلوسك: {sum(me.money)}. دورك تزايد:</p>
                     <div className="k-row wrap">
                         {[10, 50, 100, 500].map(inc => <button type="button" key={inc} className="k-btn" disabled={h + inc > sum(me.money)} onClick={() => dispatch({ type: 'bid', amt: h + inc })}>زوّد {inc} (={h + inc})</button>)}
@@ -174,23 +174,23 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         const mine = who === meIdx;
         const done = Object.keys(ph.sealed).length;
         return <div className="k-panel">
-            <p className="k-big">مزايدة سرية: كل واحد بيحط فلوسه من غير ما حد يشوف ({done}/{ph.order.length})</p>
-            {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتزايد. بتستنى الباقيين. المزايدات هتتكشف مرة واحدة في الآخر.</p>
-                : !ph.order.includes(meIdx) ? <p className="k-hint">المزايدة السرية للي معاه {ANIMALS[ph.animal].n} بس. انت بتتفرج.</p>
+            <p className="k-big">هندلة سرية: كل واحد بيحط فلوسه من غير ما حد يشوف ({done}/{ph.order.length})</p>
+            {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتزايد. بتستنى الباقيين. الهندلات هتتكشف مرة واحدة في الآخر.</p>
+                : !ph.order.includes(meIdx) ? <p className="k-hint">الهندلة السرية للي معاه {ANIMALS[ph.animal].n} بس. انت بتتفرج.</p>
                 : mine ? <>
-                    <Timer id={'bid-' + ph.i} secs={60} label="وقتك تحط فلوسك (60 ثانية)، ولو خلص مزايدتك هتبقى صفر" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i)) dispatch({ type: 'pass' }); }} />
-                    <Picker key={'sb' + ph.i} money={me.money} submitLabel="ابعت مزايدتي" hint={`حط كم فلوس عايز تزايد بيها على الحيوان. محدش هيشوفها لحد ما الكل يخلص. مفيش حاجة = تعدّي.`}
+                    <Timer id={'bid-' + ph.i} secs={60} label="وقتك تحط فلوسك (60 ثانية)، ولو خلص هندلتك هتبقى صفر" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i)) dispatch({ type: 'pass' }); }} />
+                    <Picker key={'sb' + ph.i} money={me.money} submitLabel="ابعت هندلتي" hint={`حط كم فلوس عايز تزايد بيها على الحيوان. محدش هيشوفها لحد ما الكل يخلص. مفيش حاجة = تعدّي.`}
                         onSubmit={offer => dispatch({ type: 'bid', amt: sum(offer) })} />
                     <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button></>
-                    : <p className="k-hint">{s.players[who as number].name} بيحط مزايدته...</p>}
+                    : <p className="k-hint">{s.players[who as number].name} بيحط هندلته...</p>}
         </div>;
     }
     if (ph.t === 'sellerChoice') {
         const A = ANIMALS[ph.animal];
         if (ph.seller === meIdx) return <div className="k-panel">
-            <p className="k-big">أعلى مزايدة على {A.n}: {ph.amt} من {s.players[ph.buyer].name}</p>
+            <p className="k-big">أعلى سعر على {A.n}: {ph.amt} من {s.players[ph.buyer].name}</p>
             <p className="k-hint">السعر ده بيظهرلك انت بس لأنك اللي بتبيع. الباقيين مش شايفين غير مين كسب.</p>
-            <Timer id={'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0)} secs={20} label="وقتك تقرر، ولو خلص هيتباع بالسعر ده" onExpire={() => { if (stillOpen('sellerChoice', 'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0))) dispatch({ type: 'sellerTake' }); }} />
+            <Timer id={'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0)} secs={30} label="وقتك تقرر، ولو خلص هيتباع بالسعر ده" onExpire={() => { if (stillOpen('sellerChoice', 'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0))) dispatch({ type: 'sellerTake' }); }} />
             <div className="k-col">
                 <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'sellerTake' })}>بيعه وخد {ph.amt}</button>
                 <button type="button" className="k-btn" disabled={myMoney < ph.amt} onClick={() => dispatch({ type: 'sellerBuy' })}>اشتريه انت بـ {ph.amt}</button>
@@ -206,7 +206,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
             return <div className="k-panel">
                 <p className="k-big">{sn} قرر يشتري {A.n} بالسعر ده: {ph.amt}</p>
                 <p className="k-hint">تقدر تزوّد السعر تاني، أو تقبل وتاخد الفلوس.</p>
-                <Timer id={key} secs={20} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
+                <Timer id={key} secs={30} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
                 <div className="k-row wrap">
                     {[10, 50, 100, 500].map(st => <button key={st} type="button" className="k-btn" disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}>زوّد {st} (={ph.amt + st})</button>)}
                 </div>
@@ -248,8 +248,8 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
 
 const RULES = [
     'الهدف: تجمع مجموعات كاملة (4 كروت من نفس الحيوان). الفلوس مالهاش قيمة في الآخر.',
-    'في دورك تختار حاجة واحدة: مزاد (تكشف كارت)، أو كوهاندل مع لاعب عنده نفس الحيوان. الكوهاندل بيفتح بعد ما كل لاعب يبيع 3 حيوانات.',
-    'المزاد: بتكشف كارت والباقيين يزايدوا (انت مش بتزايد). في الآخر تقدر تشتريه بنفس أعلى سعر بدل ما تاخد الفلوس.',
+    'في دورك تختار حاجة واحدة: هندلة (تكشف كارت)، أو كوهاندل مع لاعب عنده نفس الحيوان. الكوهاندل بيفتح بعد ما كل لاعب يبيع 3 حيوانات.',
+    'الهندلة: بتكشف كارت والباقيين يزايدوا (انت مش بتزايد). في الآخر تقدر تشتريه بنفس أعلى سعر بدل ما تاخد الفلوس.',
     'الكوهاندل: تتحدى لاعب عنده نفس الحيوان بعرض فلوس مخفي. هو يقبل، أو يعرض عرض مقابل مخفي. اللي عرضه أكتر ياخد الحيوان، وكل واحد بيحتفظ بالفلوس اللي جاتله. تعادل: بتعرض من تاني، ولو اتعادلتوا تاني بتكسب.',
     'الحمار: كل ما يتكشف حمار، كل اللاعبين ياخدوا فلوس من البنك (50، 100، 200، 500).',
     'الفلوس بتتدفع أوتوماتيك بأقل زيادة ممكنة، ومفيش فكة.',
@@ -302,8 +302,8 @@ function LotCenter({ s }: { s: S }) {
         const A = ANIMALS[ph.animal];
         const amt = ph.t === 'auction' ? 0 : ph.amt;
         const who = ph.t === 'auction' ? '' : s.players[ph.buyer].name;
-        return <div className="k-auc"><div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v}</span><Pic a={ph.animal} /><b>{A.n}</b><small>{ph.t === 'auction' ? 'مزاد' : 'البيع'}</small></div>
-            <div className="k-bidchip">{ph.t !== 'auction' ? <><span className="k-coin">🪙</span><small>{who}</small></> : <small>{ph.mode === 'open' ? 'لسه محدش زايد' : '🤫 مزايدات سرية'}</small>}</div></div>;
+        return <div className="k-auc"><div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v}</span><Pic a={ph.animal} /><b>{A.n}</b><small>{ph.t === 'auction' ? 'هندلة' : 'البيع'}</small></div>
+            <div className="k-bidchip">{ph.t !== 'auction' ? <><span className="k-coin">🪙</span><small>{who}</small></> : <small>{ph.mode === 'open' ? 'لسه محدش زايد' : '🤫 هندلات سرية'}</small>}</div></div>;
     }
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
@@ -312,6 +312,21 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
     const who = actor(s);
     const me = s.players[meIdx];
     const nP = s.players.length;
+    const roleOf = (i: number): { t: string; c: string } | null => {
+        const q = s.phase as any;
+        if (q.t === 'turn' && s.turn === i && s.deck.length > 0) return { t: '👆 بيكشف كارت', c: 'open' };
+        if (q.t === 'auction' || q.t === 'sellerChoice' || q.t === 'buyerChoice') {
+            if (q.seller === i) return { t: '🪙 البايع', c: 'seller' };
+            const lead = q.t === 'auction' ? (q.high ? q.high.p : -1) : q.buyer;
+            if (lead === i) return { t: '👑 أعلى سعر', c: 'lead' };
+        }
+        if (q.t === 'trade') { if (q.c === i) return { t: '⚔️ بيتحدّى', c: 'open' }; if (q.d === i) return { t: '🛡️ متحدَّى', c: 'lead' }; }
+        return null;
+    };
+    const seenRv = useRef<number>(s.reveal ? s.reveal.id : 0);
+    const [rv, setRv] = useState<NonNullable<S['reveal']> | null>(null);
+    useEffect(() => { if (s.reveal && s.reveal.id !== seenRv.current) { seenRv.current = s.reveal.id; setRv(s.reveal); } }, [s.reveal]);
+    useEffect(() => { if (!rv) return; const t = setTimeout(() => setRv(null), 5500); return () => clearTimeout(t); }, [rv]);
     const opps = s.players.map((p, i) => ({ p, i })).filter(x => x.i !== meIdx).sort((x, y) => ((x.i - meIdx + nP) % nP) - ((y.i - meIdx + nP) % nP));
     const [muted, setM] = useState(isMuted());
     const prev = useRef<S | null>(null);
@@ -350,11 +365,11 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         const head = s.log[0];
         if (s.donkeys > p.donkeys) { playAnimal(6); say('donkey'); }
         else if (head && head !== p.log[0]) {
-            if (head.includes('مزايدته السرية')) play('bid');
+            if (head.includes('هندلته السرية')) play('bid');
             else if (head.includes('كشف')) play('flip');
             else if (head.includes('تعادل')) { play('tie'); say('tie'); }
             else if (/دفع|خد |قبل|كسب|اشترى|ببلاش/.test(head)) { play('coin'); if (head.includes('ببلاش')) say('free'); else if (head.includes('كوهاندل')) say('trade'); }
-            else if (head.includes('أعلى مزايدة')) play('gavel');
+            else if (head.includes('أعلى سعر')) play('gavel');
             {
                 const meN = s.players[meIdx] ? s.players[meIdx].name : '';
                 if (head.includes('بيزايد بـ')) { /* صمت: بلا جملة زايد */ }
@@ -411,23 +426,39 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <small>{saveNote}</small>
             <button type="button" className="k-btn primary" onClick={() => setResult(null)}>تمام</button>
         </div> : null}
+        {rv ? <div className="kt-reveal" role="dialog" aria-label="نتيجة الكوهاندل" onClick={() => setRv(null)}>
+            <div className="kt-rv-card">
+                <div className="kt-rv-title">⚔️ {s.players[rv.c].name} تحدّى {s.players[rv.d].name}</div>
+                <div className="kt-rv-an"><span>{ANIMALS[rv.animal].e}</span> {rv.qty > 1 ? 'اتنين ' : ''}{ANIMALS[rv.animal].n}</div>
+                <div className="kt-rv-sides">
+                    <div className={'kt-rv-side' + (rv.winner === rv.c ? ' win' : '')}><b>{s.players[rv.c].name}</b><small>المتحدّي</small><i>حط {rv.cn} ورقة</i></div>
+                    <span className="kt-rv-vs">ضد</span>
+                    <div className={'kt-rv-side' + (rv.winner === rv.d ? ' win' : '')}><b>{s.players[rv.d].name}</b><small>اتحدّى</small><i>{rv.accepted ? 'قبل العرض' : 'حط ' + rv.dn + ' ورقة'}</i></div>
+                </div>
+                <div className="kt-rv-win">🏆 {s.players[rv.winner].name} كسب {rv.qty > 1 ? rv.qty + ' ' : ''}{ANIMALS[rv.animal].n}</div>
+                <small className="kt-rv-hint">دوس عشان تكمل</small>
+            </div>
+        </div> : null}
         {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
         {TABLE_VIEW ? <>
-            <div className={'kt-table n' + opps.length + ((s.phase as any).t === 'auction' || (s.phase as any).t === 'sellerChoice' || (s.phase as any).t === 'buyerChoice' ? ' has-bid' : '')}>
+            <div className={'kt-table n' + opps.length + (['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || ((s.phase as any).t === 'turn' && s.deck.length > 0) ? ' has-bid' : '')}>
                 <div className="kt-felt"><LotCenter s={s} /></div>
-                {(() => { const ph = s.phase as any; if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
+                {(() => { const ph = s.phase as any;
+                    if (ph.t === 'turn' && s.deck.length > 0) return <div className="kt-bid" role="status"><small>الدور على</small><b>{s.players[s.turn].name} هيكشف كارت</b></div>;
+                    if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
                     const sellerName = s.players[ph.seller].name;
-                    const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' زايد بـ ' + ph.high.amt : 'لسه محدش زايد') : '🤫 مزايدات سرية') : '🪙 ' + s.players[ph.buyer].name + ' أعلى سعر';
-                    return <div className="kt-bid" role="status"><small>البايع: {sellerName}</small><b>{line}</b></div>; })()}
-                {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
-                    <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{s.turn === i ? <em>دوره</em> : null}</div>
+                    const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' زايد بـ ' + ph.high.amt : 'لسه محدش زايد') : '🤫 هندلات سرية') : '🪙 ' + s.players[ph.buyer].name + ' أعلى سعر';
+                    return <div className="kt-bid" role="status"><small>🪙 البايع (الفلوس بتروحله): <u>{sellerName}</u></small><b>{line}</b></div>; })()}
+                {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '')}>
+                    <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
+                    {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
                     <div className="kt-smeta">💵 {p.money.length}{online && !p.human ? ' • 🤖' : ''}</div>
                     <Badges animals={p.animals} />
                 </div>)}
             </div>
             <div className="kt-side">
-            <div className={'kt-me' + (who === meIdx ? ' is-turn' : '')}>
-                <div className="kt-menm"><b>{me.name}</b>{s.turn === meIdx ? <em>دورك</em> : null}
+            <div className={'kt-me' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
+                <div className="kt-menm"><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b></span></div>
                 <Badges animals={me.animals} big />
                 <div className="kt-moneylow">
@@ -483,6 +514,7 @@ function loadSaved(): { s: S; n: number } | null {
     try { const x = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (x && x.s && x.s.players && x.s.phase && x.s.phase.t !== 'over') return x; } catch { /* ignore */ }
     return null;
 }
+function autoSaved(): { s: S; n: number } | null { const x = loadSaved(); return x && (x as any).at && Date.now() - (x as any).at < 6 * 3600 * 1000 ? x : null; }
 const OKEY = 'kh-online-v1';
 type OSave = { role: 'host' | 'guest'; code: string; pid: string; name: string; at: number; s?: S; roster?: string[]; n?: number };
 function loadOnline(): OSave | null {
@@ -503,18 +535,23 @@ function useLeaveGuard(active: boolean) {
 
 function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resume?: S }) {
     const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? newGame(a.names) : reduce(st, a), undefined, () => resume || newGame(['أنت', ...pickBots(n)]));
+    const namesRef = useRef<string[]>(s.players.map(p => p.name));
     const [sure, setSure] = useState(false);
     useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 4000); return () => clearTimeout(t); }, [sure]);
-    const newRound = () => { if (s.phase.t !== 'over' && !sure) { setSure(true); return; } setSure(false); dispatch0({ type: 'reset', names: ['أنت', ...pickBots(n)] } as any); };
+    const newRound = () => { if (s.phase.t !== 'over' && !sure) { setSure(true); return; } setSure(false); const nn = ['أنت', ...pickBots(n)]; namesRef.current = nn; dispatch0({ type: 'reset', names: nn } as any); };
     const dispatch = dispatch0 as (a: any) => void;
     useLeaveGuard(s.phase.t !== 'over');
-    useEffect(() => { try { if (s.phase.t === 'over') clearSaved(); else localStorage.setItem(SAVE_KEY, JSON.stringify({ s, n })); } catch { /* ignore */ } }, [s]);
+    useEffect(() => { try { if (s.phase.t === 'over') clearSaved(); else localStorage.setItem(SAVE_KEY, JSON.stringify({ s, n, at: Date.now() })); } catch { /* ignore */ } }, [s]);
     const who = actor(s);
+    const [hold, setHold] = useState(false);
+    const rvId = s.reveal ? s.reveal.id : 0;
+    const rvSeen = useRef(rvId);
+    useEffect(() => { if (rvId === rvSeen.current) return; rvSeen.current = rvId; setHold(true); const t = setTimeout(() => setHold(false), 5600); return () => clearTimeout(t); }, [rvId]);
     useEffect(() => {
-        if (who === null || who === 0) return;
-        const t = setTimeout(() => dispatch({ ...aiAct(s, who) }), 1000);
+        if (who === null || who === 0 || hold) return;
+        const t = setTimeout(() => dispatch({ ...aiAct(s, who) }), s.phase.t === 'trade' ? 2600 : 1600);
         return () => clearTimeout(t);
-    }, [s, who]);
+    }, [s, who, hold]);
     const [reacts, setReacts] = useState<Bub[]>([]);
     const pushReact = (nm: string, emoji: string) => {
         const id = Math.random().toString(36).slice(2);
@@ -529,7 +566,9 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
             setTimeout(() => pushReact(nm, REACTS[Math.floor(Math.random() * REACTS.length)]), 1300);
         }
     };
-    return <Game s={s} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>{sure ? 'متأكد؟ اللعبة الحالية هتتلغي، دوس تاني' : 'ابدأ لعبة جديدة'}</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />;
+    // names are fixed when a game starts: whatever happens to the state, the table keeps showing the same ones
+    const sShown: S = namesRef.current.length === s.players.length ? { ...s, players: s.players.map((p, i) => (p.name === namesRef.current[i] ? p : { ...p, name: namesRef.current[i] })) } : s;
+    return <Game s={sShown} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>{sure ? 'متأكد؟ اللعبة الحالية هتتلغي، دوس تاني' : 'ابدأ لعبة جديدة'}</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />;
 }
 
 type Lobby = { pid: string; name: string }[];
@@ -1097,12 +1136,14 @@ function AccountPanel({ onGuest }: { onGuest?: () => void }) {
 }
 
 function AppInner() {
-    const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick'>('home');
-    const [saved, setSaved] = useState(() => loadSaved());
+    const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick'>(autoSaved() ? 'solo' : 'home');
+    // a game saved in the last 6 hours reopens by itself: a reload (new build, tab thrown out of memory) never costs him the game
+    const [auto] = useState(() => autoSaved());
+    const [saved, setSaved] = useState(() => (auto ? null : loadSaved()));
     const [savedOn, setSavedOn] = useState(() => loadOnline());
     const [resumeOn, setResumeOn] = useState<OSave | null>(null);
-    const [resumeS, setResumeS] = useState<S | null>(null);
-    const [soloN, setSoloN] = useState(3);
+    const [resumeS, setResumeS] = useState<S | null>(() => (auto ? auto.s : null));
+    const [soloN, setSoloN] = useState(() => (auto ? auto.n : 3));
     const [name, setName] = useState('');
     const [code, setCode] = useState('');
     const [step, setStep] = useState<'main' | 'join'>('main');
@@ -1312,7 +1353,7 @@ function mockState(n: number): S {
         sold: players.map(() => 3), players, deck: Array.from({ length: 31 }, (_, i) => i % 10),
         turn: 0, donkeys: 0,
         phase: { t: 'auction', animal: 4, seller: 1, order: players.map((_, i) => i).filter(i => i !== 1), i: 0, high: { p: 2, amt: 90 }, pass: 0, limits: {}, sealed: {}, mode: 'open' },
-        log: ['محمد كشف خروف وبدأ مزاد', 'داليا زوّدت لـ 90', 'أنت عدّيت'],
+        log: ['محمد كشف خروف وبدأ هندلة', 'داليا زوّدت لـ 90', 'أنت عدّيت'],
         msg: 'أعلى سعر: 90 (داليا). دورك تزايد',
         emptyTurns: 0,
     };

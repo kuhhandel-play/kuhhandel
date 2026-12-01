@@ -873,3 +873,30 @@ body { background: #06301f; }
 .k-app.kt:not(.has-fabs) .kt-me .k-reactrow button { min-width: 0; min-height: 24px; font-size: 16px; padding: 0; }
 .k-app.kt:not(.has-fabs) .kt-me .k-chips { grid-area: money; }
 @media (orientation: landscape) and (max-height: 520px) { .k-app.kt:not(.has-fabs) .kt-me .k-reactrow button { font-size: 12.5px; min-height: 20px; } }
+
+/* who is who */
+.kt-role { font-size: 10px; font-weight: 800; border-radius: 8px; padding: 1px 6px; background: #e8c46a; color: #2b1f05; white-space: nowrap; line-height: 1.25; }
+.kt-role.r-seller { background: linear-gradient(180deg, #ffe58a, #e0a82a); box-shadow: 0 0 8px rgba(255, 215, 90, .8); }
+.kt-role.r-lead { background: #7fe0a4; color: #04301a; }
+.kt-role.r-open { background: #ffd2a1; color: #4a1f00; }
+.kt-seat.is-seller { border-color: #ffd75a; box-shadow: 0 0 0 2px rgba(255, 215, 90, .55), 0 0 14px rgba(255, 215, 90, .55); }
+.kt-seat.is-lead { border-color: #7fe0a4; box-shadow: 0 0 0 2px rgba(127, 224, 164, .45); }
+.kt-seat.is-open { border-color: #ffb066; box-shadow: 0 0 0 2px rgba(255, 176, 102, .5), 0 0 14px rgba(255, 176, 102, .5); }
+.kt-me.is-seller { border-color: #ffd75a; box-shadow: 0 0 0 2px rgba(255, 215, 90, .55); }
+.kt-me.is-lead { border-color: #7fe0a4; }
+.kt-me .kt-role { font-size: 11px; font-style: normal; }
+.kt-bid small u { text-decoration: none; font-weight: 800; }
+.kt-bid small { font-size: 14px; }
+/* duel reveal */
+.kt-reveal { position: fixed; inset: 0; z-index: 9000; background: rgba(0, 0, 0, .62); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.kt-rv-card { width: min(94vw, 420px); background: linear-gradient(180deg, #0c3a25, #06231a); border: 3px solid #e8c46a; border-radius: 20px; padding: 14px 12px 10px; text-align: center; color: #fff8e6; box-shadow: 0 12px 40px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 8px; }
+.kt-rv-title { font-size: 20px; font-weight: 800; color: #f4d78b; }
+.kt-rv-an { font-size: 22px; font-weight: 800; } .kt-rv-an span { font-size: 40px; vertical-align: middle; }
+.kt-rv-sides { display: flex; align-items: stretch; justify-content: center; gap: 8px; }
+.kt-rv-side { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-radius: 14px; background: rgba(255,255,255,.07); border: 2px solid transparent; }
+.kt-rv-side.win { border-color: #7fe0a4; background: rgba(127,224,164,.18); }
+.kt-rv-side b { font-size: 20px; } .kt-rv-side small { font-size: 12px; opacity: .75; } .kt-rv-side i { font-style: normal; font-size: 16px; font-weight: 700; color: #f4d78b; }
+.kt-rv-vs { align-self: center; font-weight: 800; opacity: .8; }
+.kt-rv-win { font-size: 22px; font-weight: 800; color: #7fe0a4; }
+.kt-rv-hint { opacity: .6; font-size: 12px; }
+@media (orientation: landscape) and (max-height: 520px) { .kt-rv-card { padding: 8px; gap: 4px; } .kt-rv-title { font-size: 16px; } .kt-rv-an { font-size: 17px; } .kt-rv-an span { font-size: 28px; } .kt-rv-side b { font-size: 16px; } .kt-rv-win { font-size: 17px; } }
