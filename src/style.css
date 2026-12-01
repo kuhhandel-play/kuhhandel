@@ -754,3 +754,55 @@ body { background: #06301f; }
 @media (orientation: landscape) and (max-height: 520px) {
   .k-app.k-game .k-head { padding-left: 86px !important; }
 }
+
+/* ===== table v2: rectangular felt, bigger table, readable animal cards on the sides ===== */
+.kt-felt, .kt-felt::after { border-radius: 18px; }
+.kt-felt { background: linear-gradient(180deg, #1f9a66 0%, #137a4b 60%, #0e6140 100%); }
+.kt-seat .k-cards { max-width: none; max-height: none; gap: 3px; flex-wrap: wrap; justify-content: center; overflow: visible; }
+.kt-seat .k-card-an { width: 30px; padding: 1px 1px 2px; border-radius: 6px; }
+.kt-seat .k-card-an .k-pic { width: 26px; height: 26px; }
+.kt-seat .k-card-an .k-val { font-size: 8px; padding: 0 3px; }
+.kt-seat .k-card-an i { font-size: 9px; top: -6px; left: -3px; }
+@media (orientation: portrait), (max-width: 699px) {
+  .kt-seat { width: 94px; }
+  .kt-seat .k-cards { max-width: 90px; max-height: 80px; overflow: hidden; }
+  .k-app.kt .kt-felt { inset: 14px 96px 6px 96px; }
+  .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { top: 108px; }
+  .kt-table.n4 .t4-1 { left: calc(50% - 98px); }
+  .kt-table.n4 .t4-2 { right: calc(50% - 98px); }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .k-app.kt { grid-template-columns: minmax(0, 1fr) 232px; }
+  .k-app.kt .kt-felt { inset: 0 124px 0 124px; }
+  .k-app.kt .kt-table.n1 .kt-felt, .k-app.kt .kt-table.n3 .kt-felt { top: 0; inset: 0 124px 0 124px; }
+  .kt-seat { width: 118px; padding: 4px 3px 5px; overflow-y: auto; scrollbar-width: none; justify-content: flex-start; }
+  .kt-seat .k-cards { max-width: 112px; }
+  .kt-seat .kt-snm b { max-width: 70px; font-size: 12px; }
+  .kt-seat .kt-smeta { font-size: 10px; }
+  .kt-seat .k-card-an { width: 33px; }
+  .kt-seat .k-card-an .k-pic { width: 29px; height: 29px; }
+  /* left column / right column, two seats stacked when there are 4 opponents */
+  .kt-table .kt-seat { transform: none !important; }
+  .kt-table.n1 .t1-0 { left: 50%; top: 0; transform: translateX(-50%); width: 200px; height: auto; max-height: 40%; }
+  .kt-table.n1 .kt-felt { top: 0; }
+  .kt-table.n2 .t2-0 { left: 0; top: 0; bottom: 0; height: auto; right: auto; }
+  .kt-table.n2 .t2-1 { right: 0; top: 0; bottom: 0; height: auto; left: auto; }
+  .kt-table.n3 .t3-0 { left: 0; top: 0; bottom: 0; height: auto; right: auto; }
+  .kt-table.n3 .t3-1 { left: auto; right: 0; top: 0; bottom: calc(50% + 3px); height: auto; }
+  .kt-table.n3 .t3-2 { right: 0; left: auto; top: calc(50% + 3px); bottom: 0; height: auto; }
+  .kt-table.n4 .t4-0 { left: 0; right: auto; top: 0; bottom: calc(50% + 3px); height: auto; }
+  .kt-table.n4 .t4-1 { left: 0; right: auto; top: calc(50% + 3px); bottom: 0; height: auto; }
+  .kt-table.n4 .t4-2 { right: 0; left: auto; top: 0; bottom: calc(50% + 3px); height: auto; }
+  .kt-table.n4 .t4-3 { right: 0; left: auto; top: calc(50% + 3px); bottom: 0; height: auto; }
+  .k-app.kt .kt-felt .k-lotcard { width: 112px; height: 148px; }
+  .k-app.kt .kt-felt .k-lotcard .k-pic { width: 86px; height: 86px; }
+  /* my box: smaller */
+  .k-app.kt .kt-me .k-cards.big .k-card-an { width: 28px; }
+  .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 21px; height: 21px; }
+  .k-app.kt .kt-me .k-reactrow button { font-size: 15px; min-height: 22px; }
+  .k-app.kt .kt-me { padding: 3px 5px; }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .k-app.kt .kt-table.n2 .kt-felt, .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { top: 0; bottom: 0; }
+}
+@media (orientation: portrait), (max-width: 699px) { .k-app.kt .k-meta { margin-top: 5px; } }
