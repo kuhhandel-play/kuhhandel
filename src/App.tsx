@@ -25,7 +25,7 @@ const IMGS = [an_rooster, an_goose, an_cat, an_dog, an_sheep, an_goat, an_donkey
 function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]} alt={ANIMALS[a].n} draggable={false} />; }
 
 // table view (players seated on the sides of the table) - preview flag keeps the live game unchanged
-const TABLE_VIEW = (window as any).__KH_PREVIEW__ === true || /[?&]table=1/.test(location.search);
+const TABLE_VIEW = !/[?&]table=0/.test(location.search);
 
 function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
     const items = animals.map((n, a) => ({ n, a })).filter(x => x.n > 0);
@@ -1143,6 +1143,7 @@ function AppInner() {
                 {[0, 3, 7, 9, 8].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
             </div>
             <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
+            <RulesBtn />
         </div>
         <AccountPanel onGuest={() => setMode('pick')} />
         <div className="k-panel">
@@ -1191,6 +1192,20 @@ async function qrPngBlob(link: string): Promise<Blob | null> {
         for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
         return await new Promise<Blob | null>(res => cv.toBlob(b => res(b), 'image/png'));
     } catch { return null; }
+}
+
+function RulesBtn() {
+    const [open, setOpen] = useState(false);
+    return <>
+        <button type="button" className="k-btn k-rulesbtn" onClick={() => setOpen(true)}>📜 قواعد اللعبة</button>
+        {open ? <div className="k-qrback" onClick={() => setOpen(false)}>
+            <div className="k-qrbox k-rulesbox" dir="rtl" onClick={e => e.stopPropagation()}>
+                <h3>قواعد كوهاندل</h3>
+                <ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul>
+                <button type="button" className="k-btn primary" onClick={() => setOpen(false)}>تمام</button>
+            </div>
+        </div> : null}
+    </>;
 }
 
 function QrBtn() {
@@ -1271,7 +1286,7 @@ function VoiceBtn() {
 }
 
 function mockState(n: number): S {
-    const names = ['أنت', 'عم سيد', 'الحاجة نعيمة', 'أبو عمر', 'ست هدى'].slice(0, n);
+    const names = ['أنت', 'محمد', 'داليا', 'خالد', 'ناديه'].slice(0, n);
     const animals = [
         [0, 0, 2, 0, 1, 0, 0, 0, 0, 0],
         [4, 0, 0, 0, 0, 1, 0, 0, 0, 0],
@@ -1291,8 +1306,8 @@ function mockState(n: number): S {
         sold: players.map(() => 3), players, deck: Array.from({ length: 31 }, (_, i) => i % 10),
         turn: 0, donkeys: 0,
         phase: { t: 'auction', animal: 4, seller: 1, order: players.map((_, i) => i).filter(i => i !== 1), i: 0, high: { p: 2, amt: 90 }, pass: 0, limits: {}, sealed: {}, mode: 'open' },
-        log: ['عم سيد كشف خروف وبدأ مزاد', 'الحاجة نعيمة زوّدت لـ 90', 'أنت عدّيت'],
-        msg: 'أعلى سعر: 90 (الحاجة نعيمة). دورك تزايد',
+        log: ['محمد كشف خروف وبدأ مزاد', 'داليا زوّدت لـ 90', 'أنت عدّيت'],
+        msg: 'أعلى سعر: 90 (داليا). دورك تزايد',
         emptyTurns: 0,
     };
 }

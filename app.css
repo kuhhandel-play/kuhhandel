@@ -3643,3 +3643,91 @@ body {
     margin-top: 5px;
   }
 }
+@media (orientation: landscape) and (min-width: 700px) {
+  .k-app.kt:not(.has-fabs) .kt-me {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "nm emo" "cards cards" "money money";
+  }
+  .k-app.kt:not(.has-fabs) .kt-me .kt-moneylow {
+    display: contents;
+  }
+  .k-app.kt:not(.has-fabs) .kt-me .k-reactrow {
+    grid-area: emo;
+    min-width: 0;
+    gap: 0;
+  }
+  .k-app.kt:not(.has-fabs) .kt-me .k-reactrow button {
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 14px;
+    min-height: 22px;
+  }
+  .k-app.kt:not(.has-fabs) .kt-me .k-chips {
+    grid-area: money;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 3px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .k-app.kt:not(.has-fabs) .kt-me .k-chips .k-note {
+    flex: 0 0 auto;
+    min-width: 28px;
+    height: 20px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+  .k-app.kt:not(.has-fabs) .kt-me .kt-money {
+    display: inline;
+    font-size: 11px;
+  }
+  .k-app.kt:not(.has-fabs) .kt-me .kt-menm {
+    gap: 4px;
+  }
+}
+@media (orientation: portrait) {
+  .k-app.kt .kt-act {
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (orientation: portrait) {
+  .k-app.kt:not(.has-fabs) {
+    height: auto;
+    max-height: none;
+    min-height: 100dvh;
+    overflow: visible;
+    padding-bottom: 16px;
+  }
+  .k-app.kt:not(.has-fabs) .kt-table {
+    flex: 0 0 auto;
+    min-height: 230px;
+  }
+}
+.k-rulesbtn {
+  margin: 6px auto 0;
+  display: block;
+}
+.k-rulesbox {
+  max-height: 82vh;
+  max-width: 360px;
+  width: calc(100vw - 32px);
+  text-align: right;
+  align-items: stretch;
+}
+.k-rulesbox ul {
+  margin: 0;
+  padding: 0 18px 0 0;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.55;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.k-rulesbox li {
+  margin-bottom: 5px;
+}
+.k-rulesbox h3 {
+  text-align: center;
+}

@@ -10,7 +10,7 @@ export const ANIMALS = [
     { n: 'بقرة', v: 800, e: '🐄' },
     { n: 'حصان', v: 1000, e: '🐎' },
 ];
-const BOT_POOL = ['عم سيد', 'الحاجة نعيمة', 'أبو عمر', 'الأستاذ كمال', 'ست هدى', 'عم فتحي', 'سمير', 'منى', 'خالد', 'نادية', 'أبو علي', 'الحاج منصور', 'ليلى', 'هشام', 'تيتة سعاد', 'كابتن رامي', 'دكتور ياسر', 'أم كريم', 'عم عبده', 'شيماء'];
+const BOT_POOL = ['محمد', 'خالد', 'مصطفى', 'داليا', 'ناديه', 'رودي', 'دودو', 'نانا', 'مودي'];
 export function pickBots(n: number, avoid: string[] = []): string[] {
     const p = BOT_POOL.filter(x => !avoid.includes(x));
     for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
