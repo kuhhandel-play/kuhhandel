@@ -681,6 +681,45 @@ body {
   text-align: center;
   padding: 4px 0 0;
 }
+.k-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 26, 16, .72);
+  padding: 18px;
+}
+.k-confirm-card {
+  width: 100%;
+  max-width: 330px;
+  background:
+    linear-gradient(
+      180deg,
+      #12563a,
+      #0b3a27);
+  border: 2px solid #e8c46a;
+  border-radius: 18px;
+  padding: 16px 14px 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  text-align: center;
+}
+.k-confirm-q {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff6df;
+  line-height: 1.5;
+}
+.k-confirm .k-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.k-confirm .k-btn {
+  flex: 1;
+}
 .k-slogan {
   margin: 0 0 6px;
   text-align: center;

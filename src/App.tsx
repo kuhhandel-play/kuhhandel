@@ -560,8 +560,9 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? newGame(a.names) : reduce(st, a), undefined, () => resume || newGame(['أنت', ...pickBots(n)]));
     const namesRef = useRef<string[]>(s.players.map(p => p.name));
     const [sure, setSure] = useState(false);
-    useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 4000); return () => clearTimeout(t); }, [sure]);
-    const newRound = () => { if (s.phase.t !== 'over' && !sure) { setSure(true); return; } setSure(false); const nn = ['أنت', ...pickBots(n)]; namesRef.current = nn; dispatch0({ type: 'reset', names: nn } as any); };
+    
+    const startFresh = () => { setSure(false); const nn = ['أنت', ...pickBots(n)]; namesRef.current = nn; dispatch0({ type: 'reset', names: nn } as any); };
+    const newRound = () => { if (s.phase.t !== 'over') { setSure(true); return; } startFresh(); };
     const dispatch = dispatch0 as (a: any) => void;
     useLeaveGuard(s.phase.t !== 'over');
     useEffect(() => { try { if (s.phase.t === 'over') clearSaved(); else localStorage.setItem(SAVE_KEY, JSON.stringify({ s, n, at: Date.now() })); } catch { /* ignore */ } }, [s]);
@@ -591,7 +592,13 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     };
     // names are fixed when a game starts: whatever happens to the state, the table keeps showing the same ones
     const sShown: S = namesRef.current.length === s.players.length ? { ...s, players: s.players.map((p, i) => (p.name === namesRef.current[i] ? p : { ...p, name: namesRef.current[i] })) } : s;
-    return <Game s={sShown} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>{sure ? 'متأكد؟ اللعبة الحالية هتتلغي، دوس تاني' : 'ابدأ لعبة جديدة'}</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />;
+    return <>
+        <Game s={sShown} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>ابدأ لعبة جديدة</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />
+        {sure ? <div className="k-confirm" role="dialog" aria-label="لعبة جديدة"><div className="k-confirm-card">
+            <p className="k-confirm-q">تخرج من اللعبة الحالية وتبدأ لعبة جديدة؟</p>
+            <div className="k-row"><button type="button" className="k-btn primary" onClick={startFresh}>نعم</button><button type="button" className="k-btn" onClick={() => setSure(false)}>لا</button></div>
+        </div></div> : null}
+    </>;
 }
 
 type Lobby = { pid: string; name: string }[];
