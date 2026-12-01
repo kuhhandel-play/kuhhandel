@@ -304,7 +304,7 @@ function LotCenter({ s }: { s: S }) {
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
 
-function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number }) {
+function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number }) {
     const who = actor(s);
     const me = s.players[meIdx];
     const nP = s.players.length;
@@ -389,13 +389,14 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         <header className="k-head">
             <div className="k-head-right">
                 {onLeave ? <button type="button" className="k-exit" aria-label="خروج من اللعبة" onClick={() => { if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕ خروج</button> : null}
-                {onChat ? <button type="button" className="k-chatbtn" aria-label="افتح الشات" onClick={onChat}>💬{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
             </div>
             <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
             <div className="k-meta"><span>الكروت الباقية: <b>{s.deck.length}</b></span><span>حمير اتكشفت: <b>{s.donkeys}/4</b></span><span className="k-lv">⭐ مستوى <b>{levelOf(prog.pts)}</b> • {prog.pts} نقطة</span>
                 <MusicBtn />
                 <button type="button" className="k-mute" aria-label={muted ? 'شغّل الصوت' : 'اكتم الصوت'} onClick={() => { setMuted(!muted); setM(!muted); }}>{muted ? '🔇' : '🔊'}</button></div>
         </header>
+        {onChat ? <button type="button" className="k-chatfab" aria-label="افتح الشات" title="الشات" onClick={onChat}>💬{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
+        {onVoice ? <button type="button" className={'k-voicefab' + (voiceRec === 'rec' ? ' is-rec' : '')} aria-label={voiceRec === 'rec' ? 'وقف التسجيل وابعت' : 'سجّل رسالة صوتية للاعبين (مش مكالمة مباشرة)'} title="رسالة صوتية، مش مكالمة مباشرة" disabled={voiceRec === 'sending'} onClick={onVoice}>{voiceRec === 'rec' ? `⏹ ${voiceSecs || 0}` : voiceRec === 'sending' ? '⏳' : '🎤'}</button> : null}
         <ReactBubbles list={reacts || []} />
         {top}
         {result ? <div className={'k-result ' + (result.won ? 'is-win' : 'is-lose')} role="dialog" aria-label="نتيجة اللعبة">
@@ -911,7 +912,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         <button type="button" className="k-btn" onClick={onExit}>رجوع</button></div></div>;
     const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
     const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
-    return <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { const d = document.querySelector('.k-chat-box') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } }} bottom={<>
+    return <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { const d = document.querySelector('.k-chat-box') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } }} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} voiceRec={rec} voiceSecs={recSecs} bottom={<>
         <ChatBox msgs={msgs} me={pid} unread={unread} onOpen={o => { chatOpen.current = o; if (o) setUnread(0); }}
             onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote} others={chatOthers} />
         {away.length ? <details className="k-rules"><summary>لو حد فصل أو وقّف اللعبة</summary>
