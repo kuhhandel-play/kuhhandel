@@ -390,6 +390,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         if (w === meIdx && pw !== meIdx) setTimeout(() => { play('turn'); if (s.phase.t === 'turn') say('my_turn'); }, 250);
     }, [s]);
     return <div className={"k-app k-game" + (onChat ? " has-fabs" : "") + (TABLE_VIEW ? " kt" : "")} dir="rtl" lang="ar" onClickCapture={e => { if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
+        <div className="k-scroll">
         <header className="k-head">
             <div className="k-head-right">
                 {onLeave ? <button type="button" className="k-exit" aria-label="خروج من اللعبة" onClick={() => { if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕ خروج</button> : null}
@@ -399,9 +400,6 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 <MusicBtn />
                 <button type="button" className="k-mute" aria-label={muted ? 'شغّل الصوت' : 'اكتم الصوت'} onClick={() => { setMuted(!muted); setM(!muted); }}>{muted ? '🔇' : '🔊'}</button></div>
         </header>
-        {onChat ? <button type="button" className="k-chatfab" aria-label="افتح الشات" title="الشات" onClick={onChat}>💬{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
-        {onVoice ? <button type="button" className={'k-voicefab' + (voiceRec === 'rec' || callOn ? ' is-rec' : '')} aria-label={voiceRec === 'rec' ? 'وقف التسجيل وابعت' : callOn ? 'اقفل المكالمة الصوتية' : 'مكالمة صوت مباشرة مع اللاعبين'} title={callOn ? 'اقفل المكالمة' : 'مكالمة صوت مباشرة'} disabled={voiceRec === 'sending'} onClick={onVoice}>{voiceRec === 'rec' ? `⏹ ${voiceSecs || 0}` : voiceRec === 'sending' ? '⏳' : callOn ? '📞 ' + (callPeers || 0) : '📞'}</button> : null}
-        {callOn && onCallMute ? <button type="button" className={'k-mutfab' + (callMuted ? ' is-off' : '')} aria-label={callMuted ? 'شغّل المايك' : 'اكتم المايك'} title={callMuted ? 'شغّل المايك' : 'اكتم المايك'} onClick={onCallMute}>{callMuted ? '🔇' : '🎙️'}</button> : null}
         <ReactBubbles list={reacts || []} />
         {top}
         {result ? <div className={'k-result ' + (result.won ? 'is-win' : 'is-lose')} role="dialog" aria-label="نتيجة اللعبة">
@@ -466,6 +464,13 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
             </div>
         </>}
+        </div>
+        {(onChat || onVoice) ? <div className={'k-dock' + (callOn ? ' has-call' : '')}>
+            <div className="k-dock-money"><span>فلوسك: <b>{sum(me.money)}</b></span><Chips money={me.money} /></div>
+            {onChat ? <button type="button" className="k-chatfab" aria-label="افتح الشات" title="الشات" onClick={onChat}>💬{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
+            {onVoice ? <button type="button" className={'k-voicefab' + (voiceRec === 'rec' || callOn ? ' is-rec' : '')} aria-label={voiceRec === 'rec' ? 'وقف التسجيل وابعت' : callOn ? 'اقفل المكالمة الصوتية' : 'مكالمة صوت مباشرة مع اللاعبين'} title={callOn ? 'اقفل المكالمة' : 'مكالمة صوت مباشرة'} disabled={voiceRec === 'sending'} onClick={onVoice}>{voiceRec === 'rec' ? `⏹ ${voiceSecs || 0}` : voiceRec === 'sending' ? '⏳' : callOn ? '📞 ' + (callPeers || 0) : '📞'}</button> : null}
+            {callOn && onCallMute ? <button type="button" className={'k-mutfab' + (callMuted ? ' is-off' : '')} aria-label={callMuted ? 'شغّل المايك' : 'اكتم المايك'} title={callMuted ? 'شغّل المايك' : 'اكتم المايك'} onClick={onCallMute}>{callMuted ? '🔇' : '🎙️'}</button> : null}
+        </div> : null}
     </div>;
 }
 

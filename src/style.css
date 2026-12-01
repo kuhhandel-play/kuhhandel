@@ -468,7 +468,28 @@ body { background: #06301f; }
 /* floating chat + voice buttons: round, blue, bottom corners (chat left, voice right) */
 .k-chatfab, .k-voicefab { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #9ecbff; background: linear-gradient(180deg, #4f9cf9, #1a6fd4); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; box-shadow: 0 3px 0 #0b4a96, 0 4px 14px rgba(10, 40, 90, .45); display: flex; align-items: center; justify-content: center; padding: 0; }
 .k-chatfab:active, .k-voicefab:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b4a96; }
-.k-game.has-fabs { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+.k-game.has-fabs { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+/* bottom dock: money row + chat/call buttons, nothing can sit under the buttons */
+.k-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; gap: 8px; min-height: 54px; box-sizing: border-box; padding: 6px 58px calc(6px + env(safe-area-inset-bottom)) 58px; background: linear-gradient(180deg, rgba(6,48,31,.94), #06301f 55%); border-top: 1px solid rgba(232,196,106,.35); box-shadow: 0 -4px 14px rgba(0,0,0,.35); }
+.k-dock.has-call { padding-right: 112px; }
+.k-dock-money { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; overflow-x: auto; white-space: nowrap; font-size: 13px; scrollbar-width: none; }
+.k-dock-money::-webkit-scrollbar { display: none; }
+.k-dock-money .k-bills { flex-wrap: nowrap; }
+.k-dock-money .k-bills .k-note { min-width: 50px; height: 32px; font-size: 13px; }
+.k-dock .k-chatfab, .k-dock .k-voicefab, .k-dock .k-mutfab { position: absolute; bottom: calc(9px + env(safe-area-inset-bottom)); }
+.k-dock .k-chatfab { left: 10px; }
+.k-dock .k-voicefab { right: 10px; }
+.k-dock .k-mutfab { right: 66px; }
+.k-game.has-fabs .k-money.k-mine, .k-game.has-fabs .kt-money, .k-game.has-fabs .kt-moneylow { display: none; }
+/* phone: the game scrolls inside an area that ends above the bottom dock, so no row can sit under it */
+.k-scroll { display: contents; }
+@media (max-width: 640px) {
+  .k-game.has-fabs { height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .k-game.has-fabs > .k-scroll { display: flex; flex-direction: column; gap: 7px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+}
+
+@media (max-width: 640px) { .k-dock { padding: 4px 54px calc(4px + env(safe-area-inset-bottom)) 54px; min-height: 52px; } .k-dock.has-call { padding-right: 104px; } .k-dock .k-mutfab { right: 60px; } }
+
 .k-chatfab { left: 10px; }
 .k-voicefab { right: 10px; }
 .k-voicefab.is-rec { background: linear-gradient(180deg, #ff6b6b, #d40000); border-color: #ffb3b3; animation: k-pulse 1.1s infinite; font-size: 15px; }
