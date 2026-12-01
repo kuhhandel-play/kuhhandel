@@ -58,7 +58,7 @@ export function newGame(names?: string[], humans?: boolean[]): S {
     const nm = names ?? ['أنت', ...pickBots(3)];
     const players: P[] = nm.map((name, i) => ({ name, human: humans ? humans[i] : i === 0, money: [0, 0, 10, 10, 10, 10, 50], animals: Array(10).fill(0) }));
     const turn = Math.floor(rnd() * nm.length);
-    return { sold: players.map(() => 0), players, deck, turn, donkeys: 0, phase: { t: 'turn' }, log: [], msg: `اللعبة بدأت. الدور على ${players[turn].name}.`, emptyTurns: 0 };
+    return { sold: players.map(() => 0), players, deck, turn, donkeys: 0, phase: { t: 'turn' }, log: [], msg: 'اللعبة بدأت. الدور ' + (players[turn].human ? 'عليك' : 'على ' + players[turn].name) + '.', emptyTurns: 0 };
 }
 
 function say(s: S, t: string) { s.log = [t, ...s.log].slice(0, 40); s.msg = t; }

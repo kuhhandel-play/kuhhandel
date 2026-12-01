@@ -467,7 +467,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <div className={'kt-table n' + opps.length + (['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || ((s.phase as any).t === 'turn' && s.deck.length > 0) ? ' has-bid' : '')}>
                 <div className="kt-felt"><LotCenter s={s} /></div>
                 {(() => { const ph = s.phase as any;
-                    if (ph.t === 'turn' && s.deck.length > 0) return <div className="kt-bid" role="status"><small>الدور على</small><b>{s.players[s.turn].name} هيكشف كارت</b></div>;
+                    if (ph.t === 'turn' && s.deck.length > 0) return <div className="kt-bid" role="status"><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على'}</small><b>{s.turn === meIdx ? 'جاهز للبيع والهندلة' : s.players[s.turn].name + ' هيكشف كارت'}</b></div>;
                     if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
                     const sellerName = s.players[ph.seller].name;
                     const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' زايد بـ ' + ph.high.amt : 'لسه محدش زايد') : '🤫 هندلات سرية') : '🪙 ' + s.players[ph.buyer].name + ' أعلى سعر';
