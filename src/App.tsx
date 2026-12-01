@@ -13,7 +13,7 @@ import an_dog from './an/dog.jpg';
 import an_sheep from './an/sheep.jpg';
 import an_goat from './an/goat.jpg';
 import an_donkey from './an/donkey.jpg';
-import an_lion from './an/lion.jpg';
+import an_buffalo from './an/buffalo.jpg';
 import an_cow from './an/cow.jpg';
 import an_horse from './an/horse.jpg';
 import { ANIMALS, MAX_RAISES, pickBots, MONEY_VALUES, aiAct, actor, newGame, reduce, scores, sum, validTrades, settle, legal, slim, unslim, S } from './engine';
@@ -27,7 +27,7 @@ const ANIMAL_WORDS: Record<string, [string, string, string]> = {
     'خروف': ['خروف واحد', 'خروفين', 'خرفان'],
     'معزة': ['معزة واحدة', 'معزتين', 'معيز'],
     'حمار': ['حمار واحد', 'حمارين', 'حمير'],
-    'أسد': ['أسد واحد', 'أسدين', 'أسود'],
+    'جاموسة': ['جاموسة واحدة', 'جاموستين', 'جواميس'],
     'بقرة': ['بقرة واحدة', 'بقرتين', 'بقر'],
     'حصان': ['حصان واحد', 'حصانين', 'حصنة'],
 };
@@ -40,7 +40,7 @@ function arNotes(n: number) {
 }
 const av = (i: number) => AVATARS[((i % AVATARS.length) + AVATARS.length) % AVATARS.length];
 
-const IMGS = [an_rooster, an_goose, an_cat, an_dog, an_sheep, an_goat, an_donkey, an_lion, an_cow, an_horse];
+const IMGS = [an_rooster, an_goose, an_cat, an_dog, an_sheep, an_goat, an_donkey, an_buffalo, an_cow, an_horse];
 function CardBacks({ n }: { n: number }) {
     const k = Math.max(0, Math.min(12, n));
     return <span className="kt-backs">{Array.from({ length: k }).map((_, i) => <span key={i} className="kt-back" />)}{n > 12 ? <span className="kt-back-more">+{n - 12}</span> : null}</span>;

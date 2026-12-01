@@ -74,7 +74,7 @@ function cute(c: AudioContext, t0: number, f1: number, f2: number, dur: number, 
     o.connect(lp); lp.connect(g); g.connect(c.destination);
     o.start(t0); o.stop(t0 + dur + 0.02);
 }
-const CLIPS = [clip_rooster, clip_goose, clip_cat, clip_dog, clip_sheep, clip_goat, clip_donkey, clip_lion, clip_cow, clip_horse];
+const CLIPS = [clip_rooster, clip_goose, clip_cat, clip_dog, clip_sheep, clip_goat, clip_donkey, clip_cow, clip_cow, clip_horse];
 let curAnimal: HTMLAudioElement | null = null;
 let hush: (() => void) | null = null;
 export function onAnimalSound(f: () => void) { hush = f; }
