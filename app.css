@@ -3731,3 +3731,20 @@ body {
 .k-rulesbox h3 {
   text-align: center;
 }
+@media (orientation: landscape) and (max-height: 520px) {
+  .k-app.kt:not(.has-fabs) .kt-me .k-dim {
+    display: none;
+  }
+  .k-app.kt:not(.has-fabs) .kt-act .k-btn {
+    min-height: 26px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .k-app.kt:not(.has-fabs) .kt-act .k-panel {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .k-app.kt:not(.has-fabs) .kt-act .k-row {
+    gap: 4px;
+  }
+}
