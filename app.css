@@ -739,3 +739,18 @@ body { background: #06301f; }
   .k-app.kt .kt-act .k-timer-bar { height: 5px; }
   .k-app.kt .kt-side { gap: 3px; }
 }
+
+/* in-game: sound + music side by side in the top-left corner, clear of the level pill */
+.k-game .k-head .k-mute { position: fixed; left: 8px; top: 6px; z-index: 55; min-width: 32px; min-height: 32px; width: 32px; height: 32px; padding: 0; font-size: 15px; }
+.k-game .k-music { position: fixed; left: 46px; top: 6px; z-index: 55; width: 32px; height: 32px; font-size: 15px; }
+@media (max-width: 699px) {
+  .k-app.kt.has-fabs .kt-me { display: grid; grid-template-columns: minmax(0, 1fr) 132px; grid-template-areas: "nm nm" "cards emo"; gap: 4px 8px; align-items: center; }
+  .k-app.kt.has-fabs .kt-me .kt-menm { grid-area: nm; }
+  .k-app.kt.has-fabs .kt-me .k-cards.big { grid-area: cards; width: auto; }
+  .k-app.kt.has-fabs .kt-me .kt-moneylow { display: contents; }
+  .k-app.kt.has-fabs .kt-me .k-reactrow { grid-area: emo; flex: none; min-width: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; }
+  .k-app.kt.has-fabs .kt-me .k-reactrow button { min-height: 30px; font-size: 18px; padding: 0; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .k-app.k-game .k-head { padding-left: 86px !important; }
+}
