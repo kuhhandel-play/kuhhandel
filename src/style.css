@@ -511,3 +511,88 @@ body { background: #06301f; }
 @media (prefers-reduced-motion: reduce) {
     .k-cards.big .k-card-an, .k-lotcard { animation: none; }
 }
+
+/* ================= table view: players on the four sides of the table ================= */
+.k-app.kt { padding: 6px 6px calc(54px + env(safe-area-inset-bottom)); gap: 5px; height: 100dvh; max-height: 100dvh; overflow: hidden; }
+.k-app.kt .k-head { padding: 0 2px; gap: 4px; }
+.k-app.kt .k-title { font-size: 17px; }
+.k-app.kt .k-meta { font-size: 11px; gap: 6px; }
+.k-app.kt .k-room { padding: 4px 10px; font-size: 12px; }
+
+.kt-table { position: relative; flex: 1 1 auto; min-height: 210px; margin: 0; }
+.kt-felt { position: absolute; inset: 22px 76px 8px 76px; border-radius: 46% / 50%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 42%, #23a06c 0%, #137a4b 55%, #0b5233 100%);
+    border: 6px solid #7a4f1f; box-shadow: 0 0 0 3px #e8c46a, inset 0 0 26px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.45); }
+.kt-felt::after { content: ''; position: absolute; inset: 8px; border-radius: 46% / 50%; border: 1px dashed rgba(244, 215, 139, .4); pointer-events: none; }
+.kt-felt .k-lotcard { width: 118px; height: 156px; margin: 0; z-index: 1; }
+.kt-felt .k-lotcard .k-pic { width: 94px; height: 94px; }
+.kt-felt .k-lotcard b { font-size: 16px; }
+.kt-felt .k-lotcard small { font-size: 11px; }
+.kt-felt .k-lotval { font-size: 15px; min-width: 30px; padding: 1px 7px; top: 5px; }
+.kt-felt .k-bidchip { font-size: 12px; padding: 2px 8px; }
+.kt-felt .k-deck { transform: scale(.9); }
+
+.kt-seat { position: absolute; width: 84px; padding: 4px 3px 5px; border-radius: 12px; box-sizing: border-box;
+    background: rgba(6, 40, 24, .92); border: 1.5px solid rgba(232, 196, 106, .5); box-shadow: 0 3px 10px rgba(0,0,0,.42);
+    display: flex; flex-direction: column; align-items: center; gap: 1px; z-index: 3; }
+.kt-seat .kt-snm { display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #fff8e6; max-width: 100%; }
+.kt-seat .kt-snm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 54px; }
+.kt-seat .kt-snm em { font-style: normal; font-size: 9px; background: #e8c46a; color: #2b1f05; border-radius: 6px; padding: 0 4px; }
+.kt-seat .k-av { width: 22px; height: 22px; font-size: 13px; }
+.kt-seat .kt-smeta { font-size: 10px; color: rgba(255,255,255,.72); }
+.kt-seat .k-cards { gap: 2px; margin-top: 2px; justify-content: center; max-width: 78px; }
+.kt-seat .k-card-an { width: 24px; padding: 1px; border-radius: 5px; }
+.kt-seat .k-card-an .k-pic { width: 20px; height: 20px; border-radius: 4px; }
+.kt-seat .k-card-an b { display: none; }
+.kt-seat .k-card-an .k-val { font-size: 7px; padding: 0 2px; }
+.kt-seat .k-card-an i { font-size: 8px; top: -5px; left: -2px; }
+.kt-seat.is-turn { border-color: #f4d78b; box-shadow: 0 0 0 2px rgba(244, 215, 139, .55), 0 0 16px rgba(244, 215, 139, .45); }
+
+.kt-table.n1 .t1-0 { left: 50%; top: 0; transform: translateX(-50%); }
+.kt-table.n2 .t2-0 { left: 2px; top: 50%; transform: translateY(-50%); }
+.kt-table.n2 .t2-1 { right: 2px; top: 50%; transform: translateY(-50%); }
+.kt-table.n3 .t3-0 { left: 2px; top: 50%; transform: translateY(-50%); }
+.kt-table.n3 .t3-1 { left: 50%; top: 0; transform: translateX(-50%); }
+.kt-table.n3 .t3-2 { right: 2px; top: 50%; transform: translateY(-50%); }
+.kt-table.n4 .t4-0 { left: 2px; top: 50%; transform: translateY(-50%); }
+.kt-table.n4 .t4-1 { left: calc(50% - 88px); top: 0; }
+.kt-table.n4 .t4-2 { right: calc(50% - 88px); top: 0; }
+.kt-table.n4 .t4-3 { right: 2px; top: 50%; transform: translateY(-50%); }
+
+.kt-me { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 14px;
+    background: rgba(4, 32, 20, .93); border: 1.5px solid rgba(232, 196, 106, .55); }
+.kt-me.is-turn { border-color: #f4d78b; box-shadow: 0 0 0 2px rgba(244, 215, 139, .32); }
+.kt-menm { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #fff8e6; }
+.kt-menm em { font-style: normal; font-size: 10px; background: #e8c46a; color: #2b1f05; border-radius: 8px; padding: 0 6px; }
+.kt-menm .kt-money { margin-inline-start: auto; font-size: 12px; color: #f4d78b; }
+.k-game.kt .kt-me .k-cards.big { gap: 4px; margin-top: 0; }
+.k-game.kt .kt-me .k-cards.big .k-card-an { width: 46px; padding: 2px 1px; }
+.k-game.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 38px; height: 38px; }
+.k-game.kt .kt-me .k-cards.big .k-card-an b { font-size: 9px; }
+.kt-moneylow { display: flex; align-items: center; gap: 8px; }
+.kt-moneylow .k-chips { flex: 1 1 auto; }
+.kt-moneylow .k-reactrow { flex: 0 0 auto; min-width: 178px; }
+
+.kt-msg { margin: 0; padding: 4px 10px; font-size: 12px; text-align: center; color: #fff8e6; background: rgba(0,0,0,.34); border-radius: 10px; border-right: 3px solid #e8c46a; }
+.kt-act { flex: 0 1 auto; overflow-y: auto; max-height: 33vh; }
+.kt-act .k-panel { padding: 8px; }
+.kt-act .k-big { font-size: 15px; }
+
+.kt-prevbar { position: sticky; top: 0; z-index: 999; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; background: #10261c; border-bottom: 2px solid #e8c46a; color: #fff8e6; font: 700 12px/1.3 inherit; }
+.kt-prevbar .k-btn { min-height: 30px; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app.kt { padding: 4px 6px calc(48px + env(safe-area-inset-bottom)); gap: 4px; }
+    .k-app.kt .k-title { font-size: 15px; }
+    .kt-table { min-height: 150px; }
+    .kt-felt { inset: 6px 92px 6px 92px; }
+    .kt-felt .k-lotcard { width: 88px; height: 116px; }
+    .kt-felt .k-lotcard .k-pic { width: 70px; height: 70px; }
+    .kt-seat { width: 78px; }
+    .kt-table.n4 .t4-1 { left: calc(50% - 82px); }
+    .kt-table.n4 .t4-2 { right: calc(50% - 82px); }
+    .k-game.kt .kt-me .k-cards.big .k-card-an { width: 38px; }
+    .k-game.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 31px; height: 31px; }
+    .kt-act { max-height: 40vh; }
+    .kt-msg { font-size: 11px; padding: 2px 8px; }
+}

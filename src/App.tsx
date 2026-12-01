@@ -23,6 +23,9 @@ const av = (i: number) => AVATARS[((i % AVATARS.length) + AVATARS.length) % AVAT
 const IMGS = [an_rooster, an_goose, an_cat, an_dog, an_sheep, an_goat, an_donkey, an_lion, an_cow, an_horse];
 function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]} alt={ANIMALS[a].n} draggable={false} />; }
 
+// table view (players seated on the sides of the table) - preview flag keeps the live game unchanged
+const TABLE_VIEW = (window as any).__KH_PREVIEW__ === true || /[?&]table=1/.test(location.search);
+
 function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
     const items = animals.map((n, a) => ({ n, a })).filter(x => x.n > 0);
     if (!items.length) return <span className="k-dim">لسه معندوش حيوانات</span>;
@@ -409,29 +412,56 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <button type="button" className="k-btn primary" onClick={() => setResult(null)}>تمام</button>
         </div> : null}
         {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
-        <section className={'k-table n' + opps.length}>
-            <div className="k-felt"><LotCenter s={s} /></div>
-            {opps.map(({ p, i }, idx) => <div key={i} className={'k-opp k-seat seat' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
-                <div className="k-name"><span className="k-av">{av(i)}</span>{p.name}{s.turn === i ? <em>دوره</em> : null}</div>
-                <div className="k-dim">💵 {p.money.length} ورقة{online && !p.human ? ' • كمبيوتر' : ''}</div>
-                <Badges animals={p.animals} />
-            </div>)}
-        </section>
-        <div className="k-side" ref={sideRef}>
-            <p className="k-msg" role="status">{s.msg}</p>
-            <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />
-            <section className={'k-me' + (who === meIdx ? ' is-turn' : '')}>
-                <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{s.turn === meIdx ? <em>دورك</em> : null}</div>
+        {TABLE_VIEW ? <>
+            <div className={'kt-table n' + opps.length}>
+                <div className="kt-felt"><LotCenter s={s} /></div>
+                {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
+                    <div className="kt-snm"><span className="k-av">{av(i)}</span><b>{p.name}</b>{s.turn === i ? <em>دوره</em> : null}</div>
+                    <div className="kt-smeta">💵 {p.money.length}{online && !p.human ? ' • 🤖' : ''}</div>
+                    <Badges animals={p.animals} />
+                </div>)}
+            </div>
+            <div className={'kt-me' + (who === meIdx ? ' is-turn' : '')}>
+                <div className="kt-menm"><span className="k-av big">{av(meIdx)}</span><b>{me.name}</b>{s.turn === meIdx ? <em>دورك</em> : null}
+                    <span className="kt-money">فلوسك: <b>{sum(me.money)}</b></span></div>
                 <Badges animals={me.animals} big />
-                {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
-                <div className="k-money k-mine"><span>فلوسك: <b>{sum(me.money)}</b></span><Chips money={me.money} /></div>
+                <div className="kt-moneylow">
+                    <Chips money={me.money} />
+                    {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
+                </div>
+            </div>
+            <p className="kt-msg" role="status">{s.msg}</p>
+            <div className="kt-act"><Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></div>
+            <div className="k-down">
+                {bottom}
+                <details className="k-log"><summary>اللي حصل</summary><ol>{s.log.slice(0, 6).map((l, i) => <li key={i}>{l}</li>)}</ol></details>
+                <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
+            </div>
+        </> : <>
+            <section className={'k-table n' + opps.length}>
+                <div className="k-felt"><LotCenter s={s} /></div>
+                {opps.map(({ p, i }, idx) => <div key={i} className={'k-opp k-seat seat' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
+                    <div className="k-name"><span className="k-av">{av(i)}</span>{p.name}{s.turn === i ? <em>دوره</em> : null}</div>
+                    <div className="k-dim">💵 {p.money.length} ورقة{online && !p.human ? ' • كمبيوتر' : ''}</div>
+                    <Badges animals={p.animals} />
+                </div>)}
             </section>
-        </div>
-        <div className="k-down">
-            {bottom}
-            <details className="k-log"><summary>اللي حصل</summary><ol>{s.log.slice(0, 6).map((l, i) => <li key={i}>{l}</li>)}</ol></details>
-            <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
-        </div>
+            <div className="k-side" ref={sideRef}>
+                <p className="k-msg" role="status">{s.msg}</p>
+                <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />
+                <section className={'k-me' + (who === meIdx ? ' is-turn' : '')}>
+                    <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{s.turn === meIdx ? <em>دورك</em> : null}</div>
+                    <Badges animals={me.animals} big />
+                    {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
+                    <div className="k-money k-mine"><span>فلوسك: <b>{sum(me.money)}</b></span><Chips money={me.money} /></div>
+                </section>
+            </div>
+            <div className="k-down">
+                {bottom}
+                <details className="k-log"><summary>اللي حصل</summary><ol>{s.log.slice(0, 6).map((l, i) => <li key={i}>{l}</li>)}</ol></details>
+                <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
+            </div>
+        </>}
     </div>;
 }
 
@@ -1162,6 +1192,50 @@ function VoiceBtn() {
     return <button type="button" className="k-voicebtn" aria-label={label} title={label} onClick={() => { setVoice(next); setM(next); if (next !== 'off') say('welcome', true); }}>{m === 'f' ? '👩' : m === 'm' ? '👨' : '🔇'}</button>;
 }
 
+function mockState(n: number): S {
+    const names = ['أنت', 'عم سيد', 'الحاجة نعيمة', 'أبو عمر', 'ست هدى'].slice(0, n);
+    const animals = [
+        [0, 0, 2, 0, 1, 0, 0, 0, 0, 0],
+        [4, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+        [0, 0, 1, 0, 2, 0, 0, 0, 0, 1],
+        [0, 3, 0, 0, 0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+    ];
+    const money = [
+        [0, 0, 10, 10, 50, 100],
+        [0, 0, 0, 10, 10, 50],
+        [0, 0, 10, 50],
+        [0, 10, 10, 10],
+        [0, 0, 50],
+    ];
+    const players = names.map((name, i) => ({ name, human: i === 0, money: money[i], animals: animals[i] }));
+    return {
+        sold: players.map(() => 3), players, deck: Array.from({ length: 31 }, (_, i) => i % 10),
+        turn: 0, donkeys: 0,
+        phase: { t: 'auction', animal: 4, seller: 1, order: players.map((_, i) => i).filter(i => i !== 1), i: 0, high: { p: 2, amt: 90 }, pass: 0, limits: {}, sealed: {}, mode: 'open' },
+        log: ['عم سيد كشف خروف وبدأ مزاد', 'الحاجة نعيمة زوّدت لـ 90', 'أنت عدّيت'],
+        msg: 'أعلى سعر: 90 (الحاجة نعيمة). دورك تزايد',
+        emptyTurns: 0,
+    };
+}
+
+function TablePreview() {
+    const [n, setN] = useState(3);
+    const [s, setS] = useState<S>(() => mockState(3));
+    const [rec, setRec] = useState<'idle' | 'rec'>('idle');
+    const pick = (k: number) => { setN(k); setS(mockState(k)); };
+    return <>
+        <div className="kt-prevbar">
+            <span>معاينة التصميم الجديد</span>
+            {[3, 4, 5].map(k => <button key={k} type="button" className={'k-btn small' + (n === k ? ' primary' : '')} onClick={() => pick(k)}>{k} لاعبين</button>)}
+        </div>
+        <Game s={s} meIdx={0} dispatch={() => { }} online reacts={[]} onReact={() => { }} unreadChat={2}
+            top={<div className="k-room"><span>لعبة أونلاين</span><span className="k-ok">متصل</span></div>}
+            onChat={() => { }} onVoice={() => setRec(rec === 'rec' ? 'idle' : 'rec')} voiceRec={rec} voiceSecs={7} />
+    </>;
+}
+
 export function App() {
+    if ((window as any).__KH_PREVIEW__ === true) return <TablePreview />;
     return <><AppInner /><QrBtn /><ExitBtn /></>;
 }
