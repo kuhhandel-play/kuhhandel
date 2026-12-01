@@ -416,14 +416,14 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <div className={'kt-table n' + opps.length}>
                 <div className="kt-felt"><LotCenter s={s} /></div>
                 {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
-                    <div className="kt-snm"><span className="k-av">{av(i)}</span><b>{p.name}</b>{s.turn === i ? <em>دوره</em> : null}</div>
+                    <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{s.turn === i ? <em>دوره</em> : null}</div>
                     <div className="kt-smeta">💵 {p.money.length}{online && !p.human ? ' • 🤖' : ''}</div>
                     <Badges animals={p.animals} />
                 </div>)}
             </div>
             <div className="kt-side">
             <div className={'kt-me' + (who === meIdx ? ' is-turn' : '')}>
-                <div className="kt-menm"><span className="k-av big">{av(meIdx)}</span><b>{me.name}</b>{s.turn === meIdx ? <em>دورك</em> : null}
+                <div className="kt-menm"><b>{me.name}</b>{s.turn === meIdx ? <em>دورك</em> : null}
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b></span></div>
                 <Badges animals={me.animals} big />
                 <div className="kt-moneylow">

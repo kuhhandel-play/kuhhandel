@@ -660,3 +660,23 @@ body { background: #06301f; }
     .k-app.kt .kt-act .k-btn { min-height: 30px; font-size: 12px; }
     .k-app.kt .kt-down .k-log summary, .k-app.kt .kt-down .k-rules summary { min-height: 20px; font-size: 10px; }
 }
+
+.kt-seat .k-av { width: 24px; height: 24px; font-size: 16px; }
+.k-reactrow button { font-size: 20px; }
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt .kt-me { grid-template-columns: auto minmax(0,1fr) auto; grid-template-areas: "nm nm emo" "cards money money"; }
+    .k-app.kt .kt-me .kt-moneylow { display: contents; }
+    .k-app.kt .kt-me .k-chips { grid-area: money; }
+    .k-app.kt .kt-me .k-reactrow { grid-area: emo; min-width: 0; }
+    .k-app.kt .kt-me .k-reactrow button { min-height: 24px; font-size: 16px; }
+    .k-app.kt .kt-moneylow .k-reactrow { min-width: 0; }
+}
+
+.kt-av { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: linear-gradient(180deg, #2f8f63, #14603f); border: 1px solid rgba(232,196,106,.7); color: #fff8e6; font-size: 12px; font-weight: 800; line-height: 1; flex: 0 0 auto; }
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt .kt-me .k-reactrow button { font-size: 20px; min-height: 26px; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt .kt-me .kt-money { display: none; }
+}
