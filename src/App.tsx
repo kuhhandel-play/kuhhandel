@@ -1181,8 +1181,36 @@ function MusicBtn() {
     return <button type="button" className="k-music" aria-label={on ? 'وقّف الموسيقى' : 'شغّل الموسيقى'} onClick={() => { setMusic(!on); setOn(!on); }}>{on ? '🎵' : '🎵\u0338'}</button>;
 }
 
+async function qrPngBlob(link: string): Promise<Blob | null> {
+    try {
+        const q = qrcode(0, 'M'); q.addData(link); q.make();
+        const n = q.getModuleCount(); const cell = 12; const pad = 4 * cell; const size = n * cell + pad * 2;
+        const cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+        const ctx = cv.getContext('2d'); if (!ctx) return null;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size); ctx.fillStyle = '#000';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+        return await new Promise<Blob | null>(res => cv.toBlob(b => res(b), 'image/png'));
+    } catch { return null; }
+}
+
 function QrBtn() {
     const [open, setOpen] = useState(false);
+    const [note, setNote] = useState('');
+    const shareQr = async (link: string) => {
+        const blob = await qrPngBlob(link);
+        if (!blob) { setNote('مقدرتش أجهز صورة الكود'); return; }
+        const file = new File([blob], 'kuhhandel-qr.png', { type: 'image/png' });
+        const nav: any = navigator;
+        try {
+            if (nav.canShare && nav.canShare({ files: [file] }) && nav.share) { await nav.share({ files: [file], title: 'كود لعبة كوهاندل' }); setNote(''); return; }
+        } catch (e: any) { if (e && e.name === 'AbortError') return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kuhhandel-qr.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        setNote('المتصفح مش بيدعم المشاركة، نزّلت صورة الكود في التنزيلات. ابعتها من هناك.');
+    };
+    const copyLink = async (link: string) => {
+        try { await navigator.clipboard.writeText(link); setNote('اللينك اتنسخ'); } catch { setNote('مقدرتش أنسخ اللينك'); }
+    };
     // shown on the home page only (the page with the animal-card hero), never inside a game or room
     const [home, setHome] = useState(() => !!document.querySelector('.k-hero'));
     useEffect(() => { const t = setInterval(() => setHome(!!document.querySelector('.k-hero')), 300); return () => clearInterval(t); }, []);
@@ -1196,8 +1224,11 @@ function QrBtn() {
             <div className="k-qrbox" dir="rtl" onClick={e => e.stopPropagation()}>
                 <h3>صوّر الكود وادخل اللعبة</h3>
                 {img ? <img src={img} alt="QR" width={240} height={240} /> : <p>مقدرتش أعمل الكود</p>}
+                <button type="button" className="k-btn primary" onClick={() => { void shareQr(link); }}>📤 ابعت صورة الباركود</button>
+                <button type="button" className="k-btn small" onClick={() => { void copyLink(link); }}>🔗 انسخ اللينك</button>
+                {note ? <small role="status">{note}</small> : null}
                 <small dir="ltr">{link}</small>
-                <button type="button" className="k-btn primary" onClick={() => setOpen(false)}>قفل</button>
+                <button type="button" className="k-btn" onClick={() => { setOpen(false); setNote(''); }}>قفل</button>
             </div>
         </div> : null}
     </>;
