@@ -316,7 +316,7 @@ body { background: #06301f; }
 /* wide screens: use the page width, table beside the controls instead of under them */
 @media (min-width: 760px) {
     .k-game { max-width: 1080px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 12px; }
-    .k-game .k-head, .k-game > .k-room, .k-game .k-down { grid-column: 1 / -1; }
+    .k-game .k-head, .k-game > .k-scroll > .k-room, .k-game .k-down { grid-column: 1 / -1; }
     .k-game .k-table { height: 440px; }
     .k-game .k-table.n1, .k-game .k-table.n2 { height: 300px; }
     .k-game .k-table.n3 { height: 400px; }
@@ -480,7 +480,7 @@ body { background: #06301f; }
 .k-dock .k-chatfab { left: 10px; }
 .k-dock .k-voicefab { right: 10px; }
 .k-dock .k-mutfab { right: 66px; }
-.k-game.has-fabs .k-money.k-mine, .k-game.has-fabs .kt-money, .k-game.has-fabs .kt-moneylow { display: none; }
+.k-game.has-fabs .k-money.k-mine, .k-game.has-fabs .kt-money, .k-game.has-fabs .kt-me .k-chips { display: none; }
 /* phone: the game scrolls inside an area that ends above the bottom dock, so no row can sit under it */
 .k-scroll { display: contents; }
 @media (max-width: 640px) {
@@ -649,11 +649,11 @@ body { background: #06301f; }
 .k-app.kt .kt-side .kt-act { min-height: 0; }
 @media (orientation: landscape) and (min-width: 700px) {
     .k-app.kt { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 8px; row-gap: 4px; height: 100dvh; padding: 4px 8px calc(44px + env(safe-area-inset-bottom)); }
-    .k-app.kt > .k-head { grid-column: 1 / -1; grid-row: 1; }
-    .k-app.kt > .k-room { grid-column: 1 / -1; grid-row: 2; }
-    .k-app.kt > .kt-table { grid-column: 1; grid-row: 3; }
-    .k-app.kt > .kt-side { grid-column: 2; grid-row: 3; overflow-y: auto; }
-    .k-app.kt > .kt-down { grid-column: 1 / -1; grid-row: 4; }
+    .k-app.kt > .k-scroll > .k-head { grid-column: 1 / -1; grid-row: 1; }
+    .k-app.kt > .k-scroll > .k-room { grid-column: 1 / -1; grid-row: 2; }
+    .k-app.kt > .k-scroll > .kt-table { grid-column: 1; grid-row: 3; }
+    .k-app.kt > .k-scroll > .kt-side { grid-column: 2; grid-row: 3; overflow-y: auto; }
+    .k-app.kt > .k-scroll > .kt-down { grid-column: 1 / -1; grid-row: 4; }
     .k-app.kt .kt-felt { inset: 6px 70px 6px 70px; }
     .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { top: 74px; }
     .k-app.kt .kt-act { max-height: none; }
@@ -703,4 +703,39 @@ body { background: #06301f; }
 
 @media (orientation: landscape) and (min-width: 700px) {
     .k-app.kt .kt-me .kt-money { display: none; }
+}
+
+/* player box without bills: emoji row fills the box */
+.k-game.kt.has-fabs .kt-moneylow { justify-content: center; }
+.k-game.kt.has-fabs .kt-moneylow .k-reactrow { flex: 1 1 100%; justify-content: space-between; }
+@media (orientation: landscape) and (min-width: 700px) {
+  .k-app.kt.has-fabs .kt-me { grid-template-columns: auto minmax(0,1fr); grid-template-areas: "nm emo" "cards cards"; }
+  .k-app.kt.has-fabs .kt-me .k-reactrow { grid-area: emo; justify-self: end; }
+}
+/* landscape phone: slim dock, content ends above it */
+@media (orientation: landscape) and (max-height: 520px) {
+  .k-dock { min-height: 40px; padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+  .k-dock .k-chatfab, .k-dock .k-voicefab { width: 36px; height: 36px; font-size: 17px; bottom: calc(2px + env(safe-area-inset-bottom)); }
+  .k-dock .k-mutfab { width: 30px; height: 30px; font-size: 14px; bottom: calc(5px + env(safe-area-inset-bottom)); right: 52px; }
+  .k-dock.has-call { padding-right: 90px; }
+  .k-dock { padding-left: 52px; padding-right: 52px; }
+  .k-dock-money .k-bills .k-note { height: 26px; min-width: 40px; font-size: 12px; }
+  .k-app.kt { padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
+  .k-app.kt .kt-table { min-height: 0; }
+}
+/* landscape phone: compact player box + action panel so the bid buttons fit without scrolling */
+@media (orientation: landscape) and (max-height: 520px) {
+  .k-app.kt .k-room { padding: 1px 10px; font-size: 11px; min-height: 0; }
+  .k-app.kt .kt-me .k-cards.big .k-card-an { width: 29px; padding: 1px; }
+  .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 22px; height: 22px; }
+  .k-app.kt .kt-me .k-cards.big .k-card-an b { display: none; }
+  .k-app.kt .kt-me .k-cards.big .k-card-an .k-val { font-size: 8px; padding: 0 3px; }
+  .k-app.kt .kt-me { padding: 3px 6px; gap: 2px 8px; }
+  .k-app.kt .kt-msg { padding: 1px 8px; font-size: 10px; }
+  .k-app.kt .kt-act .k-btn { min-height: 26px; font-size: 11px; padding: 0 8px; }
+  .k-app.kt .kt-act .k-panel { gap: 3px; padding: 4px 6px; }
+  .k-app.kt .kt-act .k-hint { display: none; }
+  .k-app.kt .kt-act .k-timer { margin: 0 0 2px; }
+  .k-app.kt .kt-act .k-timer-bar { height: 5px; }
+  .k-app.kt .kt-side { gap: 3px; }
 }
