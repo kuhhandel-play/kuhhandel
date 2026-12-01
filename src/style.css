@@ -142,6 +142,9 @@ body { background: #06301f; }
 
 /* welcome hero */
 .k-hero { text-align: center; padding: 4px 0 0; }
+.k-slogan { margin: 0 0 6px; text-align: center; font-size: 21px; font-weight: 900; color: #ffe9a8; letter-spacing: .3px; text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 14px rgba(244,215,139,.35); }
+.k-slogan::before, .k-slogan::after { content: '✦'; font-size: 13px; color: #e8c46a; vertical-align: middle; margin: 0 6px; opacity: .85; }
+@media (orientation: landscape) and (max-height: 520px) { .k-slogan { font-size: 16px; margin-bottom: 2px; } }
 .k-fan { position: relative; height: 122px; display: flex; justify-content: center; align-items: flex-end; }
 .k-herocard {
     position: relative; width: 66px; height: 92px; margin: 0 -10px;

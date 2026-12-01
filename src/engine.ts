@@ -199,7 +199,7 @@ function submitBid(s: S, amt: number) {
     const best = Math.max(...entries.map(e => e.amt));
     // secrecy: counts are shown, amounts never are
     const counts = ph.order.map(p => `${s.players[p].name} ${notesAr(ph.sealed[p] || 0)}`).join(' • ');
-    if (best <= 0) { ph.high = null; say(s, `الهندلات اتكشفت: ${counts}. محدش زايد.`); return endAuction(s); }
+    if (best <= 0) { ph.high = null; say(s, `الهندلات اتكشفت: ${counts}. محدش هندل.`); return endAuction(s); }
     const tied = entries.filter(e => e.amt === best);
     const win = tied[Math.floor(rnd() * tied.length)];
     ph.high = { p: win.p, amt: best };
@@ -211,7 +211,7 @@ function endAuction(s: S) {
     const a = ANIMALS[ph.animal];
     if (!ph.high) {
         s.players[ph.seller].animals[ph.animal]++;
-        say(s, `ولا حد زايد. ${s.players[ph.seller].name} خد ${a.e} ${a.n} ببلاش.`);
+        say(s, `ولا حد هندل. ${s.players[ph.seller].name} خد ${a.e} ${a.n} ببلاش.`);
         return endTurn(s);
     }
     s.phase = { t: 'sellerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.high.p, amt: ph.high.amt };
@@ -263,7 +263,7 @@ export function reduce(prev: S, act: Action): S {
                     const bidder = ph.order[ph.i];
                     ph.high = { p: bidder, amt: act.amt };
                     ph.pass = 0;
-                    say(s, `${nm(bidder)} بيزايد بـ ${act.amt}.`);
+                    say(s, `${nm(bidder)} بيهندل بـ ${act.amt}.`);
                     advanceAuction(s);
                 }
             }
@@ -283,7 +283,7 @@ export function reduce(prev: S, act: Action): S {
             if (ph.t === 'sellerChoice') {
                 if (sum(s.players[ph.seller].money) < ph.amt) return reduce(prev, { type: 'sellerTake' });
                 s.phase = { t: 'buyerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.buyer, amt: ph.amt, raises: ph.raises || 0 };
-                say(s, `${nm(ph.seller)} هيشتري ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بنفس سعر الهندلة. المزايد يزوّد السعر أو يقبل ياخد الفلوس.`);
+                say(s, `${nm(ph.seller)} هيشتري ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بنفس سعر الهندلة. الهندل يزوّد السعر أو يقبل ياخد الفلوس.`);
             }
             break;
         case 'buyerAccept':
