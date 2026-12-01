@@ -831,3 +831,18 @@ body { background: #06301f; }
   .k-app.kt:not(.has-fabs) .kt-act .k-panel { padding: 4px 6px; gap: 3px; }
   .k-app.kt:not(.has-fabs) .kt-act .k-row { gap: 4px; }
 }
+
+/* in-game exit: same button as the home page, flush to the right edge */
+.k-head .k-exit.k-exitgame, .k-exit.k-exitgame { position: fixed; right: 0; left: auto; top: 8px; z-index: 56; height: 34px; min-height: 34px; min-width: 40px; padding: 0 12px; border-radius: 17px 0 0 17px; border: 2px solid #ff9d9d; border-right: none; background: linear-gradient(180deg, #ff5a5a, #e30000); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0; opacity: .9; box-shadow: 0 2px 0 #8f0000; text-shadow: 0 1px 1px rgba(0,0,0,.4); justify-self: auto; }
+@media (orientation: landscape) and (max-height: 520px) { .k-head .k-exit.k-exitgame, .k-exit.k-exitgame { top: 8px; height: 30px; min-height: 30px; min-width: 34px; padding: 0 10px; border-radius: 15px 0 0 15px; font-size: 13px; } }
+/* bigger "فلوسك: N" */
+.kt-menm .kt-money { font-size: 17px; font-weight: 800; }
+.k-dock-money > span { font-size: 17px; font-weight: 800; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .k-app.kt:not(.has-fabs) .kt-me .kt-money { display: inline; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .k-dock-money > span { font-size: 15px; }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .k-app.kt:not(.has-fabs) .kt-me { grid-template-columns: minmax(0,1fr); grid-template-areas: "nm" "emo" "cards" "money"; }
+  .k-app.kt:not(.has-fabs) .kt-me .k-reactrow { justify-self: stretch; justify-content: space-between; }
+}

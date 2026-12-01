@@ -393,7 +393,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         <div className="k-scroll">
         <header className="k-head">
             <div className="k-head-right">
-                {onLeave ? <button type="button" className="k-exit" aria-label="خروج من اللعبة" onClick={() => { if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕ خروج</button> : null}
+                {onLeave ? <button type="button" className="k-exit k-exitgame" aria-label="خروج من اللعبة" onClick={() => { if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕</button> : null}
             </div>
             <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
             <div className="k-meta"><span>الكروت الباقية: <b>{s.deck.length}</b></span><span>حمير اتكشفت: <b>{s.donkeys}/4</b></span><span className="k-lv">⭐ مستوى <b>{levelOf(prog.pts)}</b> • {prog.pts} نقطة</span>
