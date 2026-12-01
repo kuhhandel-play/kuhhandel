@@ -1218,7 +1218,7 @@ function AppInner() {
         <div className="k-hero">
             <p className="k-slogan">الألماني بقى مصري</p>
             <div className="k-fan">
-                {[0, 3, 7, 9, 8].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
+                {[0, 4, 9, 8, 3].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
             </div>
             <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
             <RulesBtn />
