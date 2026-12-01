@@ -28,7 +28,7 @@ export type Phase =
     | { t: 'buyerChoice'; animal: number; seller: number; buyer: number; amt: number; raises: number }
     | { t: 'trade'; c: number; d: number; animal: number; qty: number; offer: number[]; round: number; stage: 'defend' | 'rebid' }
     | { t: 'over' };
-export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number; reveal?: { id: number; c: number; d: number; animal: number; qty: number; cn: number; dn: number; winner: number; accepted: boolean } };
+export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number; reveal?: { id: number; c: number; d: number; animal: number; qty: number; cn: number; dn: number; winner: number; accepted: boolean }; lastA?: { a: number; winner: number; loser: number; paidW: number; paidL: number; amt: number } };
 export type Action =
     | { type: 'auction' }
     | { type: 'bid'; amt: number }
@@ -148,6 +148,7 @@ function finish(s: S) {
 }
 
 function startAuction(s: S) {
+    delete s.lastA;
     const card = s.deck.shift() as number;
     const seller = s.turn;
     const n = s.players.length;
@@ -211,6 +212,7 @@ function endAuction(s: S) {
     const a = ANIMALS[ph.animal];
     if (!ph.high) {
         s.players[ph.seller].animals[ph.animal]++;
+        s.lastA = { a: ph.animal, winner: ph.seller, loser: -1, paidW: 0, paidL: 0, amt: 0 };
         say(s, `ولا حد هندل. ${s.players[ph.seller].name} خد ${a.e} ${a.n} ببلاش.`);
         return endTurn(s);
     }
@@ -291,14 +293,14 @@ export function reduce(prev: S, act: Action): S {
                 if (sum(s.players[ph.seller].money) < ph.amt) {
                     const paid = pay(s, ph.buyer, ph.seller, ph.amt);
                     s.players[ph.buyer].animals[ph.animal]++;
-                    void paid;
+                    s.lastA = { a: ph.animal, winner: ph.buyer, loser: ph.seller, paidW: paid, paidL: 0, amt: ph.amt };
                     say(s, `${nm(ph.buyer)} خد ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} من ${nm(ph.seller)}.`);
                     endTurn(s);
                     break;
                 }
                 const paid = pay(s, ph.seller, ph.buyer, ph.amt);
                 s.players[ph.seller].animals[ph.animal]++;
-                void paid;
+                s.lastA = { a: ph.animal, winner: ph.seller, loser: ph.buyer, paidW: paid, paidL: 0, amt: ph.amt };
                 say(s, `${nm(ph.buyer)} قبل. ${nm(ph.seller)} اشترى ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بـ ${ph.amt}.`);
                 endTurn(s);
             }
@@ -315,7 +317,7 @@ export function reduce(prev: S, act: Action): S {
             if (ph.t === 'sellerChoice') {
                 const paid = pay(s, ph.buyer, ph.seller, ph.amt);
                 s.players[ph.buyer].animals[ph.animal]++;
-                void paid;
+                s.lastA = { a: ph.animal, winner: ph.buyer, loser: ph.seller, paidW: paid, paidL: 0, amt: ph.amt };
                 say(s, `${nm(ph.buyer)} خد ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} من ${nm(ph.seller)}.`);
                 endTurn(s);
             }
@@ -483,6 +485,8 @@ export function slim(s: S, viewer = -1): any {
     if (s.phase.t === 'trade') { o.phase = { ...s.phase, offer: [] }; }
     // the price only exists for the two sides of the sale
     if ((s.phase.t === 'sellerChoice' || s.phase.t === 'buyerChoice') && viewer !== s.phase.seller && viewer !== s.phase.buyer) o.phase = { ...s.phase, amt: 0 };
+    // the result of a هندلة (who paid what) stays between its two sides
+    if (o.lastA && viewer !== o.lastA.winner && viewer !== o.lastA.loser) delete o.lastA;
     return o;
 }
 export function unslim(x: any): S { return { ...x, deck: Array(x.deck).fill(0) }; }
