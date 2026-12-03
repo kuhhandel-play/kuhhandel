@@ -2494,3 +2494,48 @@ html.kh-portrait .k-farm-home { display: none !important; }
     background: linear-gradient(180deg, #f3d486, #dcae42) !important; color: #2b1f05 !important;
     border-color: #b9902f !important; font-weight: 800;
 }
+
+/* the call button wears the game's gold and green like the chat button */
+.k-voicefab {
+    border: 2px solid #e8c46a !important;
+    background: linear-gradient(180deg, #1c7a51, #0a3c28) !important;
+    color: #f4d78b !important;
+    box-shadow: 0 3px 0 #05291a, 0 4px 14px rgba(0, 0, 0, .4) !important;
+}
+.k-voicefab svg { fill: none !important; stroke: #f4d78b !important; stroke-width: 2 !important; }
+.k-voicefab:active { transform: translateY(1px); box-shadow: 0 1px 0 #05291a !important; }
+/* in a live call the button fills with gold so "on" is obvious */
+.k-voicefab.is-rec {
+    background: linear-gradient(180deg, #f3d486, #dcae42) !important;
+    border-color: #b9902f !important; color: #2b1f05 !important;
+    box-shadow: 0 3px 0 #7d5f16, 0 0 0 3px rgba(232, 196, 106, .22) !important;
+}
+.k-voicefab.is-rec svg { stroke: #2b1f05 !important; }
+.k-voicefab b { background: #b3261e !important; border-color: #f4d78b !important; }
+.k-mutfab {
+    border: 2px solid #e8c46a !important;
+    background: linear-gradient(180deg, #1c7a51, #0a3c28) !important;
+    color: #f4d78b !important;
+    box-shadow: 0 3px 0 #05291a, 0 4px 10px rgba(0, 0, 0, .35) !important;
+}
+.k-mutfab.is-off { background: linear-gradient(180deg, #7d4a4a, #3f1f1f) !important; border-color: #d98b8b !important; }
+
+/* the unread count rides the chat button, on the side away from the call button */
+.k-chatfab b { left: auto !important; right: -6px !important; top: -6px !important; min-width: 16px; text-align: center; }
+
+/* the chat button is a positioned box again inside the dock, so its unread badge
+   sits on the button itself instead of escaping to the edge of the screen */
+.k-app.kt .k-dock .k-chatfab { position: relative !important; }
+.k-chatfab b {
+    left: 50% !important; right: auto !important; top: -8px !important;
+    transform: translateX(-50%); min-width: 17px; padding: 0 4px; text-align: center;
+}
+.k-app.kt .k-dock .k-chatfab { inset: auto !important; }
+.k-chatfab b { padding: 0 3px !important; min-width: 16px !important; font-size: 10.5px !important; line-height: 14px !important; }
+/* same for the call button: the people-in-the-call count sits on the button */
+.k-app.kt .k-dock .k-voicefab { position: relative !important; inset: auto !important; }
+.k-voicefab b {
+    left: 50% !important; right: auto !important; top: -7px !important;
+    transform: translateX(-50%); min-width: 16px; padding: 0 3px; text-align: center;
+    font-size: 10.5px !important; line-height: 14px !important;
+}
