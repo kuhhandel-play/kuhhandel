@@ -1987,28 +1987,20 @@ input, textarea, select { font-size: 16px !important; }
     .k-portrait-start .k-play { width: min(320px, 78vw); min-height: 66px; font-size: 24px; font-weight: 900; border-radius: 22px; margin-top: 8px; }
 }
 
-/* the farm sits behind the home page and the portrait start screen; the app keeps a dark green scrim so the
-   text and buttons stay readable while the drawing shows through in the gaps */
-.k-farm { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #0d5b3d; }
+/* the farm sits behind the home page and the portrait start screen. The drawing keeps its own colours:
+   no scrim over the page, only inside the panels and behind the title plates. */
+.k-farm { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #5c9b3c; }
 .k-farm-svg { width: 100%; height: 100%; display: block; }
-.k-app:not(.kt) { position: relative; z-index: 1; background: linear-gradient(180deg, rgba(5, 46, 28, .46), rgba(3, 32, 20, .66)) !important; }
-@media (orientation: portrait) {
-    .k-portrait-start { background: linear-gradient(180deg, rgba(5, 46, 28, .42), rgba(3, 32, 20, .68)) !important; }
-}
-/* readability over the farm: a darker green scrim on the page and on the panels, drawing still visible in the gaps */
-.k-app:not(.kt) { background: linear-gradient(180deg, rgba(4, 40, 24, .56), rgba(3, 28, 17, .74)) !important; }
-.k-app:not(.kt) .k-panel, .k-app:not(.kt) .k-acct, .k-app:not(.kt) .k-more > summary { background: rgba(4, 38, 23, .66) !important; }
-.k-app:not(.kt) { background: linear-gradient(180deg, rgba(4, 40, 24, .34), rgba(3, 26, 16, .52)) !important; }
-.k-app:not(.kt) .k-panel, .k-app:not(.kt) .k-acct, .k-app:not(.kt) .k-more > summary { background: rgba(4, 38, 23, .62) !important; }
-.k-app:not(.kt) { background: linear-gradient(180deg, rgba(3, 34, 20, .74) 0%, rgba(4, 40, 24, .34) 16%, rgba(4, 38, 23, .40) 62%, rgba(3, 26, 16, .58) 100%) !important; }
-.k-app:not(.kt) .k-head h1 { text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 12px rgba(0, 0, 0, .45) !important; }
-@media (orientation: portrait) {
-    .k-portrait-start { background: linear-gradient(180deg, rgba(3, 34, 20, .72) 0%, rgba(4, 40, 24, .40) 20%, rgba(4, 38, 23, .46) 62%, rgba(3, 26, 16, .64) 100%) !important; }
-    .k-portrait-start .k-title { text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 14px rgba(0, 0, 0, .5) !important; }
-}
-html.k-portrait .k-farm-home { display: none !important; }
+.k-app:not(.kt) { position: relative; z-index: 1; background: transparent !important; }
+.k-app:not(.kt) .k-panel, .k-app:not(.kt) .k-acct, .k-app:not(.kt) .k-more > summary { background: rgba(4, 42, 24, .88) !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .30) !important; }
+.k-app:not(.kt) .k-head h1.k-title { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; max-width: 100% !important; margin: 0 auto !important; padding: 0 18px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .30) !important; }
+.k-app:not(.kt) .k-slogan { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; max-width: 100% !important; margin: 0 auto !important; padding: 0 12px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .28) !important; }
+.k-app:not(.kt) .k-tagline { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; margin: 0 auto !important; padding: 0 12px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .28) !important; }
 html.kh-portrait .k-farm-home { display: none !important; }
-.k-portrait-start { background: #06331f !important; }
+.k-portrait-start { background: transparent !important; }
 .k-portrait-start .k-farm-tall { position: absolute !important; inset: 0 !important; z-index: 0 !important; }
-.k-portrait-start::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(3, 34, 20, .74) 0%, rgba(4, 40, 24, .34) 18%, rgba(4, 38, 23, .42) 62%, rgba(3, 26, 16, .66) 100%); }
 .k-portrait-start > *:not(.k-farm-tall) { position: relative !important; z-index: 2 !important; }
+.k-portrait-start .k-title { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; padding: 2px 18px !important; }
+.k-portrait-start .k-slogan { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; padding: 1px 14px !important; }
+.k-portrait-start .k-playbar { width: 100%; max-width: 360px; box-sizing: border-box; background: rgba(4, 42, 24, .92); border-radius: 24px; padding: 14px 16px; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.k-portrait-start .k-playbar .k-play { width: 100% !important; margin: 0 !important; }

@@ -188,7 +188,7 @@ export function PortraitGate() {
         <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
         <p className="k-slogan">الألماني بقى مصري</p>
         <div className="k-pa-row">{IMGS.map((_, i) => <span key={i} className="k-pa"><Pic a={i} /></span>)}</div>
-        <button type="button" className="k-btn primary big k-play" onClick={play}>العب</button>
+        <div className="k-playbar"><button type="button" className="k-btn primary big k-play" onClick={play}>العب</button></div>
     </div>
     </>;
 }
