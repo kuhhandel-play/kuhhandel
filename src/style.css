@@ -931,3 +931,60 @@ body { background: #06301f; }
 
 /* after a هندلة the result box takes a little height back from the board so nothing scrolls */
 @media (orientation: portrait) { .k-app.kt.has-res:not(.has-fabs) .kt-table { flex: 0 0 auto; min-height: 234px; max-height: 234px; } }
+
+/* ===== phone fit: 360x740 and up, nothing may pile up on the money dock ===== */
+@media (max-width: 640px) {
+    /* rows keep their own height; the column scrolls instead of squeezing rows into each other */
+    .k-app.kt .k-scroll > * { flex-shrink: 0; }
+    .k-app.kt .kt-table { flex: 0 0 auto; min-height: 176px; }
+    .k-app.kt .kt-felt { inset: 12px 68px 6px 68px; }
+    .k-app.kt .kt-seat { width: 72px; padding: 2px 2px 3px; }
+    .k-app.kt .kt-seat .kt-snm { font-size: 10px; }
+    .k-app.kt .kt-seat .kt-snm b { max-width: 44px; }
+    .k-app.kt .kt-seat .k-av { width: 18px; height: 18px; font-size: 11px; }
+    .k-app.kt .kt-seat .k-cards { max-height: 20px; }
+    .k-app.kt .kt-status { padding: 4px 10px; }
+    .k-app.kt .kt-status b { font-size: 17px; }
+    .k-app.kt .kt-bid { padding: 4px 10px; min-height: 0; }
+    .k-app.kt .kt-bid b { font-size: 16px; }
+    .k-app.kt .kt-msg { font-size: 12px; padding: 2px 8px; }
+    .k-app.kt .kt-me { padding: 4px 6px; gap: 2px; }
+    .k-app.kt .kt-menm { font-size: 12px; }
+    .k-app.kt .k-cards.big .k-card-an { width: 38px; }
+    .k-app.kt .k-cards.big .k-card-an .k-pic { width: 30px; height: 30px; }
+    .k-app.kt .kt-act { max-height: none; }
+    .k-app.kt .kt-act .k-panel { padding: 6px; }
+    .k-app.kt .kt-act .k-big { font-size: 14px; }
+    .k-app.kt .kt-act .k-btn { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+    /* the four bottom buttons stay on one line and shrink to their text instead of stacking */
+    .k-app.kt .kt-down { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
+    .k-app.kt .kt-down > *, .k-app.kt .kt-down .k-btn, .k-app.kt .kt-down summary { flex: 0 0 auto; min-height: 28px; padding: 0 9px; font-size: 11px; line-height: 26px; }
+    /* the emoji strip: one short line of its own, never a circle over the player box */
+    .k-app.kt .kt-moneylow { flex-wrap: nowrap; gap: 6px; }
+    .k-app.kt .kt-moneylow .k-chips { flex: 1 1 auto; min-width: 0; }
+    .k-app.kt .kt-moneylow .k-reactrow { flex: 1 1 100%; min-width: 0; justify-content: space-between; border-radius: 12px; padding: 1px 2px; gap: 0; }
+    .k-app.kt .k-reactrow button { flex: 1 1 0; min-width: 0; min-height: 26px; font-size: 16px; }
+}
+
+/* ===== narrow phone (his 360px): the emoji strip is one short line, and the bottom rows fit ===== */
+@media (max-width: 699px) {
+    /* was a 132px grid column that turned the emoji strip into a tall blob over the player box */
+    .k-app.kt.has-fabs .kt-me { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nm" "cards" "emo"; gap: 3px; }
+    .k-app.kt.has-fabs .kt-me .k-reactrow { grid-area: emo; display: flex; flex-wrap: nowrap; gap: 0; padding: 1px 3px; border-radius: 12px; }
+    .k-app.kt.has-fabs .kt-me .k-reactrow button { flex: 1 1 0; min-width: 0; min-height: 24px; font-size: 15px; padding: 0; }
+    .k-app.kt .k-cards.big { max-height: 46px; overflow: hidden; }
+}
+@media (max-width: 699px) {
+    .k-app.kt .kt-down { flex-wrap: nowrap !important; overflow-x: auto; gap: 4px; }
+    .k-app.kt .kt-down > *, .k-app.kt .kt-down .k-btn, .k-app.kt .kt-down summary { flex: 0 0 auto !important; min-height: 26px; padding: 0 8px; font-size: 11px; line-height: 24px; }
+}
+@media (max-width: 699px) and (max-height: 800px) {
+    .k-app.kt .kt-table { min-height: 148px; }
+    .k-app.kt .kt-felt .k-lotcard { width: 96px; height: 128px; }
+    .k-app.kt .kt-felt .k-lotcard .k-pic { width: 76px; height: 76px; }
+    .k-app.kt .kt-felt .k-lotcard b { font-size: 13px; }
+    .k-app.kt .kt-status b { font-size: 15px; }
+    .k-app.kt .kt-bid b { font-size: 15px; }
+    .k-app.kt .kt-me .kt-menm { font-size: 11px; }
+    .k-app.kt .kt-act .k-btn { min-height: 34px; font-size: 12px; padding: 3px 8px; }
+}

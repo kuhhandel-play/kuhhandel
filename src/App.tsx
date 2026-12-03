@@ -684,6 +684,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const [conn, setConn] = useState(false);
     const [lobby, setLobby] = useState<Lobby>(role === 'host' ? [{ pid, name }] : []);
     const [bots, setBots] = useState(1);
+    const [fillIn, setFillIn] = useState<number | null>(null);
     const [s, setS] = useState<S | null>(resumed);
     const [roster, setRoster] = useState<string[]>(resumed && resume ? resume.roster || [] : []);
     const [pending, setPending] = useState(false);
@@ -696,6 +697,10 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const lastStateAt = useRef(Date.now());
     const cid = useRef(0);
     const pubRef = useRef<null | (() => void)>(null);
+    const pubLobbyRef = useRef<null | (() => void)>(null);
+    // last time each player was heard from: a seat whose phone is gone must never freeze the table
+    const seenAt = useRef(new Map<string, number>());
+    const markSeen = (p: string) => { if (p) seenAt.current.set(p, Date.now()); };
     const startedRef = useRef(!!resumed);
 
     // room chat: plain text messages ride the same relay, voice notes ride it as attachments
@@ -775,6 +780,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     useEffect(() => {
         const lobbyPayload = () => ({ t: 'lobby', players: lobbyRef.current });
         const publishLobby = () => { void sendRetry(topic, lobbyPayload()); };
+        pubLobbyRef.current = publishLobby;
+        markSeen(pid);
         if (role === 'host') {
             // the board goes out once, then each human gets a copy carrying only his own notes
             pubRef.current = (() => {
@@ -807,6 +814,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 return;
             }
             if (role === 'host') {
+                if (typeof m.pid === 'string' && m.pid) markSeen(m.pid);
                 if (m.t === 'join' && !startedRef.current && typeof m.pid === 'string') {
                     if (!lobbyRef.current.some(x => x.pid === m.pid) && lobbyRef.current.length < 5) {
                         lobbyRef.current = [...lobbyRef.current, { pid: m.pid, name: String(m.name || 'لاعب').slice(0, 14) }];
@@ -819,11 +827,18 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                     seen.current.add(key);
                     const seat = rosterRef.current.indexOf(m.pid);
                     if (seat >= 0) apply(seat, m.a);
+                } else if (m.t === 'here' && typeof m.pid === 'string') {
+                    // heartbeat: the seat is alive (nothing else to do)
                 } else if (m.t === 'hello' && startedRef.current) {
                     pubRef.current?.();
-                } else if (m.t === 'leave' && startedRef.current && typeof m.pid === 'string') {
-                    const seat = rosterRef.current.indexOf(m.pid);
-                    if (seat >= 0 && sRef.current && sRef.current.players[seat].human) botify(seat);
+                } else if (m.t === 'leave' && typeof m.pid === 'string') {
+                    if (!startedRef.current) {
+                        const keep = lobbyRef.current.filter(x => x.pid !== m.pid);
+                        if (keep.length !== lobbyRef.current.length) { lobbyRef.current = keep; setLobby(keep); publishLobby(); }
+                    } else {
+                        const seat = rosterRef.current.indexOf(m.pid);
+                        if (seat >= 0 && sRef.current && sRef.current.players[seat].human) botify(seat);
+                    }
                 }
             } else {
                 if (m.t === 'closed') { clearOnline(); onExit0(); return; }
@@ -842,11 +857,13 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         if (role === 'guest') {
             const hello = () => {
                 if (!sRef.current) { void sendRetry(topic, { t: 'join', pid, name }, 2); return; }
+                // heartbeat so the host can tell a live seat from one whose phone is gone
+                void sendRetry(topic, { t: 'here', pid }, 1);
                 // a lost broadcast would leave this client on a stale board: ask the host to resend
                 if (Date.now() - lastStateAt.current > 9000) void sendRetry(topic, { t: 'hello', pid }, 1);
             };
             hello();
-            iv = setInterval(hello, 7000);
+            iv = setInterval(hello, 5000);
         } else {
             // periodic resync so a dropped state message never freezes a guest
             iv = setInterval(() => { if (startedRef.current) pubRef.current?.(); }, 4000);
@@ -894,9 +911,17 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         return () => clearTimeout(t);
     }, []);
 
-    const start = () => {
-        const humans = lobbyRef.current;
-        const seats = [...humans.map(h => ({ pid: h.pid, name: h.name, human: true })), ...pickBots(Math.min(bots, 5 - humans.length), humans.map(h => h.name)).map(n => ({ pid: '', name: n, human: false }))];
+    const start = (botCount?: number) => {
+        const now = Date.now();
+        // anyone who stopped checking in is not in this game: no seat for a phone that left or reloaded
+        const humans = lobbyRef.current.filter(h => h.pid === pid || now - (seenAt.current.get(h.pid) || 0) < 20000);
+        if (humans.length !== lobbyRef.current.length) { lobbyRef.current = humans; setLobby(humans); }
+        const room = Math.max(0, 5 - humans.length);
+        const wanted = Math.max(0, Math.min(typeof botCount === 'number' ? botCount : bots, room));
+        // the room never runs with fewer than 3 players: missing seats are filled from the computer
+        const nb = Math.min(room, wanted + Math.max(0, 3 - humans.length - wanted));
+        if (humans.length + nb < 3) return;
+        const seats = [...humans.map(h => ({ pid: h.pid, name: h.name, human: true })), ...pickBots(nb, humans.map(h => h.name)).map(n => ({ pid: '', name: n, human: false }))];
         for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
         const cnt: Record<string, number> = {};
         seats.forEach(x => { cnt[x.name] = (cnt[x.name] || 0) + 1; if (cnt[x.name] > 1) x.name = x.name + ' ' + cnt[x.name]; });
@@ -907,14 +932,35 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         sRef.current = st; setRoster(rosterRef.current); setS(st);
         pubRef.current?.();
     };
-    const botify = (seat: number) => {
+    const botify = (seat: number, why = '') => {
         const prev = sRef.current; if (!prev) return;
         const c = JSON.parse(JSON.stringify(prev)) as S;
+        if (why) { c.log = [why, ...(c.log || [])].slice(0, 40); c.msg = why; }
         c.players[seat].human = false;
         rosterRef.current = rosterRef.current.map((x, i) => (i === seat ? '' : x));
         setRoster(rosterRef.current);
         const nx = settle(c); sRef.current = nx; setS(nx); pubRef.current?.();
     };
+    // host housekeeping: forget lobby entries that stopped checking in, and hand a silent seat to the computer
+    useEffect(() => {
+        if (role !== 'host') return;
+        const iv = setInterval(() => {
+            const now = Date.now();
+            if (!startedRef.current) {
+                const keep = lobbyRef.current.filter(x => x.pid === pid || now - (seenAt.current.get(x.pid) || 0) < 20000);
+                if (keep.length !== lobbyRef.current.length) { lobbyRef.current = keep; setLobby(keep); pubLobbyRef.current?.(); }
+                return;
+            }
+            const st = sRef.current;
+            if (!st) return;
+            const w = actor(st);
+            if (w === null || !st.players[w].human) return;
+            const rp = rosterRef.current[w];
+            if (!rp || rp === pid) return;
+            if (now - (seenAt.current.get(rp) || 0) > 90000) botify(w, `${st.players[w].name} مبقاش موجود، الكمبيوتر بيلعب بدله.`);
+        }, 5000);
+        return () => clearInterval(iv);
+    }, [role]);
 
     const leaveRoom = () => {
         liveRef.current?.stop();
@@ -1005,8 +1051,28 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
 
     useEffect(() => {
         if (!autoStart || role !== 'host' || s || startedRef.current) return;
-        if (cd === null && lobby.length >= 2 && lobby.length + Math.min(bots, 5 - lobby.length) >= 3) setCd(8);
+        // 3 players is the floor; a third human starts it at once, otherwise the minute below fills the table
+        if (cd === null && lobby.length >= 3) setCd(8);
     }, [lobby.length, bots, s, autoStart, role, cd]);
+    // a minute with nobody new joining: the computer takes the empty seats so the room can start
+    useEffect(() => {
+        if (role !== 'host' || s || startedRef.current) { setFillIn(null); return; }
+        setFillIn(60);
+    }, [lobby.length, role, s]);
+    const fillStart = () => {
+        if (startedRef.current) return;
+        const humans = lobbyRef.current.length;
+        if (humans < 1) return;
+        const nb = Math.max(0, Math.min(5, Math.max(3, humans + bots)) - humans);
+        setBots(nb);
+        start(nb);
+    };
+    useEffect(() => {
+        if (fillIn === null) return;
+        if (fillIn <= 0) { setFillIn(null); fillStart(); return; }
+        const t = setTimeout(() => setFillIn(v => (v === null ? null : v - 1)), 1000);
+        return () => clearTimeout(t);
+    }, [fillIn]);
     useEffect(() => {
         if (cd === null) return;
         if (cd <= 0) { setCd(null); if (!startedRef.current) start(); return; }
@@ -1049,7 +1115,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 {role === 'host' ? <>
                     <p className="k-hint">أي حد يفتح اللعبة ويدوس «العب أونلاين» هيدخل الغرفة دي تلقائي، من غير كود.</p>
                     {showCode ? <p className="k-codebig">{code}</p> : null}
-                </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...</p>}
+                </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...<br />اللعبة مش هتبدأ بأقل من 3 لاعبين، ولو محدش دخل في أول دقيقة الكمبيوتر هيكمّل الأماكن الفاضية.</p>}
                 <h3>اللاعبين ({lobby.length})</h3>
                 <ul className="k-list">{lobby.map((x, ix) => <li key={x.pid}><span className="k-av">{av(ix)}</span> {x.name}{x.pid === pid ? ' (انت)' : ''}</li>)}{!lobby.length ? <li className="k-dim">لسه...</li> : null}</ul>
                 <ChatBox msgs={msgs} me={pid} unread={unread} onOpen={o => { chatOpen.current = o; if (o) setUnread(0); }}
@@ -1061,7 +1127,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                     </div>
                     <p className="k-hint">الإجمالي {total} (اللعبة من 3 لـ 5 لاعبين).</p>
                     {cd !== null ? <p className="k-big">اللعبة هتبدأ خلال {cd} ثانية…</p> : null}
-                    <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={start}>{cd !== null ? 'ابدأ دلوقتي' : 'ابدأ اللعبة'}</button>
+                    {cd === null && fillIn !== null ? <p className="k-hint">لو مفيش حد دخل كمان <b>{fillIn}</b> ثانية، الكمبيوتر هيكمّل اللعبة وتبدأ.</p> : null}
+                    <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={() => start()}>{cd !== null ? 'ابدأ دلوقتي' : 'ابدأ اللعبة'}</button>
                     {cd !== null ? <button type="button" className="k-btn small" onClick={() => setCd(null)}>استنى لاعبين كمان</button> : null}
                 </> : null}
                 {role === 'guest' && onFail ? <button type="button" className="k-btn small" onClick={onFail}>دوّر على غرفة تانية</button> : null}
@@ -1177,7 +1244,7 @@ function AccountPanel({ onGuest }: { onGuest?: () => void }) {
 }
 
 function AppInner() {
-    const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick'>(autoSaved() ? 'solo' : 'home');
+    const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick' | 'name'>(autoSaved() ? 'solo' : 'home');
     // a game saved in the last 6 hours reopens by itself: a reload (new build, tab thrown out of memory) never costs him the game
     const [auto] = useState(() => autoSaved());
     const [saved, setSaved] = useState(() => (auto ? null : loadSaved()));
@@ -1186,17 +1253,36 @@ function AppInner() {
     const [resumeS, setResumeS] = useState<S | null>(() => (auto ? auto.s : null));
     const [soloN, setSoloN] = useState(() => (auto ? auto.n : 3));
     const [name, setName] = useState('');
+    const [after, setAfter] = useState<'auto' | 'host' | 'guest'>('auto');
     const [code, setCode] = useState('');
     const [step, setStep] = useState<'main' | 'join'>('main');
     const acct = useAcct();
     const nm = name.trim() || acct.user || 'لاعب';
     const exit = () => { setMode('home'); setStep('main'); };
+    // a visitor must type a name before any online room; a logged-in player already has one
+    const enter = (m: 'auto' | 'host' | 'guest') => {
+        if (!acct.user && !name.trim()) { setAfter(m); setMode('name'); return; }
+        setMode(m);
+    };
+    if (mode === 'name') return <div className="k-app" dir="rtl" lang="ar">
+        <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
+        <div className="k-panel">
+            <h3>اكتب اسمك الأول</h3>
+            <p className="k-hint">الزائر لازم يكتب اسم قبل ما يدخل الغرفة. الاسم ده هو اللي هيظهر للاعبين التانيين على الطاولة.</p>
+            <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder="مثلا: محمد" autoFocus onChange={e => setName(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && name.trim().length >= 2) { setName(name.trim()); setMode(after); } }} /></label>
+            <div className="k-row">
+                <button type="button" className="k-btn primary big" disabled={name.trim().length < 2} onClick={() => { setName(name.trim()); setMode(after); }}>يلا نلعب</button>
+                <button type="button" className="k-btn small" onClick={exit}>رجوع</button>
+            </div>
+        </div>
+    </div>;
     if (mode === 'pick') return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1>اللعب كزائر</h1></header>
         <div className="k-panel">
             <p className="k-hint">من غير حساب. اختار تلعب إزاي:</p>
             <button type="button" className="k-btn primary big" onClick={() => { setSoloN(2); setMode('solo'); }}>🤖 العب ضد الكمبيوتر</button>
-            <button type="button" className="k-btn primary big" onClick={() => setMode('auto')}>🌍 العب أونلاين</button>
+            <button type="button" className="k-btn primary big" onClick={() => enter('auto')}>🌍 العب أونلاين</button>
             <button type="button" className="k-btn small" onClick={exit}>رجوع</button>
         </div>
     </div>;
@@ -1206,7 +1292,7 @@ function AppInner() {
             <h3>عندك لعبة أونلاين شغالة</h3>
             <p className="k-hint">عايز تخرج من اللعبة ولا تكمل في نفس الدور؟ ({savedOn.role === 'host' ? 'انت صاحب الغرفة' : 'انت لاعب في الغرفة'})</p>
             <button type="button" className="k-btn primary big" onClick={() => { setResumeOn(savedOn); setCode(savedOn.code); setName(savedOn.name); setSavedOn(null); setMode(savedOn.role); }}>كمّل اللعبة</button>
-            <button type="button" className="k-btn big" onClick={() => { clearOnline(); setSavedOn(null); setMode('auto'); }}>ابدأ لعبة جديدة</button>
+            <button type="button" className="k-btn big" onClick={() => { clearOnline(); setSavedOn(null); enter('auto'); }}>ابدأ لعبة جديدة</button>
             <button type="button" className="k-btn warn big" onClick={() => { clearOnline(); setSavedOn(null); }}>اخرج من اللعبة</button>
         </div>
     </div>;
@@ -1237,11 +1323,12 @@ function AppInner() {
         <AccountPanel onGuest={() => setMode('pick')} />
         <div className="k-panel">
             <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder={acct.user || 'مثلا: محمد'} onChange={e => setName(e.target.value)} /></label>
+            {!acct.user && !name.trim() ? <p className="k-hint">الزائر لازم يكتب اسم قبل ما يلعب أونلاين.</p> : null}
         </div>
         <div className="k-panel">
             <h3>العب أونلاين مع أي حد</h3>
             <p className="k-hint">دوس الزرار وهتدخل غرفة شغالة لوحدك، من غير كود. لو مفيش غرفة، هتفتح واحدة وتستنى أصحابك. تجريبي: بيعتمد على خدمة خارجية مجانية وممكن يتأخر أو يقطع.</p>
-            <button type="button" className="k-btn primary big" onClick={() => setMode('auto')}>العب أونلاين دلوقتي</button>
+            <button type="button" className="k-btn primary big" onClick={() => enter('auto')}>العب أونلاين دلوقتي</button>
         </div>
         <div className="k-panel">
             <h3>العب لوحدك</h3>
@@ -1250,10 +1337,10 @@ function AppInner() {
         <details className="k-more">
             <summary>غرفة بكود (اختياري)</summary>
             <div className="k-panel">
-                <button type="button" className="k-btn" onClick={() => { setCode(makeCode()); setMode('host'); }}>اعمل غرفة جديدة</button>
+                <button type="button" className="k-btn" onClick={() => { setCode(makeCode()); enter('host'); }}>اعمل غرفة جديدة</button>
                 {step === 'main' ? <button type="button" className="k-btn" onClick={() => { setCode(''); setStep('join'); }}>ادخل غرفة بكود</button>
                     : <div className="k-row"><input className="k-input code" value={code} maxLength={6} placeholder="الكود" dir="ltr" onChange={e => setCode(e.target.value.toUpperCase())} />
-                        <button type="button" className="k-btn primary" disabled={code.trim().length !== 6} onClick={() => setMode('guest')}>ادخل</button></div>}
+                        <button type="button" className="k-btn primary" disabled={code.trim().length !== 6} onClick={() => enter('guest')}>ادخل</button></div>}
             </div>
         </details>
     </div>;
