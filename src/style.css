@@ -1989,18 +1989,20 @@ input, textarea, select { font-size: 16px !important; }
 
 /* the farm sits behind the home page and the portrait start screen. The drawing keeps its own colours:
    no scrim over the page, only inside the panels and behind the title plates. */
-.k-farm { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #5c9b3c; }
+.k-farm { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background-color: #6cb04a; background-repeat: no-repeat; }
+.k-farm-home { background-size: cover; background-position: center center; }
+.k-farm-tall { background-size: auto 118%; background-position: center top; }
 .k-farm-svg { width: 100%; height: 100%; display: block; }
 .k-app:not(.kt) { position: relative; z-index: 1; background: transparent !important; }
-.k-app:not(.kt) .k-panel, .k-app:not(.kt) .k-acct, .k-app:not(.kt) .k-more > summary { background: rgba(4, 42, 24, .88) !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .30) !important; }
-.k-app:not(.kt) .k-head h1.k-title { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; max-width: 100% !important; margin: 0 auto !important; padding: 0 18px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .30) !important; }
-.k-app:not(.kt) .k-slogan { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; max-width: 100% !important; margin: 0 auto !important; padding: 0 12px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .28) !important; }
-.k-app:not(.kt) .k-tagline { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; margin: 0 auto !important; padding: 0 12px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .28) !important; }
+.k-app:not(.kt) .k-panel, .k-app:not(.kt) .k-acct, .k-app:not(.kt) .k-more > summary { background: #07331f !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .30) !important; }
+.k-app:not(.kt) .k-head h1.k-title { background: #07331f !important; border-radius: 999px !important; width: fit-content !important; max-width: 100% !important; margin: 0 auto !important; padding: 0 18px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .30) !important; }
+.k-app:not(.kt) .k-slogan { background: #07331f !important; border-radius: 999px !important; width: fit-content !important; max-width: 100% !important; margin: 0 auto !important; padding: 0 12px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .28) !important; }
+.k-app:not(.kt) .k-tagline { background: #07331f !important; border-radius: 999px !important; width: fit-content !important; margin: 0 auto !important; padding: 0 12px !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .28) !important; }
 html.kh-portrait .k-farm-home { display: none !important; }
 .k-portrait-start { background: transparent !important; }
 .k-portrait-start .k-farm-tall { position: absolute !important; inset: 0 !important; z-index: 0 !important; }
 .k-portrait-start > *:not(.k-farm-tall) { position: relative !important; z-index: 2 !important; }
-.k-portrait-start .k-title { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; padding: 2px 18px !important; }
-.k-portrait-start .k-slogan { background: rgba(4, 42, 24, .88) !important; border-radius: 999px !important; width: fit-content !important; padding: 1px 14px !important; }
-.k-portrait-start .k-playbar { width: 100%; max-width: 360px; box-sizing: border-box; background: rgba(4, 42, 24, .92); border-radius: 24px; padding: 14px 16px; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.k-portrait-start .k-title { background: #07331f !important; border-radius: 999px !important; width: fit-content !important; padding: 2px 18px !important; }
+.k-portrait-start .k-slogan { background: #07331f !important; border-radius: 999px !important; width: fit-content !important; padding: 1px 14px !important; }
+.k-portrait-start .k-playbar { width: 100%; max-width: 360px; box-sizing: border-box; background: #07331f; border-radius: 24px; padding: 14px 16px; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
 .k-portrait-start .k-playbar .k-play { width: 100% !important; margin: 0 !important; }

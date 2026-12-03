@@ -17,7 +17,6 @@ import an_buffalo from './an/buffalo.jpg';
 import an_cow from './an/cow.jpg';
 import an_horse from './an/horse.jpg';
 import { AnimalArt } from './animals';
-import { FarmScene } from './farm';
 import { ANIMALS, MAX_RAISES, pickBots, MONEY_VALUES, aiAct, actor, newGame, reduce, scores, sum, validTrades, settle, legal, slim, unslim, S } from './engine';
 
 const AVATARS = ['🧔', '👩', '👨‍🦳', '👵', '🧑', '👴', '👩‍🦰', '🧑‍🦱'];
@@ -184,7 +183,7 @@ export function PortraitGate() {
     </div>;
     return <>
     <div className="k-portrait-start" dir="rtl">
-        <div className="k-farm k-farm-tall" aria-hidden="true"><FarmScene tall /></div>
+        <div className="k-farm k-farm-tall" aria-hidden="true" style={{ backgroundImage: 'url(bg-tall.jpg)' }} />
         <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
         <p className="k-slogan">الألماني بقى مصري</p>
         <div className="k-pa-row">{IMGS.map((_, i) => <span key={i} className="k-pa"><Pic a={i} /></span>)}</div>
@@ -1485,7 +1484,7 @@ function AppInner() {
     if (mode === 'host') return <Online key={code} role="host" name={resumeOn ? resumeOn.name : nm} code={code} onExit={() => { setResumeOn(null); exit(); }} advertise={!resumeOn} resume={resumeOn || undefined} />;
     if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} resume={resumeOn || undefined} />;
     return <>
-    <div className="k-farm k-farm-home" aria-hidden="true"><FarmScene /></div>
+    <div className="k-farm k-farm-home" aria-hidden="true" style={{ backgroundImage: 'url(bg-wide.jpg)' }} />
     <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <p className="k-slogan">الألماني بقى مصري</p>
