@@ -1359,7 +1359,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app .k-title { font-size: 18px; }
     .k-app .k-hero { gap: 4px; padding: 2px 0; }
     .k-app .k-hero .k-fan { display: none; }
-    .k-app .k-hero .k-slogan { font-size: 15px; margin: 0; }
+    .k-app .k-hero .k-slogan, .k-app > .k-slogan { font-size: 15px; margin: 0; }
     .k-app .k-hero .k-tagline { font-size: 11px; margin: 0; }
     .k-app .k-hero .k-rulesbtn { min-height: 26px; font-size: 12px; padding: 0 10px; }
     .k-app .k-panel { padding: 6px 8px; gap: 4px; }
@@ -1911,4 +1911,47 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-qrbtn { left: 6px !important; border-radius: 15px !important; }
     .k-exitbtn { right: 6px !important; border-radius: 15px !important; border-right: 2px solid #ff9d9d !important; }
     .k-head .k-exit.k-exitgame, .k-exit.k-exitgame { right: 6px !important; border-radius: 15px !important; border-right: 2px solid #ff9d9d !important; }
+}
+
+/* the home strip: one hand-drawn family (SVG), gold hairline ring and a soft shadow instead of flat cream tiles */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-animals { display: flex !important; align-items: center; justify-content: center; flex-wrap: nowrap !important;
+        gap: 7px; height: 38px; margin: 0; overflow: visible !important; }
+    .k-app .k-animals .k-animal {
+        width: 38px; height: 38px; flex: 0 1 38px; min-width: 0; padding: 0; border-radius: 50%;
+        background: radial-gradient(circle at 50% 26%, #fffaf0 0%, #f4e3bf 62%, #dfc38e 100%);
+        border: 1.5px solid #e8c46a;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .5);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .k-app .k-animals .k-animal svg { width: 32px; height: 32px; display: block; }
+}
+
+/* tight vertical rhythm on the home page so the title, the slogan, the strip, both play panels and the
+   login all fit without scrolling - the slogan and the play buttons never shrink, the gaps between them do */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app:not(.kt) { gap: 4px !important; }
+    .k-app:not(.kt) .k-head { padding-bottom: 3px !important; }
+    .k-app:not(.kt) > .k-slogan { font-size: 14px !important; line-height: 1.1 !important; margin: 0 !important; }
+    .k-app:not(.kt) .k-panel { padding: 5px 8px !important; gap: 5px !important; }
+    .k-app:not(.kt) .k-panel h3 { font-size: 15px !important; }
+    .k-app .k-animals { height: 36px !important; }
+    .k-app .k-animals .k-animal { width: 36px !important; height: 36px !important; flex: 0 1 36px !important; }
+    .k-app .k-animals .k-animal svg { width: 30px !important; height: 30px !important; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app:not(.kt) .k-panel { padding: 4px 8px !important; gap: 4px !important; }
+    .k-app:not(.kt) .k-panel h3 { line-height: 1.2 !important; }
+    .k-app:not(.kt) .k-acct { padding: 3px 8px !important; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-animals .k-animal { box-sizing: border-box !important; flex: 0 0 36px !important; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app:not(.kt) { gap: 3px !important; }
+    .k-app:not(.kt) .k-head { padding-bottom: 1px !important; }
+    .k-app .k-animals { height: 40px !important; }
+    .k-app .k-animals .k-animal { width: 40px !important; height: 40px !important; flex: 0 0 40px !important; }
+    .k-app .k-animals .k-animal svg { width: 34px !important; height: 34px !important; }
 }

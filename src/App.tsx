@@ -16,6 +16,7 @@ import an_donkey from './an/donkey.jpg';
 import an_buffalo from './an/buffalo.jpg';
 import an_cow from './an/cow.jpg';
 import an_horse from './an/horse.jpg';
+import { AnimalArt } from './animals';
 import { ANIMALS, MAX_RAISES, pickBots, MONEY_VALUES, aiAct, actor, newGame, reduce, scores, sum, validTrades, settle, legal, slim, unslim, S } from './engine';
 
 const AVATARS = ['🧔', '👩', '👨‍🦳', '👵', '🧑', '👴', '👩‍🦰', '🧑‍🦱'];
@@ -1467,7 +1468,8 @@ function AppInner() {
     if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} resume={resumeOn || undefined} />;
     return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
-        <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><Pic a={i} /></span>)}</div>
+        <p className="k-slogan">الألماني بقى مصري</p>
+        <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><AnimalArt a={i} /></span>)}</div>
         <div className="k-panel">
             <h3>العب لوحدك</h3>
             <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>
@@ -1488,7 +1490,6 @@ function AppInner() {
             </div>
         </details>
 <div className="k-hero">
-            <p className="k-slogan">الألماني بقى مصري</p>
             <div className="k-fan">
                 {[0, 4, 9, 8, 3].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
             </div>
