@@ -1772,3 +1772,57 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 
 /* rotated mode: the lot card keeps clear of the control column on the shortest rotated boards */
 .kh-rot .k-app.kt .kt-felt .k-lotcard { margin-left: 6px !important; margin-right: 0 !important; }
+
+/* chat and voice are drawn as icons, so they read the same on every phone and never depend on an emoji font */
+.k-chatfab svg, .k-voicefab svg { width: 18px; height: 18px; display: block; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.k-voicefab.is-rec svg, .k-voicefab.is-rec { font-size: 12px; }
+.k-voicefab b { position: absolute; top: -5px; right: -4px; background: #b3261e; color: #fff; border-radius: 999px; font-size: 10px; padding: 0 4px; line-height: 14px; border: 1.5px solid #fff; }
+
+/* the dock is one clean row: both buttons fully on screen inside it, and every note shows its own number */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .k-dock { height: 40px !important; padding: 4px 10px !important; gap: 8px !important; align-items: center !important; }
+    .k-app.kt .k-dock .k-chatfab, .k-app.kt .k-dock .k-voicefab, .k-app.kt .k-dock .k-mutfab { position: static !important; width: 32px !important; height: 32px !important; min-width: 32px !important; flex: 0 0 auto !important; font-size: 13px !important; }
+    .k-app.kt .k-dock .k-dock-money { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; }
+    .k-app.kt .k-dock .k-dock-money .k-bills { display: flex !important; flex-wrap: nowrap !important; gap: 3px !important; align-items: center !important; }
+    .k-app.kt .k-dock .k-dock-money .k-billgrp { display: contents !important; }
+    .k-app.kt .k-dock .k-dock-money .k-bills .k-note { margin-inline-start: 0 !important; min-width: 0 !important; width: auto !important; height: 26px !important; padding: 0 5px !important; font-size: 11px !important; justify-content: center !important; flex: 0 0 auto !important; }
+    .k-app.kt .k-dock .k-dock-money .k-bills .k-note i { display: inline !important; font-size: 8px !important; }
+    .k-app.kt { padding-bottom: calc(44px + env(safe-area-inset-bottom)) !important; }
+    /* the lot picture is fitted inside its box instead of being cropped at the animal's feet */
+    .k-app.kt .kt-felt .k-lotcard .k-pic { object-fit: contain !important; }
+}
+
+/* the lot picture keeps its whole frame: square box, fitted image, never cut at the animal's feet */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-felt .k-lotcard .k-pic {
+        width: auto !important; height: calc(100% - 30px) !important; min-height: 0 !important;
+        aspect-ratio: 1 / 1 !important; object-fit: contain !important; object-position: center !important;
+        flex: 0 1 auto !important; background: #f6efdc !important;
+    }
+    .k-app.kt .kt-felt .k-lotcard b { flex: 0 0 auto !important; }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 300px) {
+    .k-app.kt .kt-felt .k-lotcard .k-pic { height: calc(100% - 16px) !important; }
+}
+
+/* the picture box is the card's width and the height that is left, and the image is fitted inside it,
+   so the animal is never cut at the bottom on any height */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-felt .k-lotcard .k-pic {
+        width: 100% !important; height: auto !important; max-height: calc(100% - 30px) !important;
+        aspect-ratio: auto !important; object-fit: contain !important; object-position: center !important;
+        flex: 0 1 auto !important; min-height: 0 !important; background: #f6efdc !important;
+    }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 300px) {
+    .k-app.kt .kt-felt .k-lotcard .k-pic { max-height: calc(100% - 16px) !important; }
+}
+
+/* the animal artwork is a bust (drawn to the bottom edge of its own frame), so the picture keeps a little card
+   surface under it instead of sitting flush on the card's lower edge */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-felt .k-lotcard .k-pic { max-height: calc(100% - 36px) !important; margin-bottom: 3px !important; }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 300px) {
+    .k-app.kt .kt-felt .k-lotcard .k-pic { max-height: calc(100% - 22px) !important; }
+}
