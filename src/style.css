@@ -1034,12 +1034,16 @@ body { background: #06301f; }
     .k-app.kt .k-head { grid-area: head; padding: 0 2px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow: hidden; min-width: 0; }
     .k-app.kt .k-title { white-space: nowrap; }
     .k-app.kt .k-head { padding-right: 44px; }
-    .k-app.kt .k-room { overflow: hidden; white-space: nowrap; }
+    .k-app.kt .k-room { overflow: hidden; white-space: nowrap; padding-right: 46px; }
+    /* every seat sits fully inside the board frame, clear of the edges */
+    .k-app.kt .kt-table.n2 .t2-0, .k-app.kt .kt-table.n3 .t3-0, .k-app.kt .kt-table.n4 .t4-0 { left: 12px; }
+    .k-app.kt .kt-table.n2 .t2-1, .k-app.kt .kt-table.n3 .t3-2, .k-app.kt .kt-table.n4 .t4-3 { right: 12px; }
+    .k-app.kt .kt-table.n3 .t3-1, .k-app.kt .kt-table.n4 .t4-1, .k-app.kt .kt-table.n4 .t4-2 { top: 6px; }
     .k-app.kt .k-head .k-lv { display: none; }
     .k-app.kt .k-meta { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
     .k-app.kt .k-head h1, .k-app.kt .k-title { font-size: 14px; }
     .k-app.kt .k-meta { font-size: 10px; gap: 5px; }
-    .k-app.kt .k-room { grid-area: room; padding: 1px 8px; font-size: 10px; }
+    .k-app.kt .k-room { grid-area: room; padding: 1px 48px 1px 8px; font-size: 10px; }
     .k-app.kt .kt-table { grid-area: table; height: 100%; min-height: 0; margin: 0; width: 100%; max-width: 100%; overflow: hidden; padding-inline: 26px; box-sizing: border-box; }
     .k-app.kt .kt-side { grid-area: side; min-height: 0; overflow-y: auto; overflow-x: hidden; gap: 3px; display: flex; flex-direction: column; }
     .k-app.kt .kt-side > * { flex: 0 0 auto; }
@@ -1048,14 +1052,14 @@ body { background: #06301f; }
     .k-app.kt .kt-me .kt-moneylow .k-chips { display: none; }
     .k-app.kt .kt-down { grid-area: down; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 4px; padding: 0; align-items: center; min-height: 26px; }
     .k-app.kt .kt-down > .k-btn, .k-app.kt .kt-down > summary { flex: 0 0 auto; min-height: 24px; height: 24px; line-height: 24px; font-size: 10px; padding: 0 8px; }
-    .k-app.kt .kt-seat { width: 58px; max-width: 23%; padding: 1px 2px 2px; }
+    .k-app.kt .kt-seat { width: 62px; max-width: 24%; padding: 1px 2px 2px; }
     .k-app.kt .kt-seat .kt-snm { font-size: 9px; gap: 2px; }
-    .k-app.kt .kt-seat .kt-snm b { max-width: 38px; }
+    .k-app.kt .kt-seat .kt-snm b { max-width: 48px; }
     .k-app.kt .kt-seat .k-av { width: 16px; height: 16px; font-size: 10px; }
     .k-app.kt .kt-seat .k-cards { max-height: 15px; }
     .k-app.kt .kt-seat .kt-smeta { font-size: 9px; }
     .k-app.kt .kt-seat .k-dim { font-size: 9px; line-height: 1.1; max-height: 20px; overflow: hidden; }
-    .k-app.kt .kt-felt { inset: 4px 46px 4px 46px; }
+    .k-app.kt .kt-felt { inset: 4px 76px 4px 76px; }
     .k-app.kt .kt-felt .k-lotcard { width: 50px; height: 64px; }
     .k-app.kt .kt-felt .k-lotcard .k-pic { width: 34px; height: 34px; }
     .k-app.kt .kt-felt .k-lotcard b { font-size: 10px; }
