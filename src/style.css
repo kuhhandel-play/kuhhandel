@@ -1867,3 +1867,39 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
         object-fit: contain !important; object-position: center !important;
     }
 }
+
+/* the animals on the home page: a strip of the game's faces across the green band above the slogan,
+   small enough that the play buttons still fit the first screen */
+.k-animals { display: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-animals {
+        display: flex !important; align-items: center; justify-content: center;
+        gap: 6px; height: 34px; margin: 0 0 2px;
+    }
+    .k-app .k-animals .k-animal {
+        width: 32px; height: 32px; flex: 0 0 auto; border-radius: 9px; padding: 2px;
+        background: linear-gradient(180deg, #fffdf6, #f0e6cf);
+        border: 1px solid #d7c193; box-shadow: 0 2px 5px rgba(0,0,0,.35), inset 0 0 0 1px #fff;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .k-app .k-animals .k-animal .k-pic { width: 26px !important; height: 26px !important; border-radius: 6px; box-shadow: none; }
+}
+
+/* the login sits right under the play buttons and folds into one compact row, so its fields are never
+   in the band at the bottom of the screen where the browser's fullscreen hint lands */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-acct { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; padding: 5px 8px !important; }
+    .k-app .k-acct h3 { font-size: 13px !important; margin: 0 !important; flex: 0 0 auto !important; }
+    .k-app .k-acct .k-label { display: flex !important; align-items: center !important; gap: 5px !important; margin: 0 !important; font-size: 11px !important; flex: 1 1 190px !important; min-width: 0 !important; white-space: nowrap !important; }
+    .k-app .k-acct .k-input { height: 30px !important; min-height: 30px !important; flex: 1 1 auto !important; min-width: 0 !important; font-size: 12px !important; }
+    .k-app .k-acct .k-row { flex: 0 1 auto !important; display: flex !important; gap: 6px !important; align-items: center !important; }
+    .k-app .k-acct .k-hint, .k-app .k-acct .k-err { display: none !important; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-acct { flex-direction: row !important; }
+}
+
+/* the home page keeps a clear band at the bottom so the login can be scrolled above the browser's fullscreen hint */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app:not(.kt) { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+}

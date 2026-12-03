@@ -1467,6 +1467,7 @@ function AppInner() {
     if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} resume={resumeOn || undefined} />;
     return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
+        <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><Pic a={i} /></span>)}</div>
         <div className="k-panel">
             <h3>العب لوحدك</h3>
             <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>
@@ -1476,6 +1477,7 @@ function AppInner() {
             <p className="k-hint">دوس الزرار وهتدخل غرفة شغالة لوحدك، من غير كود. لو مفيش غرفة، هتفتح واحدة وتستنى أصحابك. تجريبي: بيعتمد على خدمة خارجية مجانية وممكن يتأخر أو يقطع.</p>
             <button type="button" className="k-btn primary big" onClick={() => enter('auto')}>العب أونلاين دلوقتي</button>
         </div>
+        <AccountPanel onGuest={guestStart} />
         <details className="k-more">
             <summary>غرفة بكود (اختياري)</summary>
             <div className="k-panel">
@@ -1493,7 +1495,6 @@ function AppInner() {
             <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
             <RulesBtn />
         </div>
-        <AccountPanel onGuest={guestStart} />
         <div className="k-panel">
             <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder={acct.user || 'مثلا: محمد'} onChange={e => setName(e.target.value)} /></label>
             {!acct.user && !name.trim() ? <p className="k-hint">الزائر لازم يكتب اسم قبل ما يلعب أونلاين.</p> : null}
