@@ -2,7 +2,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { FileRouter } from './shim';
-import { App, RotateGate } from './App';
+import { App, RotateGate, SplashFan } from './App';
 import './style.css';
 import { unlockAudio } from './sound';
 for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, () => unlockAudio(), { passive: true });
@@ -24,6 +24,7 @@ function EntryGate() {
         setGone(true);
     };
     return <div className="k-enter" dir="rtl" onPointerDown={enter} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') enter() }} aria-label="ابدأ اللعب">
+        <SplashFan />
         <svg className="k-enter-ic" viewBox="0 0 48 60" aria-hidden="true"><rect x="3" y="3" width="42" height="54" rx="7" fill="none" stroke="#e8c46a" strokeWidth="3.2" /><rect x="9" y="9" width="30" height="42" rx="4" fill="rgba(232,196,106,.14)" /><path d="M14 24h20M14 32h14M14 40h20" stroke="#e8c46a" strokeWidth="2.6" strokeLinecap="round" opacity=".8" /></svg>
         <b>كوهاندل</b>
         <i>الألماني بقى مصري</i>

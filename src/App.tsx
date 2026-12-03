@@ -51,6 +51,20 @@ function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]}
 const TABLE_VIEW = !/[?&]table=0/.test(location.search);
 
 // the game is landscape only: in portrait we cover it with a turn-your-phone screen
+export function SplashFan() {
+    const order = [3, 8, 9, 4, 0]; // ديك، خروف، حصان (البطل)، بقرة، كلب
+    return <div className="k-sc-wrap" aria-hidden="true">
+        <div className="k-sc-glow" />
+        <i className="k-sc-note n1" /><i className="k-sc-note n2" />
+        <i className="k-sc-coin c1" /><i className="k-sc-coin c2" /><i className="k-sc-coin c3" /><i className="k-sc-coin c4" /><i className="k-sc-coin c5" />
+        {order.map((a, k) => <span key={a} className={'k-sc sc' + (k + 1) + (k === 2 ? ' is-hero' : '')}>
+            <Pic a={a} />
+            <b>{ANIMALS[a].n}</b>
+            <s className="k-val">{ANIMALS[a].v}</s>
+        </span>)}
+    </div>;
+}
+
 export function RotateGate() {
     const [portrait, setPortrait] = useState(false);
     useEffect(() => {
@@ -1352,7 +1366,25 @@ function AppInner() {
     if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} resume={resumeOn || undefined} />;
     return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
-        <div className="k-hero">
+        <div className="k-panel">
+            <h3>العب لوحدك</h3>
+            <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>
+        </div>
+        <div className="k-panel">
+            <h3>العب أونلاين مع أي حد</h3>
+            <p className="k-hint">دوس الزرار وهتدخل غرفة شغالة لوحدك، من غير كود. لو مفيش غرفة، هتفتح واحدة وتستنى أصحابك. تجريبي: بيعتمد على خدمة خارجية مجانية وممكن يتأخر أو يقطع.</p>
+            <button type="button" className="k-btn primary big" onClick={() => enter('auto')}>العب أونلاين دلوقتي</button>
+        </div>
+        <details className="k-more">
+            <summary>غرفة بكود (اختياري)</summary>
+            <div className="k-panel">
+                <button type="button" className="k-btn" onClick={() => { setCode(makeCode()); enter('host'); }}>اعمل غرفة جديدة</button>
+                {step === 'main' ? <button type="button" className="k-btn" onClick={() => { setCode(''); setStep('join'); }}>ادخل غرفة بكود</button>
+                    : <div className="k-row"><input className="k-input code" value={code} maxLength={6} placeholder="الكود" dir="ltr" onChange={e => setCode(e.target.value.toUpperCase())} />
+                        <button type="button" className="k-btn primary" disabled={code.trim().length !== 6} onClick={() => enter('guest')}>ادخل</button></div>}
+            </div>
+        </details>
+<div className="k-hero">
             <p className="k-slogan">الألماني بقى مصري</p>
             <div className="k-fan">
                 {[0, 4, 9, 8, 3].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
@@ -1365,25 +1397,7 @@ function AppInner() {
             <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder={acct.user || 'مثلا: محمد'} onChange={e => setName(e.target.value)} /></label>
             {!acct.user && !name.trim() ? <p className="k-hint">الزائر لازم يكتب اسم قبل ما يلعب أونلاين.</p> : null}
         </div>
-        <div className="k-panel">
-            <h3>العب أونلاين مع أي حد</h3>
-            <p className="k-hint">دوس الزرار وهتدخل غرفة شغالة لوحدك، من غير كود. لو مفيش غرفة، هتفتح واحدة وتستنى أصحابك. تجريبي: بيعتمد على خدمة خارجية مجانية وممكن يتأخر أو يقطع.</p>
-            <button type="button" className="k-btn primary big" onClick={() => enter('auto')}>العب أونلاين دلوقتي</button>
-        </div>
-        <div className="k-panel">
-            <h3>العب لوحدك</h3>
-            <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>
-        </div>
-        <details className="k-more">
-            <summary>غرفة بكود (اختياري)</summary>
-            <div className="k-panel">
-                <button type="button" className="k-btn" onClick={() => { setCode(makeCode()); enter('host'); }}>اعمل غرفة جديدة</button>
-                {step === 'main' ? <button type="button" className="k-btn" onClick={() => { setCode(''); setStep('join'); }}>ادخل غرفة بكود</button>
-                    : <div className="k-row"><input className="k-input code" value={code} maxLength={6} placeholder="الكود" dir="ltr" onChange={e => setCode(e.target.value.toUpperCase())} />
-                        <button type="button" className="k-btn primary" disabled={code.trim().length !== 6} onClick={() => enter('guest')}>ادخل</button></div>}
-            </div>
-        </details>
-    </div>;
+            </div>;
 }
 
 function MusicBtn() {
@@ -1413,7 +1427,7 @@ async function qrPngBlob(link: string): Promise<Blob | null> {
 function RulesBtn() {
     const [open, setOpen] = useState(false);
     return <>
-        <button type="button" className="k-btn k-rulesbtn" onClick={() => setOpen(true)}>📜 قواعد اللعبة</button>
+        <button type="button" className="k-btn k-rulesbtn" onClick={() => setOpen(true)}>قواعد اللعبة</button>
         {open ? <div className="k-qrback" onClick={() => setOpen(false)}>
             <div className="k-qrbox k-rulesbox" dir="rtl" onClick={e => e.stopPropagation()}>
                 <h3>قواعد كوهاندل</h3>

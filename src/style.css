@@ -1351,3 +1351,90 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 @media (orientation: landscape) and (min-width: 560px) and (max-width: 700px) {
     .k-app.kt .kt-table .kt-felt { top: 110px !important; }
 }
+
+/* home in landscape: the play buttons come first and fit the first screen, the login sits below */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app { padding: 6px 10px 10px; gap: 6px; }
+    .k-app .k-head { padding-bottom: 4px; }
+    .k-app .k-title { font-size: 18px; }
+    .k-app .k-hero { gap: 4px; padding: 2px 0; }
+    .k-app .k-hero .k-fan { display: none; }
+    .k-app .k-hero .k-slogan { font-size: 15px; margin: 0; }
+    .k-app .k-hero .k-tagline { font-size: 11px; margin: 0; }
+    .k-app .k-hero .k-rulesbtn { min-height: 26px; font-size: 12px; padding: 0 10px; }
+    .k-app .k-panel { padding: 6px 8px; gap: 4px; }
+    .k-app .k-panel h3 { font-size: 14px; margin: 0; }
+    .k-app .k-hint { display: none; }
+    .k-app .k-btn { min-height: 28px; font-size: 13px; padding: 0 10px; }
+    .k-app .k-btn.big { min-height: 32px; }
+    .k-app .k-more { padding: 4px 8px; }
+    .k-app .k-more summary { min-height: 26px; font-size: 12px; }
+}
+
+/* the animals on the entry screen: readable, and clear of the title and the tap pill */
+.k-enter { gap: 4px; }
+.k-fan-splash { margin: 0 0 2px; transform: scale(.92); }
+.k-enter .k-enter-ic { width: 34px; height: 44px; opacity: .9; margin-top: 2px; }
+@media (orientation: landscape) and (max-height: 400px) {
+    .k-fan-splash { transform: scale(.74); margin-bottom: -6px; }
+    .k-enter b { font-size: 32px; }
+    .k-enter i { font-size: 13px; }
+    .k-enter u { margin-top: 6px; font-size: 13px; padding: 6px 14px; }
+    .k-enter .k-enter-ic { display: none; }
+}
+
+/* entry screen: an auction spread - hero card straight and big, the rest tilted behind it, money at its base */
+.k-enter > b { font-size: 34px; }
+.k-enter > i { font-size: 14px; }
+.k-enter > u { font-size: 14px; }
+.k-sc-wrap { position: relative; width: 280px; height: 156px; margin: 0 0 2px; }
+.k-sc-glow { position: absolute; left: 50%; top: 48%; width: 236px; height: 150px; margin: -75px 0 0 -118px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,196,106,.34), rgba(232,196,106,0) 72%); filter: blur(2px); }
+.k-sc { position: absolute; left: 50%; top: 6px; width: 80px; height: 112px; margin-left: -40px; padding: 4px 3px; border-radius: 11px; background: linear-gradient(180deg, #fffaf0, #f3e3bd); border: 2px solid #d9b25a; box-shadow: 0 8px 16px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.6) inset; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden; }
+.k-sc .k-pic { width: 52px; height: 52px; border-radius: 7px; }
+.k-sc b { font-size: 10px; font-weight: 700; line-height: 1.2; color: #6b4c10; white-space: nowrap; }
+.k-sc .k-val { font-size: 9px; font-weight: 800; line-height: 1.5; color: #2b1f05; background: linear-gradient(180deg,#f6dc8e,#dcae42); border: 1px solid #b9902f; border-radius: 999px; padding: 0 5px; text-decoration: none; }
+.k-sc.is-hero { top: -6px; transform: scale(1.12); z-index: 6; box-shadow: 0 14px 26px rgba(0,0,0,.45), 0 0 0 1px rgba(232,196,106,.5); }
+.k-sc.sc1 { transform: translateX(-92px) rotate(-19deg) scale(.76); opacity: .7; z-index: 1; }
+.k-sc.sc2 { transform: translateX(-52px) rotate(-10deg) scale(.9); opacity: .88; z-index: 3; }
+.k-sc.sc4 { transform: translateX(52px) rotate(10deg) scale(.9); opacity: .88; z-index: 3; }
+.k-sc.sc5 { transform: translateX(92px) rotate(19deg) scale(.76); opacity: .7; z-index: 1; }
+
+/* the money that makes it read as an auction: two notes tucked behind the hero, coins spilling at its base */
+.k-sc-note { position: absolute; left: 50%; top: 44px; width: 54px; height: 30px; margin-left: -27px; border-radius: 5px; background: linear-gradient(135deg, #d8e6c8, #b9d3a3); border: 1.5px solid #7f9c66; box-shadow: 0 5px 10px rgba(0,0,0,.35); z-index: 2; }
+.k-sc-note.n1 { transform: translateX(-32px) rotate(-14deg); }
+.k-sc-note.n2 { transform: translateX(32px) rotate(12deg); background: linear-gradient(135deg, #efe0b4, #dcc287); border-color: #b3924a; }
+.k-sc-note:after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffeeb0, #d8ae44 60%, #a97f24); border: 1px solid rgba(120,90,20,.6); }
+.k-sc-note.n2:after { background: radial-gradient(circle at 35% 30%, #f7f1dc, #cbb68a 60%, #9c8858); border-color: rgba(90,75,40,.55); }
+.k-sc-coin { position: absolute; border-radius: 50%; z-index: 7; background: radial-gradient(circle at 34% 30%, #ffeeb0, #e8c46a 55%, #b98f2c 100%); border: 1.5px solid #a97f24; box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+.k-sc-coin:after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 1px solid rgba(150,110,30,.5); }
+.k-sc-coin.c1 { width: 22px; height: 22px; left: 50%; margin-left: -84px; top: 116px; }
+.k-sc-coin.c2 { width: 17px; height: 17px; left: 50%; margin-left: -56px; top: 128px; }
+.k-sc-coin.c3 { width: 25px; height: 25px; left: 50%; margin-left: 26px; top: 114px; }
+.k-sc-coin.c4 { width: 16px; height: 16px; left: 50%; margin-left: 62px; top: 126px; }
+.k-sc-coin.c5 { width: 14px; height: 14px; left: 50%; margin-left: 44px; top: 136px; }
+@media (orientation: landscape) and (max-height: 400px) {
+    .k-sc.sc1 b, .k-sc.sc1 .k-val, .k-sc.sc5 b, .k-sc.sc5 .k-val { display: none; }
+    .k-sc-wrap { width: 258px; height: 126px; margin-bottom: 0; }
+    .k-sc { top: 0; width: 72px; height: 100px; margin-left: -36px; padding: 3px 2px; gap: 1px; border-radius: 9px; }
+    .k-sc .k-pic { width: 44px; height: 44px; border-radius: 6px; }
+    .k-sc b { font-size: 9px; }
+    .k-sc .k-val { font-size: 8px; padding: 0 4px; }
+    .k-sc.is-hero { top: 0; transform: scale(1.04); }
+    .k-sc.sc1 { transform: translateX(-104px) rotate(-21deg) scale(.72); opacity: .62; }
+    .k-sc.sc2 { transform: translateX(-64px) rotate(-11deg) scale(.9); }
+    .k-sc.sc4 { transform: translateX(64px) rotate(11deg) scale(.9); }
+    .k-sc.sc5 { transform: translateX(104px) rotate(21deg) scale(.72); opacity: .62; }
+    .k-sc-glow { width: 210px; height: 130px; margin: -65px 0 0 -105px; }
+    .k-sc-note { top: 88px; width: 46px; height: 24px; margin-left: -23px; z-index: 5; }
+    .k-sc-note.n1 { transform: translateX(-74px) rotate(-12deg); }
+    .k-sc-note.n2 { transform: translateX(74px) rotate(11deg); top: 94px; }
+    .k-sc-coin.c1 { width: 20px; height: 20px; margin-left: -34px; top: 102px; }
+    .k-sc-coin.c2 { width: 15px; height: 15px; margin-left: -16px; top: 112px; }
+    .k-sc-coin.c3 { width: 22px; height: 22px; margin-left: 14px; top: 100px; }
+    .k-sc-coin.c4 { width: 14px; height: 14px; margin-left: 32px; top: 110px; }
+    .k-sc-coin.c5 { width: 12px; height: 12px; margin-left: 0; top: 116px; }
+    .k-enter > b { font-size: 30px; }
+    .k-enter > i { font-size: 13px; }
+    .k-enter > u { margin-top: 4px; font-size: 13px; padding: 5px 14px; }
+    .k-enter .k-enter-ic { display: none; }
+}
