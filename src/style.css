@@ -1438,3 +1438,117 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-enter > u { margin-top: 4px; font-size: 13px; padding: 5px 14px; }
     .k-enter .k-enter-ic { display: none; }
 }
+
+/* short viewports (android chrome with its toolbar showing, ~784x285 down to ~640x260): the board and the lot card
+   size from the height that is actually left, so nothing covers the bid buttons, the seller banner, his bar or the bottom row */
+@media (orientation: landscape) and (max-height: 340px) {
+    .k-app.kt { padding-top: 2px !important; padding-bottom: 2px !important; }
+    .k-app.kt > .k-scroll { row-gap: 2px !important; column-gap: 6px !important; }
+    .k-app.kt > .k-scroll > .kt-room { display: none !important; }
+    .k-app.kt .k-head { padding: 0 6px !important; min-height: 0 !important; height: 22px !important; }
+    .k-app.kt > .k-scroll > .kt-table { min-height: 0 !important; height: auto !important; }
+    .k-app.kt .kt-table .kt-felt,
+    .k-app.kt .kt-table.n1 .kt-felt, .k-app.kt .kt-table.n2 .kt-felt, .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { top: 2px !important; bottom: 2px !important; left: 64px !important; right: 64px !important; min-height: 0 !important; }
+    .k-app.kt .kt-felt .k-lotcard { width: min(23vh, 88px) !important; height: min(30vh, 116px) !important; transform: perspective(700px) rotateX(8deg) rotateY(-6deg) !important; animation: none !important; }
+    .k-app.kt .kt-felt .k-lotcard .k-pic { width: min(18vh, 70px) !important; height: min(18vh, 70px) !important; }
+    .k-app.kt .kt-felt .k-lotcard b { font-size: 12px !important; }
+    .k-app.kt .kt-felt .k-lotcard small { font-size: 9px !important; }
+    .k-app.kt .kt-felt .k-lotval { font-size: 11px !important; min-width: 24px; padding: 0 5px; }
+    .k-app.kt .kt-felt .k-bidchip { font-size: 10px !important; padding: 1px 6px !important; }
+    .k-app.kt .kt-table .kt-seat { width: 116px !important; }
+    .k-app.kt > .k-scroll > .kt-side { height: 38px !important; max-height: 38px !important; }
+    .k-app.kt .kt-side .kt-act .k-btn { min-height: 24px !important; font-size: 11px !important; }
+    .k-app.kt > .k-scroll > .kt-mebar { padding: 1px 6px !important; }
+    .k-app.kt .kt-me .k-cards.big .k-card-an { width: 28px !important; }
+    .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 22px !important; height: 22px !important; }
+    .k-app.kt .kt-me .k-cards.big .k-card-an b { display: none !important; }
+    .k-app.kt > .k-scroll > .kt-down { min-height: 22px !important; }
+}
+
+/* "سكرو": the phone is upright and the browser would not go fullscreen-landscape, so the app is drawn at the swapped
+   size and turned 90 degrees. Media queries still see the upright viewport, so the landscape board is laid out here,
+   sized from the real box height (--kh-h) instead of vh. */
+.k-rot-host { display: contents; }
+.k-rot90 { position: fixed; top: 0; left: 0; width: var(--kh-w, 100dvh); height: var(--kh-h, 100dvw); transform-origin: 0 0; transform: translate(var(--kh-h, 100dvw), 0) rotate(90deg); overflow: hidden; background: #06301f; z-index: 1; }
+.k-rot90 .k-app.kt, .kh-rot .k-app.kt { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; min-height: 0 !important; margin: 0 !important; padding: 2px 6px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; column-gap: 6px !important; row-gap: 2px !important; overflow: hidden !important; }
+.kh-rot .k-app.kt > .k-scroll { grid-row: 1 !important; grid-column: 1 !important; }
+.kh-rot .k-enter, .kh-rot .k-rotate { position: absolute !important; inset: 0 !important; }
+.kh-rot .k-enter .k-sc-wrap { transform: scale(.78); margin-bottom: -14px; }
+.kh-rot .k-app.kt > .k-scroll { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) auto auto auto !important; min-height: 0 !important; row-gap: 2px !important; }
+.kh-rot .k-app.kt > .k-scroll > .k-head { grid-column: 1 / -1 !important; grid-row: 1 !important; height: 22px !important; min-height: 0 !important; padding: 0 6px !important; }
+.kh-rot .k-app.kt > .k-scroll > .kt-room { display: none !important; }
+.kh-rot .k-app.kt > .k-scroll > .kt-table { grid-column: 1 / -1 !important; grid-row: 2 !important; min-height: 0 !important; height: auto !important; }
+.kh-rot .k-app.kt > .k-scroll > .kt-side { grid-column: 1 / -1 !important; grid-row: 3 !important; flex-direction: row !important; height: 38px !important; max-height: 38px !important; overflow: visible !important; gap: 6px !important; }
+.kh-rot .k-app.kt > .k-scroll > .kt-mebar { grid-column: 1 / -1 !important; grid-row: 4 !important; padding: 1px 6px !important; max-height: none !important; }
+.kh-rot .k-app.kt > .k-scroll > .kt-down { grid-column: 1 / -1 !important; grid-row: 5 !important; min-height: 22px !important; }
+.kh-rot .k-app.kt .kt-table .kt-felt,
+.kh-rot .k-app.kt .kt-table.n1 .kt-felt, .kh-rot .k-app.kt .kt-table.n2 .kt-felt, .kh-rot .k-app.kt .kt-table.n3 .kt-felt, .kh-rot .k-app.kt .kt-table.n4 .kt-felt { top: 2px !important; bottom: 2px !important; left: 64px !important; right: 64px !important; min-height: 0 !important; }
+.kh-rot .k-app.kt .kt-table .kt-seat { width: 116px !important; padding: 1px 3px 2px !important; max-height: none !important; }
+.kh-rot .k-app.kt .kt-table.n2 .t2-0 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+.kh-rot .k-app.kt .kt-table.n2 .t2-1 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+.kh-rot .k-app.kt .kt-table.n3 .t3-0 { left: calc(50% - 58px) !important; right: auto !important; top: 2px !important; transform: none !important; }
+.kh-rot .k-app.kt .kt-table.n3 .t3-1 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+.kh-rot .k-app.kt .kt-table.n3 .t3-2 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+.kh-rot .k-app.kt .kt-table.n4 .t4-0 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+.kh-rot .k-app.kt .kt-table.n4 .t4-1 { left: calc(50% - 58px) !important; right: auto !important; top: 2px !important; transform: none !important; }
+.kh-rot .k-app.kt .kt-table.n4 .t4-2 { left: calc(50% + 58px) !important; right: auto !important; top: 2px !important; transform: none !important; }
+.kh-rot .k-app.kt .kt-table.n4 .t4-3 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+.kh-rot .k-app.kt .kt-felt .k-lotcard { width: min(calc(var(--kh-h, 360px) * .23), 88px) !important; height: min(calc(var(--kh-h, 360px) * .30), 116px) !important; transform: perspective(700px) rotateX(8deg) rotateY(-6deg) !important; animation: none !important; }
+.kh-rot .k-app.kt .kt-felt .k-lotcard .k-pic { width: min(calc(var(--kh-h, 360px) * .18), 70px) !important; height: min(calc(var(--kh-h, 360px) * .18), 70px) !important; }
+.kh-rot .k-app.kt .kt-felt .k-lotcard b { font-size: 12px !important; }
+.kh-rot .k-app.kt .kt-felt .k-lotcard small { font-size: 9px !important; }
+.kh-rot .k-app.kt .kt-felt .k-lotval { font-size: 11px !important; min-width: 24px; padding: 0 5px; }
+.kh-rot .k-app.kt .kt-side .kt-act .k-btn { min-height: 24px !important; font-size: 11px !important; }
+.kh-rot .k-app.kt .kt-me .k-cards.big .k-card-an { width: 28px !important; }
+.kh-rot .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 22px !important; height: 22px !important; }
+.kh-rot .k-app.kt .kt-me .k-cards.big .k-card-an b { display: none !important; }
+
+/* even shorter (a phone in landscape with the toolbar, 640x260 and below): drop the tilt and shrink the card further */
+@media (orientation: landscape) and (max-height: 300px) {
+    .k-app.kt .kt-felt .k-lotcard { width: min(20vh, 80px) !important; height: min(26vh, 100px) !important; transform: none !important; }
+    .k-app.kt .kt-felt .k-lotcard .k-pic { width: min(16vh, 62px) !important; height: min(16vh, 62px) !important; }
+    .k-app.kt .kt-felt .k-lotcard b { font-size: 11px !important; }
+    .k-app.kt .kt-felt .k-lotcard small { font-size: 8px !important; }
+}
+
+/* rotated mode: the side panel's buttons sit in one row like the landscape layout, so both stay on screen */
+.kh-rot .k-app.kt .kt-side .kt-act { height: 100% !important; overflow: hidden !important; }
+.kh-rot .k-app.kt .kt-side .kt-act .k-panel { flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; flex-wrap: nowrap !important; padding: 2px 6px !important; height: 100% !important; }
+.kh-rot .k-app.kt .kt-side .kt-act .k-col { flex-direction: row !important; gap: 6px !important; }
+.kh-rot .k-app.kt .kt-side .kt-act .k-big, .kh-rot .k-app.kt .kt-side .kt-act .k-hint { display: none !important; }
+.kh-rot .k-app.kt .kt-side .kt-act .k-timer { flex: 0 0 auto !important; margin: 0 !important; }
+.kh-rot .k-app.kt .kt-side .kt-msg, .kh-rot .k-app.kt .kt-side .kt-bid { flex: 0 1 auto !important; max-width: 34% !important; margin: 0 !important; }
+
+/* splash on a short viewport: the whole spread shrinks so the title, the line and the tap pill stay clear */
+@media (orientation: landscape) and (max-height: 340px) {
+    .k-enter { gap: 0 !important; padding: 6px !important; }
+    .k-enter .k-sc-wrap { transform: scale(.6); margin: -32px 0 -38px !important; }
+    .k-enter > b { font-size: 24px !important; }
+    .k-enter > i { font-size: 11px !important; }
+    .k-enter > u { font-size: 11px !important; padding: 4px 12px !important; margin-top: 2px !important; }
+    .k-enter .k-enter-ic { display: none !important; }
+}
+.kh-rot .k-enter .k-sc-wrap { transform: scale(.6); margin: -32px 0 -38px !important; }
+.kh-rot .k-enter > b { font-size: 24px !important; }
+.kh-rot .k-enter > i { font-size: 11px !important; }
+.kh-rot .k-enter > u { font-size: 11px !important; padding: 4px 12px !important; margin-top: 2px !important; }
+
+/* short viewport: the two seller buttons share one row and the seats stay inside the board */
+@media (orientation: landscape) and (max-height: 340px) {
+    .k-app.kt .kt-side .kt-act { height: 100% !important; overflow: hidden !important; }
+    .k-app.kt .kt-side .kt-act .k-panel { flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; flex-wrap: nowrap !important; padding: 2px 6px !important; height: 100% !important; }
+    .k-app.kt .kt-side .kt-act .k-col { flex-direction: row !important; gap: 6px !important; }
+    .k-app.kt .kt-side .kt-act .k-big, .k-app.kt .kt-side .kt-act .k-hint { display: none !important; }
+    .k-app.kt .kt-side .kt-act .k-timer { flex: 0 0 auto !important; margin: 0 !important; }
+    .k-app.kt .kt-side .kt-msg, .k-app.kt .kt-side .kt-bid { flex: 0 1 auto !important; max-width: 30% !important; margin: 0 !important; }
+    .k-app.kt .kt-table .kt-seat { max-height: 100% !important; overflow: hidden !important; }
+}
+
+/* short viewport: the lot card keeps its own labels inside its frame instead of spilling onto the board */
+@media (orientation: landscape) and (max-height: 340px) {
+    .k-app.kt .kt-felt .k-lotcard { overflow: hidden !important; gap: 0 !important; justify-content: flex-start !important; }
+    .k-app.kt .kt-felt .k-lotcard b, .k-app.kt .kt-felt .k-lotcard small { max-width: 100% !important; font-size: 10px !important; line-height: 1.1 !important; padding: 0 2px !important; text-align: center !important; }
+    .k-app.kt .kt-felt .k-lotcard .k-pic { flex: 0 0 auto !important; }
+}
+.kh-rot .k-app.kt .kt-felt .k-lotcard { overflow: hidden !important; gap: 0 !important; justify-content: flex-start !important; }
+.kh-rot .k-app.kt .kt-felt .k-lotcard b, .kh-rot .k-app.kt .kt-felt .k-lotcard small { max-width: 100% !important; font-size: 10px !important; line-height: 1.1 !important; padding: 0 2px !important; text-align: center !important; }

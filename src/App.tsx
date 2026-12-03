@@ -809,6 +809,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const lastAd = useRef(0);
     const [cd, setCd] = useState<number | null>(null);
     const [conn, setConn] = useState(false);
+    const [stuck, setStuck] = useState(false);
     const [lobby, setLobby] = useState<Lobby>(role === 'host' ? [{ pid, name }] : []);
     const [bots, setBots] = useState(1);
     const [fillIn, setFillIn] = useState<number | null>(null);
@@ -956,8 +957,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                     if (seat >= 0) apply(seat, m.a);
                 } else if (m.t === 'here' && typeof m.pid === 'string') {
                     // heartbeat: the seat is alive (nothing else to do)
-                } else if (m.t === 'hello' && startedRef.current) {
-                    pubRef.current?.();
+                } else if (m.t === 'hello') {
+                    if (startedRef.current) pubRef.current?.(); else publishLobby();
                 } else if (m.t === 'leave' && typeof m.pid === 'string') {
                     if (!startedRef.current) {
                         const keep = lobbyRef.current.filter(x => x.pid !== m.pid);
@@ -983,7 +984,12 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         let iv: any;
         if (role === 'guest') {
             const hello = () => {
-                if (!sRef.current) { void sendRetry(topic, { t: 'join', pid, name }, 2); return; }
+                if (!sRef.current) {
+                    void sendRetry(topic, { t: 'join', pid, name }, 2);
+                    // a game already running: ask the host to resend the board to this seat
+                    if (resume) void sendRetry(topic, { t: 'hello', pid }, 1);
+                    return;
+                }
                 // heartbeat so the host can tell a live seat from one whose phone is gone
                 void sendRetry(topic, { t: 'here', pid }, 1);
                 // a lost broadcast would leave this client on a stale board: ask the host to resend
@@ -1227,6 +1233,16 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         setTimeout(() => setPending(false), 9000);
     };
 
+    useEffect(() => {
+        if (!resume || s) { setStuck(false); return; }
+        const t = setTimeout(() => setStuck(true), 9000);
+        return () => clearTimeout(t);
+    }, [!!resume, !!s]);
+    const retryConnect = () => {
+        setStuck(false);
+        try { void sendRetry(topic, { t: 'join', pid, name }, 2); void sendRetry(topic, { t: 'hello', pid }, 2); } catch { /* ignore */ }
+    };
+
     const statusBar = <div className="k-room">
         {showCode ? <span>الغرفة: <b className="k-code">{code}</b></span> : <span>لعبة أونلاين</span>}
         <span className={conn ? 'k-ok' : 'k-bad'}>{conn ? 'متصل' : 'بيحاول يتصل...'}</span>
@@ -1238,7 +1254,12 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         return <div className="k-app" dir="rtl" lang="ar">
             <header className="k-head"><h1>غرفة أونلاين</h1></header>
             {statusBar}
-            <div className="k-panel">
+            {stuck ? <div className="k-panel">
+                <h3>مش لاقي اللعبة دي</h3>
+                <p className="k-hint">الغرفة قفلت أو صاحبها خرج من غير ما اللعبة تكمل. جرّب تاني، أو ارجع للصفحة الرئيسية وابدأ لعبة جديدة.</p>
+                <button type="button" className="k-btn primary big" onClick={retryConnect}>جرّب تاني</button>
+                <button type="button" className="k-btn big" onClick={onExit}>ارجع للصفحة الرئيسية</button>
+            </div> : <div className="k-panel">
                 {role === 'host' ? <>
                     <p className="k-hint">أي حد يفتح اللعبة ويدوس «العب أونلاين» هيدخل الغرفة دي تلقائي، من غير كود.</p>
                     {showCode ? <p className="k-codebig">{code}</p> : null}
@@ -1260,7 +1281,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 </> : null}
                 {role === 'guest' && onFail ? <button type="button" className="k-btn small" onClick={onFail}>دوّر على غرفة تانية</button> : null}
                 <button type="button" className="k-btn small" onClick={onExit}>خروج</button>
-            </div>
+            </div>}
         </div>;
     }
     const meSeat = roster.indexOf(pid);

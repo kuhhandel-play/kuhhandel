@@ -8,6 +8,63 @@ import { unlockAudio } from './sound';
 for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, () => unlockAudio(), { passive: true });
 
 
+// "سكرو": the game is always landscape. If the phone is held upright and the browser will not go fullscreen-landscape,
+// the app itself is rendered at the swapped size and turned 90 degrees, so it is landscape and playable either way.
+function OrientationHost({ children }: { children: React.ReactNode }) {
+    const [rot, setRot] = React.useState(false);
+    React.useEffect(() => {
+        const canRotate = typeof CSS !== 'undefined' && !!(CSS as any).supports && (CSS as any).supports('transform', 'rotate(90deg)');
+        const lockLandscape = () => { try { const so: any = (screen as any).orientation; if (document.fullscreenElement && so && so.lock) { const q = so.lock('landscape'); if (q && q.catch) q.catch(() => { }); } } catch { /* refused */ } };
+        const sync = () => {
+            const w = window.innerWidth, h = window.innerHeight;
+            let fsLand = false;
+            try { fsLand = !!document.fullscreenElement && String(((screen as any).orientation || {}).type || '').indexOf('landscape') === 0; } catch { /* ignore */ }
+            const want = canRotate && h > w && !fsLand;
+            const de = document.documentElement;
+            de.style.setProperty('--kh-w', (want ? h : w) + 'px');
+            de.style.setProperty('--kh-h', (want ? w : h) + 'px');
+            de.classList.toggle('kh-rot', want);
+            setRot(want);
+        };
+        sync();
+        lockLandscape();
+        window.addEventListener('resize', sync);
+        window.addEventListener('orientationchange', sync);
+        document.addEventListener('fullscreenchange', sync);
+        const so: any = (screen as any).orientation;
+        if (so && so.addEventListener) so.addEventListener('change', sync);
+        return () => {
+            window.removeEventListener('resize', sync);
+            window.removeEventListener('orientationchange', sync);
+            document.removeEventListener('fullscreenchange', sync);
+            if (so && so.removeEventListener) so.removeEventListener('change', sync);
+        };
+    }, []);
+    return <div className={rot ? 'k-rot90' : 'k-rot-host'}>{children}</div>;
+}
+
+function ScreenKick() {
+    // the splash tap already asked for fullscreen; if the splash was skipped in this tab, the first tap in the game asks once
+    React.useEffect(() => {
+        let gone = false;
+        try { gone = sessionStorage.getItem('kh-entered') === '1' } catch { /* ignore */ }
+        if (!gone) return;
+        const kick = () => {
+            try {
+                if (document.fullscreenElement) return;
+                const el: any = document.documentElement;
+                const req = el.requestFullscreen || el.webkitRequestFullscreen;
+                if (req) { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { }); }
+                const so: any = (screen as any).orientation;
+                if (so && so.lock) { const q = so.lock('landscape'); if (q && q.catch) q.catch(() => { }); }
+            } catch { /* refused: the rotated layout carries it */ }
+        };
+        window.addEventListener('pointerdown', kick, { capture: true, once: true });
+        return () => window.removeEventListener('pointerdown', kick, true);
+    }, []);
+    return null;
+}
+
 // tap-to-enter splash: a browser only grants fullscreen from a real tap, so the request hangs off this screen
 function EntryGate() {
     const [gone, setGone] = React.useState(() => { try { return sessionStorage.getItem('kh-entered') === '1' } catch { return false } });
@@ -32,7 +89,7 @@ function EntryGate() {
     </div>;
 }
 
-createRoot(document.getElementById('root')!).render(<FileRouter><><EntryGate /><RotateGate /><App /></></FileRouter>);
+createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><EntryGate /><ScreenKick /><App /></OrientationHost></></FileRouter>);
 
 // stale-tab guard: a tab left open on an old build shows a banner when a newer build is live
 (() => {
