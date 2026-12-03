@@ -2451,3 +2451,46 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-chatpanel .k-recdot { font-size: 13px; color: #ffd0d0; }
 .k-chatpanel .k-recdot::before { content: '■'; color: #ff5a5a; margin-inline-end: 4px; }
 .k-chatpanel .k-chat-list > *:first-child { margin-top: auto; }
+
+/* the chat button wears the game's own gold on green instead of a blue widget, and it moves to the left of
+   the dock row beside the call button, so nothing sits on the money row or the chips at the right */
+.k-chatfab {
+    border: 2px solid #e8c46a !important;
+    background: linear-gradient(180deg, #1c7a51, #0a3c28) !important;
+    color: #f4d78b !important;
+    box-shadow: 0 2px 0 #05291a, 0 4px 12px rgba(0, 0, 0, .45) !important;
+}
+.k-chatfab svg { fill: none !important; stroke: #f4d78b !important; stroke-width: 2 !important; }
+.k-chatfab b { background: #b3261e !important; border-color: #f4d78b !important; }
+.k-chatfab:active { transform: translateY(1px); box-shadow: 0 1px 0 #05291a, 0 2px 8px rgba(0, 0, 0, .4) !important; }
+/* the dock row reads right to left: the money and the chips first, then the chat, then the call button */
+.k-app.kt .k-dock .k-dock-money { order: 0 !important; }
+.k-app.kt .k-dock .k-chatfab { order: 1 !important; }
+.k-app.kt .k-dock .k-voicefab { order: 2 !important; }
+.k-app.kt .k-dock .k-mutfab { order: 3 !important; }
+
+/* chat: the filter chips stay outside the scroll area and the messages get their own band under them, with a
+   soft top edge, so nothing is ever sliced by the chips */
+.k-chatpanel .k-chat-to { flex: 0 0 auto; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(232, 196, 106, .25); }
+.k-chatpanel .k-chat-list {
+    margin-top: 2px !important; padding: 4px 2px 2px !important; scroll-padding-top: 4px;
+    border-top: 1px solid rgba(232, 196, 106, .16);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 12px);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 12px);
+}
+@media (orientation: landscape) and (max-height: 260px) {
+    .k-chatpanel .k-chat-to { margin-bottom: 4px; padding-bottom: 3px; }
+    .k-chatpanel .k-chat-to .k-chip { min-height: 20px; font-size: 10px; padding: 0 7px; }
+    .k-chatpanel .k-chead { font-size: 12px; }
+}
+
+/* the recipient chips inside the chat read as tidy pills, not dashed placeholders */
+.k-chatpanel .k-chat-to .k-chip {
+    border: 1px solid rgba(232, 196, 106, .45) !important; border-style: solid !important;
+    background: rgba(0, 0, 0, .28) !important; color: #f6f1e3 !important;
+    min-height: 24px; padding: 0 10px; font-size: 12px; border-radius: 999px;
+}
+.k-chatpanel .k-chat-to .k-chip.is-on {
+    background: linear-gradient(180deg, #f3d486, #dcae42) !important; color: #2b1f05 !important;
+    border-color: #b9902f !important; font-weight: 800;
+}
