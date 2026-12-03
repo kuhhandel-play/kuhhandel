@@ -1040,7 +1040,7 @@ body { background: #06301f; }
     .k-app.kt .k-head h1, .k-app.kt .k-title { font-size: 14px; }
     .k-app.kt .k-meta { font-size: 10px; gap: 5px; }
     .k-app.kt .k-room { grid-area: room; padding: 1px 8px; font-size: 10px; }
-    .k-app.kt .kt-table { grid-area: table; height: 100%; min-height: 0; margin: 0; }
+    .k-app.kt .kt-table { grid-area: table; height: 100%; min-height: 0; margin: 0; width: 100%; max-width: 100%; overflow: hidden; padding-inline: 26px; box-sizing: border-box; }
     .k-app.kt .kt-side { grid-area: side; min-height: 0; overflow-y: auto; overflow-x: hidden; gap: 3px; display: flex; flex-direction: column; }
     .k-app.kt .kt-side > * { flex: 0 0 auto; }
     /* the bid buttons are always the first thing in the right column, so they can never be pushed out */
@@ -1048,16 +1048,16 @@ body { background: #06301f; }
     .k-app.kt .kt-me .kt-moneylow .k-chips { display: none; }
     .k-app.kt .kt-down { grid-area: down; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 4px; padding: 0; align-items: center; min-height: 26px; }
     .k-app.kt .kt-down > .k-btn, .k-app.kt .kt-down > summary { flex: 0 0 auto; min-height: 24px; height: 24px; line-height: 24px; font-size: 10px; padding: 0 8px; }
-    .k-app.kt .kt-seat { width: 64px; padding: 1px 2px 2px; }
+    .k-app.kt .kt-seat { width: 58px; max-width: 23%; padding: 1px 2px 2px; }
     .k-app.kt .kt-seat .kt-snm { font-size: 9px; gap: 2px; }
     .k-app.kt .kt-seat .kt-snm b { max-width: 38px; }
     .k-app.kt .kt-seat .k-av { width: 16px; height: 16px; font-size: 10px; }
     .k-app.kt .kt-seat .k-cards { max-height: 15px; }
     .k-app.kt .kt-seat .kt-smeta { font-size: 9px; }
     .k-app.kt .kt-seat .k-dim { font-size: 9px; line-height: 1.1; max-height: 20px; overflow: hidden; }
-    .k-app.kt .kt-felt { inset: 6px 52px 4px 52px; }
-    .k-app.kt .kt-felt .k-lotcard { width: 56px; height: 76px; }
-    .k-app.kt .kt-felt .k-lotcard .k-pic { width: 42px; height: 42px; }
+    .k-app.kt .kt-felt { inset: 4px 46px 4px 46px; }
+    .k-app.kt .kt-felt .k-lotcard { width: 50px; height: 64px; }
+    .k-app.kt .kt-felt .k-lotcard .k-pic { width: 34px; height: 34px; }
     .k-app.kt .kt-felt .k-lotcard b { font-size: 10px; }
     .k-app.kt .kt-status { padding: 2px 8px; border-width: 1px; }
     .k-app.kt .kt-status small { font-size: 10px; }
