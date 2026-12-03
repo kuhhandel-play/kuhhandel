@@ -671,7 +671,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 
 .kt-side { display: flex; flex-direction: column; gap: 5px; min-height: 0; min-width: 0; }
 .k-app.kt .kt-side .kt-act { min-height: 0; }
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 8px; row-gap: 4px; height: 100dvh; padding: 4px 8px calc(44px + env(safe-area-inset-bottom)); }
     .k-app.kt > .k-scroll > .k-head { grid-column: 1 / -1; grid-row: 1; }
     .k-app.kt > .k-scroll > .k-room { grid-column: 1 / -1; grid-row: 2; }
@@ -685,7 +685,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 32px; height: 32px; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-me { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "nm nm" "cards money"; gap: 3px 8px; align-items: center; padding: 4px 6px; }
     .k-app.kt .kt-me .kt-menm { grid-area: nm; }
     .k-app.kt .kt-me .k-cards.big { grid-area: cards; width: auto; flex-wrap: nowrap; }
@@ -697,7 +697,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-down .k-log summary, .k-app.kt .kt-down .k-rules summary { min-height: 22px; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-me .k-cards.big .k-card-an { width: 34px; }
     .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 26px; height: 26px; }
     .k-app.kt .kt-me .k-cards.big .k-card-an b { font-size: 8px; }
@@ -711,7 +711,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 
 .kt-seat .k-av { width: 24px; height: 24px; font-size: 16px; }
 .k-reactrow button { font-size: 20px; }
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-me { grid-template-columns: auto minmax(0,1fr) auto; grid-template-areas: "nm nm emo" "cards money money"; }
     .k-app.kt .kt-me .kt-moneylow { display: contents; }
     .k-app.kt .kt-me .k-chips { grid-area: money; }
@@ -721,18 +721,18 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 }
 
 .kt-av { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: linear-gradient(180deg, #2f8f63, #14603f); border: 1px solid rgba(232,196,106,.7); color: #fff8e6; font-size: 12px; font-weight: 800; line-height: 1; flex: 0 0 auto; }
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-me .k-reactrow button { font-size: 20px; min-height: 26px; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-me .kt-money { display: none; }
 }
 
 /* player box without bills: emoji row fills the box */
 .k-game.kt.has-fabs .kt-moneylow { justify-content: center; }
 .k-game.kt.has-fabs .kt-moneylow .k-reactrow { flex: 1 1 100%; justify-content: space-between; }
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
   .k-app.kt.has-fabs .kt-me { grid-template-columns: auto minmax(0,1fr); grid-template-areas: "nm emo" "cards cards"; }
   .k-app.kt.has-fabs .kt-me .k-reactrow { grid-area: emo; justify-self: end; }
 }
@@ -795,7 +795,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
   .kt-table.n4 .t4-1 { left: calc(50% - 98px); }
   .kt-table.n4 .t4-2 { right: calc(50% - 98px); }
 }
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
   .k-app.kt { grid-template-columns: minmax(0, 1fr) 232px; }
   .k-app.kt .kt-felt { inset: 0 124px 0 124px; }
   .k-app.kt .kt-table.n1 .kt-felt, .k-app.kt .kt-table.n3 .kt-felt { top: 0; inset: 0 124px 0 124px; }
@@ -826,12 +826,12 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
   .k-app.kt .kt-me .k-reactrow button { font-size: 15px; min-height: 22px; }
   .k-app.kt .kt-me { padding: 3px 5px; }
 }
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
   .k-app.kt .kt-table.n2 .kt-felt, .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { top: 0; bottom: 0; }
 }
 @media (orientation: portrait), (max-width: 699px) { .k-app.kt .k-meta { margin-top: 5px; } }
 /* landscape, solo (no bottom dock): money sits in my box, keep it inside */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
   .k-app.kt:not(.has-fabs) .kt-me { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "nm emo" "cards cards" "money money"; }
   .k-app.kt:not(.has-fabs) .kt-me .kt-moneylow { display: contents; }
   .k-app.kt:not(.has-fabs) .kt-me .k-reactrow { grid-area: emo; min-width: 0; gap: 0; }
@@ -866,7 +866,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
   .k-app.kt:not(.has-fabs) .kt-me .kt-money { display: inline; font-size: 14px; font-weight: 800; white-space: nowrap; }
   .k-dock-money > span { font-size: 15px; }
 }
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
   .k-app.kt:not(.has-fabs) .kt-me { grid-template-columns: minmax(0,1fr); grid-template-areas: "nm" "emo" "cards" "money"; }
   .k-app.kt:not(.has-fabs) .kt-me .k-reactrow { justify-self: stretch; justify-content: space-between; }
 }
@@ -1108,7 +1108,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 }
 
 /* his own box: a full-width bar under the board, money included; the board takes the width back */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
     .k-app.kt > .k-scroll > .kt-mebar { grid-column: 1 / -1; grid-row: 4; }
     .k-app.kt > .k-scroll > .kt-down { grid-column: 1 / -1; grid-row: 5; }
@@ -1123,7 +1123,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 }
 
 /* 5-player table: two seats stacked on each side of the board, never overlapping */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-table.n4 .t4-0 { left: 2px; right: auto; top: 2px; bottom: auto; height: calc(50% - 4px); transform: none; }
     .k-app.kt .kt-table.n4 .t4-1 { left: 2px; right: auto; top: calc(50% + 2px); bottom: 2px; height: auto; transform: none; }
     .k-app.kt .kt-table.n4 .t4-2 { right: 2px; left: auto; top: 2px; bottom: auto; height: calc(50% - 4px); transform: none; }
@@ -1132,17 +1132,17 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 }
 
 /* the board itself takes the room the seats no longer use */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-felt { inset: 6px 76px 6px 76px; }
     .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { top: 6px; inset: 6px 76px 6px 76px; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr) !important; }
     .k-app.kt .kt-me.kt-mebar { width: auto; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt > .k-scroll { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 4px; min-height: 0; }
 }
 
@@ -1178,7 +1178,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 }
 
 /* the action panel leaves the side column: a slim strip between the board and his bar, board gets the width */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt > .k-scroll { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; }
     .k-app.kt > .k-scroll > .kt-table { grid-column: 1 / -1; grid-row: 3; }
     .k-app.kt > .k-scroll > .kt-side { grid-column: 1 / -1; grid-row: 4; flex-direction: row; align-items: stretch; gap: 8px; overflow: visible; }
@@ -1194,14 +1194,14 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-felt { inset: 6px 76px 6px 76px; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-side .kt-act .k-panel { justify-content: center; }
     .k-app.kt .kt-table.n2 .kt-seat, .k-app.kt .kt-table.n3 .kt-seat { height: auto; top: 50%; transform: translateY(-50%); bottom: auto; }
     .k-app.kt .kt-table.n3 .kt-seat { max-height: 100%; }
 }
 
 /* seats: two across the top, one each side, him at the bottom; big enough to show every animal */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-table .kt-seat { width: 152px; height: auto; top: 2px; bottom: auto; left: auto; right: auto; transform: none; max-height: none; overflow: visible; }
     .k-app.kt .kt-table.n2 .t2-0 { left: 24%; }
     .k-app.kt .kt-table.n2 .t2-1 { right: 24%; }
@@ -1221,7 +1221,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-table .kt-seat .kt-snm b { max-width: 108px; font-size: 12px; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-table .kt-seat { width: 152px !important; height: auto !important; top: 2px !important; bottom: auto !important; left: auto !important; right: auto !important; transform: none !important; max-height: none !important; overflow: visible !important; }
     .k-app.kt .kt-table.n2 .t2-0 { left: 24% !important; }
     .k-app.kt .kt-table.n2 .t2-1 { right: 24% !important; }
@@ -1236,13 +1236,13 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { left: 162px !important; right: 162px !important; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt:not(.has-fabs) { padding-bottom: 8px !important; }
     .k-app.kt .kt-table .kt-felt { min-height: 86px; }
 }
 
 /* landscape: room state rides in the header line, the bottom row shrinks to icons, the board keeps its height */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt > .k-scroll { grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
     .k-app.kt > .k-scroll > .kt-room { grid-row: 1; grid-column: 1 / -1; justify-self: end; align-self: center; margin-inline-end: 70px; font-size: 10px; padding: 0 4px; gap: 6px; background: none; border: none; box-shadow: none; min-height: 0; height: auto; }
     .k-app.kt > .k-scroll > .kt-table { grid-row: 2; }
@@ -1259,7 +1259,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-table .kt-seat .k-card-an .k-pic { width: 26px; height: 26px; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-table .kt-seat { padding: 1px 3px 2px !important; }
     .k-app.kt .kt-table .kt-seat .kt-snm { font-size: 10px !important; }
     .k-app.kt .kt-table .kt-seat .kt-smeta { display: none !important; }
@@ -1271,7 +1271,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-side .kt-act .k-btn { min-height: 24px !important; font-size: 11px !important; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt > .k-scroll > .kt-side { height: 44px; max-height: 44px; overflow: hidden; }
     .k-app.kt .kt-side .kt-act { height: 100%; overflow: hidden; }
     .k-app.kt .kt-side .kt-act .k-panel { flex-wrap: nowrap; height: 100%; padding: 2px 6px; }
@@ -1279,7 +1279,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-table .kt-felt { min-height: 0; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt > .k-scroll > .kt-room { height: 16px; min-height: 0; max-height: 16px; overflow: hidden; align-self: center; }
 }
 
@@ -1292,7 +1292,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 .k-head-room .k-room b { font-size: 11px; letter-spacing: .5px; }
 
 /* sides-first seat fill: 2 opponents left and right, 3 opponents one on top plus a side each, 4 opponents two on top plus a side each */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-table.n2 .t2-0 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
     .k-app.kt .kt-table.n2 .t2-1 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
     .k-app.kt .kt-table.n3 .t3-0 { left: calc(50% - 69px) !important; right: auto !important; top: 2px !important; transform: none !important; }
@@ -1306,7 +1306,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-table.n3 .kt-felt { top: 76px !important; left: 162px !important; right: 162px !important; }
 }
 
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-table.n2 .t2-0 { left: 24% !important; right: auto !important; top: 2px !important; transform: none !important; }
     .k-app.kt .kt-table.n2 .t2-1 { right: 24% !important; left: auto !important; top: 2px !important; transform: none !important; }
     .k-app.kt .kt-table.n2 .kt-felt { top: 76px !important; left: 8px !important; right: 8px !important; }
@@ -1316,13 +1316,13 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 /* the blown player's money is public for two turns / 30s: a chip in his seat name row so it shows in the compact landscape seats too */
 .kt-seat.is-blown { border-color: rgba(232,196,106,.85) !important; box-shadow: 0 0 0 1px rgba(232,196,106,.5), 0 0 12px rgba(232,196,106,.25) !important; }
 .kt-eye { display: inline-block; font-size: 10px; font-weight: 800; line-height: 1.5; background: #e8c46a; color: #1b1b1b; border-radius: 7px; padding: 0 5px; margin-inline-start: 4px; white-space: nowrap; direction: ltr; }
-@media (orientation: landscape) and (min-width: 700px) { .k-app.kt .kt-table .kt-seat .kt-eye { font-size: 9px; padding: 0 4px; margin-inline-start: 3px; } }
+@media (orientation: landscape) and (min-width: 560px) { .k-app.kt .kt-table .kt-seat .kt-eye { font-size: 9px; padding: 0 4px; margin-inline-start: 3px; } }
 
 /* compact landscape: the turn panel is only the heading when there is nothing to tap — the felt bar already says what to do */
-@media (orientation: landscape) and (min-width: 700px) { .k-app.kt .kt-act .k-panel.is-bare { display: none !important; } }
+@media (orientation: landscape) and (min-width: 560px) { .k-app.kt .kt-act .k-panel.is-bare { display: none !important; } }
 
 /* the animal on the lot card is the thing you read: bigger card, picture first, value chip and name beside it, never over the art */
-@media (orientation: landscape) and (min-width: 700px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .k-app.kt .kt-felt .k-lotcard { width: 176px; height: 88px; display: grid; grid-template-columns: 80px 1fr; grid-template-rows: auto auto auto; align-items: center; justify-items: center; column-gap: 6px; padding: 3px 8px 3px 4px; }
     .k-app.kt .kt-felt .k-lotcard .k-pic { grid-area: 1 / 1 / 4 / 2; width: 76px; height: 76px; border-radius: 8px; }
     .k-app.kt .kt-felt .k-lotcard .k-lotval { grid-area: 1 / 2 / 2 / 3; position: static; font-size: 12px; min-width: 24px; padding: 0 6px; border-width: 1px; box-shadow: none; }
