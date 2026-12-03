@@ -1330,3 +1330,11 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-felt .k-lotcard small { grid-area: 3 / 2 / 4 / 3; font-size: 9px; padding: 0; }
     .k-app.kt .kt-felt .k-lotcard .k-qty { grid-area: 1 / 1 / 2 / 2; justify-self: end; align-self: start; }
 }
+
+/* landscape only: portrait gets a turn-your-phone screen instead of the board */
+.k-rotate { position: fixed; inset: 0; z-index: 9998; background: #06301f; color: #f4d78b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+.k-rotate b { font-size: 26px; }
+.k-rotate span { font-size: 15px; opacity: .85; }
+.k-rotate-ic { width: 92px; height: 92px; animation: k-rot 2.6s ease-in-out infinite; }
+@keyframes k-rot { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+@media (orientation: landscape) { .k-rotate { display: none !important; } }

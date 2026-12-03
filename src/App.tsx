@@ -50,6 +50,36 @@ function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]}
 // table view (players seated on the sides of the table) - preview flag keeps the live game unchanged
 const TABLE_VIEW = !/[?&]table=0/.test(location.search);
 
+// the game is landscape only: in portrait we cover it with a turn-your-phone screen
+function RotateGate() {
+    const [portrait, setPortrait] = useState(false);
+    useEffect(() => {
+        const mq = window.matchMedia('(orientation: portrait)');
+        const sync = () => setPortrait(mq.matches);
+        sync();
+        mq.addEventListener ? mq.addEventListener('change', sync) : (mq as any).addListener(sync);
+        return () => { mq.removeEventListener ? mq.removeEventListener('change', sync) : (mq as any).removeListener(sync); };
+    }, []);
+    useEffect(() => {
+        const tryLock = () => { try { const so: any = (screen as any).orientation; if (document.fullscreenElement && so && so.lock) so.lock('landscape').catch(() => { }); } catch { /* browser refused */ } };
+        tryLock();
+        document.addEventListener('fullscreenchange', tryLock);
+        return () => document.removeEventListener('fullscreenchange', tryLock);
+    }, []);
+    if (!portrait) return null;
+    return <div className="k-rotate" role="alertdialog" aria-label="لف الموبايل" dir="rtl">
+        <svg className="k-rotate-ic" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="22" y="8" width="20" height="48" rx="5" fill="none" stroke="#e8c46a" strokeWidth="4" />
+            <rect x="27" y="12" width="10" height="34" rx="2" fill="rgba(232,196,106,.25)" />
+            <circle cx="32" cy="51" r="2.6" fill="#e8c46a" />
+            <path d="M12 30a20 20 0 0 0 5 13" stroke="#e8c46a" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+            <path d="M8 26l4 4 4-4" stroke="#e8c46a" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <b>لف الموبايل</b>
+        <span>اللعبة بتتلعب بالعرض</span>
+    </div>;
+}
+
 function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
     const items = animals.map((n, a) => ({ n, a })).filter(x => x.n > 0);
     if (!items.length) return <span className="k-dim">لسه معندوش حيوانات</span>;
@@ -431,7 +461,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         }
         if (w === meIdx && pw !== meIdx) setTimeout(() => { play('turn'); if (s.phase.t === 'turn') say('my_turn'); }, 250);
     }, [s]);
-    return <div className={"k-app k-game" + (onChat ? " has-fabs" : "") + (TABLE_VIEW ? " kt" : "") + ((s as any).lastA && s.phase.t === 'turn' ? " has-res" : "")} dir="rtl" lang="ar" onClickCapture={e => { if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
+    return <div className={"k-app k-game" + (onChat ? " has-fabs" : "") + (TABLE_VIEW ? " kt" : "") + ((s as any).lastA && s.phase.t === 'turn' ? " has-res" : "")} dir="rtl" lang="ar" onClickCapture={e =>{ if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
         <div className="k-scroll">
         <header className="k-head">
             <div className="k-head-right">
@@ -468,6 +498,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
         </div> : null}
         {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
+        <RotateGate />
         {TABLE_VIEW ? <>
             <div className={'kt-table n' + opps.length + (['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || ((s.phase as any).t === 'turn' && s.deck.length > 0) ? ' has-bid' : '')}>
                 <div className={'kt-felt' + (s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? ' is-tappable' : '')}
@@ -1516,7 +1547,34 @@ function TablePreview() {
     </>;
 }
 
+function goFullLandscape() {
+    try {
+        const el: any = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req && !document.fullscreenElement) {
+            const p = req.call(el, { navigationUI: 'hide' });
+            if (p && p.catch) p.catch(() => { });
+        }
+        const so: any = (screen as any).orientation;
+        if (so && so.lock) {
+            const q = so.lock('landscape');
+            if (q && q.catch) q.catch(() => { });
+        }
+    } catch { /* refused or unsupported: the rotate screen covers it */ }
+}
+
 export function App() {
+    useEffect(() => {
+        const onTap = (e: Event) => {
+            const el = (e.target as HTMLElement | null)?.closest && (e.target as HTMLElement).closest('button');
+            if (!el) return;
+            const txt = el.textContent || '';
+            if (!/ابدأ اللعبة|ضد |اعمل غرفة|ادخل|العب أونلاين|يلا نلعب|كمّل/.test(txt)) return;
+            goFullLandscape();
+        };
+        document.addEventListener('pointerdown', onTap, true);
+        return () => document.removeEventListener('pointerdown', onTap, true);
+    }, []);
     if ((window as any).__KH_PREVIEW__ === true) return <TablePreview />;
     return <><AppInner /><QrBtn /><ExitBtn /></>;
 }
