@@ -1338,3 +1338,16 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 .k-rotate-ic { width: 92px; height: 92px; animation: k-rot 2.6s ease-in-out infinite; }
 @keyframes k-rot { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
 @media (orientation: landscape) { .k-rotate { display: none !important; } }
+
+/* tap-to-enter splash: covers everything, so the portrait home never flashes before it */
+.k-enter { position: fixed; inset: 0; z-index: 9999; background: #06301f; color: #f4d78b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; cursor: pointer; }
+.k-enter b { font-size: 44px; letter-spacing: 1px; }
+.k-enter i { font-style: normal; font-size: 16px; opacity: .9; }
+.k-enter u { text-decoration: none; margin-top: 14px; font-size: 15px; padding: 8px 18px; border: 1px solid rgba(232,196,106,.55); border-radius: 999px; background: rgba(232,196,106,.12); animation: k-pulse 2s ease-in-out infinite; }
+.k-enter-ic { width: 52px; height: 66px; }
+@keyframes k-pulse { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+
+/* 640x360 and 568x320: lift the board a few px so the top seats clear its frame */
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 700px) {
+    .k-app.kt .kt-table .kt-felt { top: 110px !important; }
+}

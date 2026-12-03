@@ -51,7 +51,7 @@ function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]}
 const TABLE_VIEW = !/[?&]table=0/.test(location.search);
 
 // the game is landscape only: in portrait we cover it with a turn-your-phone screen
-function RotateGate() {
+export function RotateGate() {
     const [portrait, setPortrait] = useState(false);
     useEffect(() => {
         const mq = window.matchMedia('(orientation: portrait)');
@@ -498,7 +498,6 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
         </div> : null}
         {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
-        <RotateGate />
         {TABLE_VIEW ? <>
             <div className={'kt-table n' + opps.length + (['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || ((s.phase as any).t === 'turn' && s.deck.length > 0) ? ' has-bid' : '')}>
                 <div className={'kt-felt' + (s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? ' is-tappable' : '')}
