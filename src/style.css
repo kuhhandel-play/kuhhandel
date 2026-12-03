@@ -1320,3 +1320,13 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 
 /* compact landscape: the turn panel is only the heading when there is nothing to tap — the felt bar already says what to do */
 @media (orientation: landscape) and (min-width: 700px) { .k-app.kt .kt-act .k-panel.is-bare { display: none !important; } }
+
+/* the animal on the lot card is the thing you read: bigger card, picture first, value chip and name beside it, never over the art */
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt .kt-felt .k-lotcard { width: 176px; height: 88px; display: grid; grid-template-columns: 80px 1fr; grid-template-rows: auto auto auto; align-items: center; justify-items: center; column-gap: 6px; padding: 3px 8px 3px 4px; }
+    .k-app.kt .kt-felt .k-lotcard .k-pic { grid-area: 1 / 1 / 4 / 2; width: 76px; height: 76px; border-radius: 8px; }
+    .k-app.kt .kt-felt .k-lotcard .k-lotval { grid-area: 1 / 2 / 2 / 3; position: static; font-size: 12px; min-width: 24px; padding: 0 6px; border-width: 1px; box-shadow: none; }
+    .k-app.kt .kt-felt .k-lotcard b { grid-area: 2 / 2 / 3 / 3; font-size: 15px; line-height: 1.15; white-space: nowrap; }
+    .k-app.kt .kt-felt .k-lotcard small { grid-area: 3 / 2 / 4 / 3; font-size: 9px; padding: 0; }
+    .k-app.kt .kt-felt .k-lotcard .k-qty { grid-area: 1 / 1 / 2 / 2; justify-self: end; align-self: start; }
+}

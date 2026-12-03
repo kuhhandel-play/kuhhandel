@@ -181,7 +181,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         const h = ph.high ? ph.high.amt : 0;
         const mine = who === meIdx;
         const canBid = ph.seller !== meIdx && ph.order.includes(meIdx);
-        return <div className="k-panel">
+        return <div className={'k-panel' + (canBid ? '' : ' is-bare')}>
             <p className="k-big">أعلى سعر: {ph.high ? `${h} (${s.players[ph.high.p].name})` : 'لسه محدش هندل'}</p>
             {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتهندل. بتستنى الباقيين.</p>
                 : canBid ? <>
