@@ -1253,7 +1253,7 @@ function AppInner() {
     const [resumeS, setResumeS] = useState<S | null>(() => (auto ? auto.s : null));
     const [soloN, setSoloN] = useState(() => (auto ? auto.n : 3));
     const [name, setName] = useState('');
-    const [after, setAfter] = useState<'auto' | 'host' | 'guest'>('auto');
+    const [after, setAfter] = useState<'auto' | 'host' | 'guest' | 'pick'>('auto');
     const [code, setCode] = useState('');
     const [step, setStep] = useState<'main' | 'join'>('main');
     const acct = useAcct();
@@ -1264,11 +1264,16 @@ function AppInner() {
         if (!acct.user && !name.trim()) { setAfter(m); setMode('name'); return; }
         setMode(m);
     };
+    // guest: the name comes first, then he chooses online or against the computer
+    const guestStart = () => {
+        if (!acct.user && !name.trim()) { setAfter('pick'); setMode('name'); return; }
+        setMode('pick');
+    };
     if (mode === 'name') return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <div className="k-panel">
             <h3>اكتب اسمك الأول</h3>
-            <p className="k-hint">الزائر لازم يكتب اسم قبل ما يدخل الغرفة. الاسم ده هو اللي هيظهر للاعبين التانيين على الطاولة.</p>
+            <p className="k-hint">اكتب اسمك الأول، وبعدها تختار تلعب أونلاين ولا مع الكمبيوتر. الاسم ده هو اللي هيظهر للاعبين التانيين على الطاولة.</p>
             <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder="مثلا: محمد" autoFocus onChange={e => setName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && name.trim().length >= 2) { setName(name.trim()); setMode(after); } }} /></label>
             <div className="k-row">
@@ -1320,7 +1325,7 @@ function AppInner() {
             <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
             <RulesBtn />
         </div>
-        <AccountPanel onGuest={() => setMode('pick')} />
+        <AccountPanel onGuest={guestStart} />
         <div className="k-panel">
             <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder={acct.user || 'مثلا: محمد'} onChange={e => setName(e.target.value)} /></label>
             {!acct.user && !name.trim() ? <p className="k-hint">الزائر لازم يكتب اسم قبل ما يلعب أونلاين.</p> : null}

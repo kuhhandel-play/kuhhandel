@@ -609,8 +609,8 @@ body { background: #06301f; }
 .kt-menm em { font-style: normal; font-size: 10px; background: #e8c46a; color: #2b1f05; border-radius: 8px; padding: 0 6px; }
 .kt-menm .kt-money { margin-inline-start: auto; font-size: 12px; color: #f4d78b; }
 .k-game.kt .kt-me .k-cards.big { gap: 4px; margin-top: 0; width: 100%; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; }
-.k-game.kt .kt-me .k-cards.big .k-card-an { width: 42px; padding: 2px 1px; }
-.k-game.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 34px; height: 34px; }
+.k-game.kt .kt-me .k-cards.big .k-card-an { width: 50px; padding: 2px 1px; }
+.k-game.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 42px; height: 42px; }
 .k-game.kt .kt-me .k-cards.big .k-card-an b { font-size: 9px; }
 .kt-moneylow { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; }
 .kt-moneylow .k-chips { flex: 1 1 140px; min-width: 0; }
@@ -972,7 +972,7 @@ body { background: #06301f; }
     .k-app.kt.has-fabs .kt-me { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nm" "cards" "emo"; gap: 3px; }
     .k-app.kt.has-fabs .kt-me .k-reactrow { grid-area: emo; display: flex; flex-wrap: nowrap; gap: 0; padding: 1px 3px; border-radius: 12px; }
     .k-app.kt.has-fabs .kt-me .k-reactrow button { flex: 1 1 0; min-width: 0; min-height: 24px; font-size: 15px; padding: 0; }
-    .k-app.kt .k-cards.big { max-height: 46px; overflow: hidden; }
+    .k-app.kt .k-cards.big { max-height: 58px; overflow: hidden; }
 }
 @media (max-width: 699px) {
     /* the four bottom buttons stay on one line; the chat box gets its own full-width row under them */
@@ -1005,7 +1005,7 @@ body { background: #06301f; }
     .k-app.kt .kt-bid b { font-size: 13px; }
     .k-app.kt .kt-msg { font-size: 11px; padding: 1px 6px; }
     .k-app.kt .kt-me { padding: 3px 5px; gap: 2px; }
-    .k-app.kt .kt-me .k-cards.big { max-height: 34px; }
+    .k-app.kt .kt-me .k-cards.big { max-height: 44px; }
     .k-app.kt .k-reactrow button { min-height: 22px; font-size: 14px; }
     .k-app.kt .kt-act .k-panel { padding: 4px; gap: 3px; }
     .k-app.kt .kt-act .k-big { font-size: 12px; }
@@ -1021,3 +1021,76 @@ body { background: #06301f; }
     .k-app.kt .k-chat-box[open] .k-chat-list { max-height: 30vh; }
 }
 @media (max-width: 699px) { .k-app.kt .k-scroll { padding-bottom: 10px; } }
+
+/* ===== landscape phone is the primary layout (740x360 / 800x360): board left, controls right ===== */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app.kt { height: 100dvh; max-height: 100dvh; overflow: hidden; padding: 3px 6px calc(48px + env(safe-area-inset-bottom)); gap: 3px; max-width: none; width: 100%; margin: 0; display: flex; flex-direction: column; }
+    .k-app.kt .k-scroll {
+        display: grid; flex: 1 1 auto; min-height: 0; height: auto; gap: 3px 6px;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-areas: "head head" "room room" "table side" "down down";
+    }
+    .k-app.kt .k-head { grid-area: head; padding: 0 2px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+    .k-app.kt .k-title { white-space: nowrap; }
+    .k-app.kt .k-head { padding-right: 44px; }
+    .k-app.kt .k-room { overflow: hidden; white-space: nowrap; }
+    .k-app.kt .k-head .k-lv { display: none; }
+    .k-app.kt .k-meta { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+    .k-app.kt .k-head h1, .k-app.kt .k-title { font-size: 14px; }
+    .k-app.kt .k-meta { font-size: 10px; gap: 5px; }
+    .k-app.kt .k-room { grid-area: room; padding: 1px 8px; font-size: 10px; }
+    .k-app.kt .kt-table { grid-area: table; height: 100%; min-height: 0; margin: 0; }
+    .k-app.kt .kt-side { grid-area: side; min-height: 0; overflow-y: auto; overflow-x: hidden; gap: 3px; display: flex; flex-direction: column; }
+    .k-app.kt .kt-side > * { flex: 0 0 auto; }
+    /* the bid buttons are always the first thing in the right column, so they can never be pushed out */
+    .k-app.kt .kt-side .kt-act { order: -1; }
+    .k-app.kt .kt-me .kt-moneylow .k-chips { display: none; }
+    .k-app.kt .kt-down { grid-area: down; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 4px; padding: 0; align-items: center; min-height: 26px; }
+    .k-app.kt .kt-down > .k-btn, .k-app.kt .kt-down > summary { flex: 0 0 auto; min-height: 24px; height: 24px; line-height: 24px; font-size: 10px; padding: 0 8px; }
+    .k-app.kt .kt-seat { width: 64px; padding: 1px 2px 2px; }
+    .k-app.kt .kt-seat .kt-snm { font-size: 9px; gap: 2px; }
+    .k-app.kt .kt-seat .kt-snm b { max-width: 38px; }
+    .k-app.kt .kt-seat .k-av { width: 16px; height: 16px; font-size: 10px; }
+    .k-app.kt .kt-seat .k-cards { max-height: 15px; }
+    .k-app.kt .kt-seat .kt-smeta { font-size: 9px; }
+    .k-app.kt .kt-seat .k-dim { font-size: 9px; line-height: 1.1; max-height: 20px; overflow: hidden; }
+    .k-app.kt .kt-felt { inset: 6px 52px 4px 52px; }
+    .k-app.kt .kt-felt .k-lotcard { width: 56px; height: 76px; }
+    .k-app.kt .kt-felt .k-lotcard .k-pic { width: 42px; height: 42px; }
+    .k-app.kt .kt-felt .k-lotcard b { font-size: 10px; }
+    .k-app.kt .kt-status { padding: 2px 8px; border-width: 1px; }
+    .k-app.kt .kt-status small { font-size: 10px; }
+    .k-app.kt .kt-status b { font-size: 12px; }
+    .k-app.kt .kt-bid { padding: 2px 8px; }
+    .k-app.kt .kt-bid small { font-size: 10px; }
+    .k-app.kt .kt-bid b { font-size: 12px; }
+    .k-app.kt .kt-msg { font-size: 11px; padding: 1px 6px; }
+    .k-app.kt .kt-me { padding: 2px 5px; gap: 2px; }
+    .k-app.kt .kt-menm { font-size: 11px; }
+    .k-app.kt .kt-me .k-cards.big { max-height: 38px; overflow: hidden; }
+    .k-app.kt .kt-me .k-cards.big .k-card-an { width: 40px; padding: 1px; }
+    .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 32px; height: 32px; }
+    .k-app.kt .k-reactrow { flex-wrap: nowrap; gap: 0; }
+    .k-app.kt .k-reactrow button { flex: 1 1 0; min-width: 0; min-height: 20px; font-size: 13px; padding: 0; }
+    .k-app.kt .kt-act .k-panel { padding: 3px 5px; gap: 2px; }
+    .k-app.kt .kt-act .k-big { font-size: 12px; }
+    .k-app.kt .kt-act .k-hint, .k-app.kt .kt-act .k-bidhint { display: none; }
+    .k-app.kt .kt-act .k-btn { min-height: 26px; font-size: 11px; padding: 1px 7px; }
+    .k-app.kt .kt-act .k-row { gap: 4px; }
+    .k-app.kt .kt-act .k-timer small { display: none; }
+    .k-app.kt .kt-act .k-timer { margin: 0; }
+    .k-app.kt .k-picker { gap: 3px; }
+    .k-app.kt .k-picker .k-pick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+    .k-app.kt .k-picker button { min-height: 24px; height: 26px; padding: 0 6px; font-size: 11px; }
+    .k-app.kt .k-picker .k-step button { width: 24px; padding: 0; }
+    .k-app.kt .k-dock { min-height: 42px; padding: 2px 50px calc(2px + env(safe-area-inset-bottom)) 50px; }
+    .k-app.kt .k-dock-money { font-size: 11px; gap: 5px; }
+    .k-app.kt .k-dock-money .k-bills .k-note { min-width: 38px; height: 24px; font-size: 11px; }
+    .k-app.kt .k-chatfab, .k-app.kt .k-voicefab, .k-app.kt .k-mutfab { width: 36px; height: 36px; font-size: 17px; bottom: calc(3px + env(safe-area-inset-bottom)); }
+    .k-app.kt .k-chatfab { left: 6px; }
+    .k-app.kt .k-voicefab { right: 6px; }
+    .k-app.kt .k-mutfab { right: 48px; }
+    .k-app.kt .k-chat-box[open] { position: fixed; left: 8px; right: 8px; bottom: calc(46px + env(safe-area-inset-bottom)); z-index: 70; max-height: 70vh; overflow-y: auto; margin: 0; padding: 4px 10px; border-radius: 14px; background: linear-gradient(180deg, #0c4630, #06301f); border: 1px solid rgba(232, 196, 106, .55); box-shadow: 0 -8px 24px rgba(0, 0, 0, .55); }
+    .k-app.kt .k-chat-box[open] .k-chat-list { max-height: 30vh; }
+}
