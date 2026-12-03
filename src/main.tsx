@@ -2,45 +2,50 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { FileRouter } from './shim';
-import { App, RotateGate, SplashFan } from './App';
+import { App, PortraitGate, SplashFan } from './App';
 import './style.css';
 import { unlockAudio } from './sound';
 for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, () => unlockAudio(), { passive: true });
 
 
-// "سكرو": the game is always landscape. If the phone is held upright and the browser will not go fullscreen-landscape,
-// the app itself is rendered at the swapped size and turned 90 degrees, so it is landscape and playable either way.
+// the game is landscape only. Upright, the app is never drawn or turned: the rotate screen covers everything
+// and any focused field is blurred, so no keyboard can open on a sideways page.
 function OrientationHost({ children }: { children: React.ReactNode }) {
-    const [rot, setRot] = React.useState(false);
     React.useEffect(() => {
-        const canRotate = typeof CSS !== 'undefined' && !!(CSS as any).supports && (CSS as any).supports('transform', 'rotate(90deg)');
-        const lockLandscape = () => { try { const so: any = (screen as any).orientation; if (document.fullscreenElement && so && so.lock) { const q = so.lock('landscape'); if (q && q.catch) q.catch(() => { }); } } catch { /* refused */ } };
         const sync = () => {
             const w = window.innerWidth, h = window.innerHeight;
-            let fsLand = false;
-            try { fsLand = !!document.fullscreenElement && String(((screen as any).orientation || {}).type || '').indexOf('landscape') === 0; } catch { /* ignore */ }
-            const want = canRotate && h > w && !fsLand;
+            const portrait = h > w;
             const de = document.documentElement;
-            de.style.setProperty('--kh-w', (want ? h : w) + 'px');
-            de.style.setProperty('--kh-h', (want ? w : h) + 'px');
-            de.classList.toggle('kh-rot', want);
-            setRot(want);
+            de.classList.toggle('kh-portrait', portrait);
+            de.classList.toggle('kh-kb', !portrait && h < 250);
+            if (portrait) {
+                const el = document.activeElement as HTMLElement | null;
+                if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) el.blur();
+            }
         };
         sync();
-        lockLandscape();
         window.addEventListener('resize', sync);
         window.addEventListener('orientationchange', sync);
-        document.addEventListener('fullscreenchange', sync);
-        const so: any = (screen as any).orientation;
-        if (so && so.addEventListener) so.addEventListener('change', sync);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', sync);
         return () => {
             window.removeEventListener('resize', sync);
             window.removeEventListener('orientationchange', sync);
-            document.removeEventListener('fullscreenchange', sync);
-            if (so && so.removeEventListener) so.removeEventListener('change', sync);
+            if (window.visualViewport) window.visualViewport.removeEventListener('resize', sync);
         };
     }, []);
-    return <div className={rot ? 'k-rot90' : 'k-rot-host'}>{children}</div>;
+    // a field that gets focus is scrolled into the part of the screen the keyboard leaves free
+    React.useEffect(() => {
+        const onFocus = (e: Event) => {
+            const t = e.target as HTMLElement | null;
+            if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+            setTimeout(() => {
+                try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { t.scrollIntoView(); }
+            }, 320);
+        };
+        document.addEventListener('focusin', onFocus);
+        return () => document.removeEventListener('focusin', onFocus);
+    }, []);
+    return <div className="k-rot-host">{children}</div>;
 }
 
 function ScreenKick() {
@@ -68,6 +73,11 @@ function ScreenKick() {
 // tap-to-enter splash: a browser only grants fullscreen from a real tap, so the request hangs off this screen
 function EntryGate() {
     const [gone, setGone] = React.useState(() => { try { return sessionStorage.getItem('kh-entered') === '1' } catch { return false } });
+    React.useEffect(() => {
+        const f = () => setGone(true);
+        window.addEventListener('kh-entered', f);
+        return () => window.removeEventListener('kh-entered', f);
+    }, []);
     if (gone) return null;
     const enter = () => {
         try {
@@ -89,7 +99,7 @@ function EntryGate() {
     </div>;
 }
 
-createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><EntryGate /><ScreenKick /><App /></OrientationHost></></FileRouter>);
+createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><PortraitGate /><EntryGate /><ScreenKick /><App /></OrientationHost></></FileRouter>);
 
 // stale-tab guard: a tab left open on an old build shows a banner when a newer build is live
 (() => {

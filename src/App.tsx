@@ -146,23 +146,31 @@ export function SplashFan() {
     </div>;
 }
 
-export function RotateGate() {
+export function PortraitGate() {
     const [portrait, setPortrait] = useState(false);
+    const [need, setNeed] = useState(false);
     useEffect(() => {
         const mq = window.matchMedia('(orientation: portrait)');
-        const sync = () => setPortrait(mq.matches);
+        const sync = () => { setPortrait(mq.matches); if (!mq.matches) setNeed(false); };
         sync();
         mq.addEventListener ? mq.addEventListener('change', sync) : (mq as any).addListener(sync);
         return () => { mq.removeEventListener ? mq.removeEventListener('change', sync) : (mq as any).removeListener(sync); };
     }, []);
-    useEffect(() => {
-        const tryLock = () => { try { const so: any = (screen as any).orientation; if (document.fullscreenElement && so && so.lock) so.lock('landscape').catch(() => { }); } catch { /* browser refused */ } };
-        tryLock();
-        document.addEventListener('fullscreenchange', tryLock);
-        return () => document.removeEventListener('fullscreenchange', tryLock);
-    }, []);
+    // one tap: fullscreen + a real landscape lock, in the same gesture; only if the browser refuses do we ask for a turn
+    const play = () => {
+        try {
+            const el: any = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (req && !document.fullscreenElement) { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { }); }
+            const so: any = (screen as any).orientation;
+            if (so && so.lock) { const q = so.lock('landscape'); if (q && q.catch) q.catch(() => { }); }
+        } catch { /* refused: the fallback screen takes over */ }
+        try { sessionStorage.setItem('kh-entered', '1'); } catch { /* ignore */ }
+        window.dispatchEvent(new Event('kh-entered'));
+        setTimeout(() => { if (window.innerHeight > window.innerWidth) setNeed(true); }, 800);
+    };
     if (!portrait) return null;
-    return <div className="k-rotate" role="alertdialog" aria-label="لف الموبايل" dir="rtl">
+    if (need) return <div className="k-rotate" role="alertdialog" aria-label="لف الموبايل" dir="rtl">
         <svg className="k-rotate-ic" viewBox="0 0 64 64" aria-hidden="true">
             <rect x="22" y="8" width="20" height="48" rx="5" fill="none" stroke="#e8c46a" strokeWidth="4" />
             <rect x="27" y="12" width="10" height="34" rx="2" fill="rgba(232,196,106,.25)" />
@@ -172,6 +180,12 @@ export function RotateGate() {
         </svg>
         <b>لف الموبايل</b>
         <span>اللعبة بتتلعب بالعرض</span>
+    </div>;
+    return <div className="k-portrait-start" dir="rtl">
+        <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
+        <p className="k-slogan">الألماني بقى مصري</p>
+        <div className="k-pa-row">{IMGS.map((_, i) => <span key={i} className="k-pa"><Pic a={i} /></span>)}</div>
+        <button type="button" className="k-btn primary big k-play" onClick={play}>العب</button>
     </div>;
 }
 
@@ -1469,7 +1483,7 @@ function AppInner() {
     return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <p className="k-slogan">الألماني بقى مصري</p>
-        <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><AnimalArt a={i} /></span>)}</div>
+        <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><Pic a={i} /></span>)}</div>
         <div className="k-panel">
             <h3>العب لوحدك</h3>
             <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>

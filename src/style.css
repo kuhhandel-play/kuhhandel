@@ -1465,43 +1465,6 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt > .k-scroll > .kt-down { min-height: 22px !important; }
 }
 
-/* "سكرو": the phone is upright and the browser would not go fullscreen-landscape, so the app is drawn at the swapped
-   size and turned 90 degrees. Media queries still see the upright viewport, so the landscape board is laid out here,
-   sized from the real box height (--kh-h) instead of vh. */
-.k-rot-host { display: contents; }
-.k-rot90 { position: fixed; top: 0; left: 0; width: var(--kh-w, 100dvh); height: var(--kh-h, 100dvw); transform-origin: 0 0; transform: translate(var(--kh-h, 100dvw), 0) rotate(90deg); overflow: hidden; background: #06301f; z-index: 1; }
-.k-rot90 .k-app.kt, .kh-rot .k-app.kt { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; min-height: 0 !important; margin: 0 !important; padding: 2px 6px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; column-gap: 6px !important; row-gap: 2px !important; overflow: hidden !important; }
-.kh-rot .k-app.kt > .k-scroll { grid-row: 1 !important; grid-column: 1 !important; }
-.kh-rot .k-enter, .kh-rot .k-rotate { position: absolute !important; inset: 0 !important; }
-.kh-rot .k-enter .k-sc-wrap { transform: scale(.78); margin-bottom: -14px; }
-.kh-rot .k-app.kt > .k-scroll { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) auto auto auto !important; min-height: 0 !important; row-gap: 2px !important; }
-.kh-rot .k-app.kt > .k-scroll > .k-head { grid-column: 1 / -1 !important; grid-row: 1 !important; height: 22px !important; min-height: 0 !important; padding: 0 6px !important; }
-.kh-rot .k-app.kt > .k-scroll > .kt-room { display: none !important; }
-.kh-rot .k-app.kt > .k-scroll > .kt-table { grid-column: 1 / -1 !important; grid-row: 2 !important; min-height: 0 !important; height: auto !important; }
-.kh-rot .k-app.kt > .k-scroll > .kt-side { grid-column: 1 / -1 !important; grid-row: 3 !important; flex-direction: row !important; height: 38px !important; max-height: 38px !important; overflow: visible !important; gap: 6px !important; }
-.kh-rot .k-app.kt > .k-scroll > .kt-mebar { grid-column: 1 / -1 !important; grid-row: 4 !important; padding: 1px 6px !important; max-height: none !important; }
-.kh-rot .k-app.kt > .k-scroll > .kt-down { grid-column: 1 / -1 !important; grid-row: 5 !important; min-height: 22px !important; }
-.kh-rot .k-app.kt .kt-table .kt-felt,
-.kh-rot .k-app.kt .kt-table.n1 .kt-felt, .kh-rot .k-app.kt .kt-table.n2 .kt-felt, .kh-rot .k-app.kt .kt-table.n3 .kt-felt, .kh-rot .k-app.kt .kt-table.n4 .kt-felt { top: 2px !important; bottom: 2px !important; left: 64px !important; right: 64px !important; min-height: 0 !important; }
-.kh-rot .k-app.kt .kt-table .kt-seat { width: 116px !important; padding: 1px 3px 2px !important; max-height: none !important; }
-.kh-rot .k-app.kt .kt-table.n2 .t2-0 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
-.kh-rot .k-app.kt .kt-table.n2 .t2-1 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
-.kh-rot .k-app.kt .kt-table.n3 .t3-0 { left: calc(50% - 58px) !important; right: auto !important; top: 2px !important; transform: none !important; }
-.kh-rot .k-app.kt .kt-table.n3 .t3-1 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
-.kh-rot .k-app.kt .kt-table.n3 .t3-2 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
-.kh-rot .k-app.kt .kt-table.n4 .t4-0 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
-.kh-rot .k-app.kt .kt-table.n4 .t4-1 { left: calc(50% - 58px) !important; right: auto !important; top: 2px !important; transform: none !important; }
-.kh-rot .k-app.kt .kt-table.n4 .t4-2 { left: calc(50% + 58px) !important; right: auto !important; top: 2px !important; transform: none !important; }
-.kh-rot .k-app.kt .kt-table.n4 .t4-3 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
-.kh-rot .k-app.kt .kt-felt .k-lotcard { width: min(calc(var(--kh-h, 360px) * .20), 74px) !important; height: min(calc(var(--kh-h, 360px) * .30), 116px) !important; transform: perspective(700px) rotateX(8deg) rotateY(-6deg) !important; animation: none !important; }
-.kh-rot .k-app.kt .kt-felt .k-lotcard .k-pic { width: min(calc(var(--kh-h, 360px) * .18), 70px) !important; height: min(calc(var(--kh-h, 360px) * .18), 70px) !important; }
-.kh-rot .k-app.kt .kt-felt .k-lotcard b { font-size: 12px !important; }
-.kh-rot .k-app.kt .kt-felt .k-lotcard small { font-size: 9px !important; }
-.kh-rot .k-app.kt .kt-felt .k-lotval { font-size: 11px !important; min-width: 24px; padding: 0 5px; }
-.kh-rot .k-app.kt .kt-side .kt-act .k-btn { min-height: 24px !important; font-size: 11px !important; }
-.kh-rot .k-app.kt .kt-me .k-cards.big .k-card-an { width: 28px !important; }
-.kh-rot .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 22px !important; height: 22px !important; }
-.kh-rot .k-app.kt .kt-me .k-cards.big .k-card-an b { display: none !important; }
 
 /* even shorter (a phone in landscape with the toolbar, 640x260 and below): drop the tilt and shrink the card further */
 @media (orientation: landscape) and (max-height: 300px) {
@@ -1512,12 +1475,6 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 }
 
 /* rotated mode: the side panel's buttons sit in one row like the landscape layout, so both stay on screen */
-.kh-rot .k-app.kt .kt-side .kt-act { height: 100% !important; overflow: hidden !important; }
-.kh-rot .k-app.kt .kt-side .kt-act .k-panel { flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; flex-wrap: nowrap !important; padding: 2px 6px !important; height: 100% !important; }
-.kh-rot .k-app.kt .kt-side .kt-act .k-col { flex-direction: row !important; gap: 6px !important; }
-.kh-rot .k-app.kt .kt-side .kt-act .k-big, .kh-rot .k-app.kt .kt-side .kt-act .k-hint { display: none !important; }
-.kh-rot .k-app.kt .kt-side .kt-act .k-timer { flex: 0 0 auto !important; margin: 0 !important; }
-.kh-rot .k-app.kt .kt-side .kt-msg, .kh-rot .k-app.kt .kt-side .kt-bid { flex: 0 1 auto !important; max-width: 34% !important; margin: 0 !important; }
 
 /* splash on a short viewport: the whole spread shrinks so the title, the line and the tap pill stay clear */
 @media (orientation: landscape) and (max-height: 340px) {
@@ -1528,10 +1485,6 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-enter > u { font-size: 11px !important; padding: 4px 12px !important; margin-top: 2px !important; }
     .k-enter .k-enter-ic { display: none !important; }
 }
-.kh-rot .k-enter .k-sc-wrap { transform: scale(.6); margin: -32px 0 -38px !important; }
-.kh-rot .k-enter > b { font-size: 24px !important; }
-.kh-rot .k-enter > i { font-size: 11px !important; }
-.kh-rot .k-enter > u { font-size: 11px !important; padding: 4px 12px !important; margin-top: 2px !important; }
 
 /* short viewport: the two seller buttons share one row and the seats stay inside the board */
 @media (orientation: landscape) and (max-height: 340px) {
@@ -1550,8 +1503,6 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app.kt .kt-felt .k-lotcard b, .k-app.kt .kt-felt .k-lotcard small { max-width: 100% !important; font-size: 10px !important; line-height: 1.1 !important; padding: 0 2px !important; text-align: center !important; }
     .k-app.kt .kt-felt .k-lotcard .k-pic { flex: 0 0 auto !important; }
 }
-.kh-rot .k-app.kt .kt-felt .k-lotcard { overflow: hidden !important; gap: 0 !important; justify-content: flex-start !important; }
-.kh-rot .k-app.kt .kt-felt .k-lotcard b, .kh-rot .k-app.kt .kt-felt .k-lotcard small { max-width: 100% !important; font-size: 10px !important; line-height: 1.1 !important; padding: 0 2px !important; text-align: center !important; }
 
 /* short viewport, take 2: the seats get their own band above the board, the card is wider and shorter so its label fits,
    the header clears the close button, and an online game keeps the table layout instead of the fab column */
@@ -1771,7 +1722,6 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 }
 
 /* rotated mode: the lot card keeps clear of the control column on the shortest rotated boards */
-.kh-rot .k-app.kt .kt-felt .k-lotcard { margin-left: 6px !important; margin-right: 0 !important; }
 
 /* chat and voice are drawn as icons, so they read the same on every phone and never depend on an emoji font */
 .k-chatfab svg, .k-voicefab svg { width: 18px; height: 18px; display: block; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -1954,4 +1904,85 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-app .k-animals { height: 40px !important; }
     .k-app .k-animals .k-animal { width: 40px !important; height: 40px !important; flex: 0 0 40px !important; }
     .k-app .k-animals .k-animal svg { width: 34px !important; height: 34px !important; }
+}
+
+/* the strip, final: the game's own animal pictures, bigger, in a soft arc (the middle sits lower than the
+   ends), equal gaps, a thin gold frame and a soft shadow under each tile */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-animals {
+        display: flex !important; align-items: flex-start; justify-content: center; flex-wrap: nowrap !important;
+        gap: clamp(5px, 1.35vw, 12px); height: 58px; margin: -1px 0 -2px; overflow: visible !important;
+    }
+    .k-app .k-animals .k-animal {
+        width: 48px; height: 48px; flex: 0 0 48px; box-sizing: border-box; padding: 3px; border-radius: 12px;
+        background: linear-gradient(180deg, #fffdf6, #f0e6cf);
+        border: 1.5px solid #e8c46a;
+        box-shadow: 0 4px 7px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .85);
+        display: flex; align-items: center; justify-content: center;
+        transform: translateY(calc(var(--arc, 0) * 1px));
+    }
+    .k-app .k-animals .k-animal:nth-child(1), .k-app .k-animals .k-animal:nth-child(10) { --arc: 0; }
+    .k-app .k-animals .k-animal:nth-child(2), .k-app .k-animals .k-animal:nth-child(9) { --arc: 3; }
+    .k-app .k-animals .k-animal:nth-child(3), .k-app .k-animals .k-animal:nth-child(8) { --arc: 6; }
+    .k-app .k-animals .k-animal:nth-child(4), .k-app .k-animals .k-animal:nth-child(7) { --arc: 8.5; }
+    .k-app .k-animals .k-animal:nth-child(5), .k-app .k-animals .k-animal:nth-child(6) { --arc: 10; }
+    .k-app .k-animals .k-animal .k-pic { width: 42px !important; height: 42px !important; border-radius: 9px; box-shadow: none; object-fit: contain; }
+    /* buy back the height the bigger arc costs, so the login still clears the bottom of a 285px screen */
+    .k-app:not(.kt) { gap: 2px !important; }
+    .k-app:not(.kt) .k-head h1 { font-size: 20px !important; }
+    .k-app:not(.kt) .k-head { padding-top: 4px !important; }
+    .k-app:not(.kt) .k-panel { padding: 3px 8px !important; }
+    .k-app:not(.kt) .k-acct { padding: 2px 8px !important; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-animals .k-animal {
+        width: 48px !important; height: 48px !important; flex: 0 0 48px !important; box-sizing: border-box !important;
+        padding: 3px !important; border-radius: 12px !important;
+        background: linear-gradient(180deg, #fffdf6, #f0e6cf) !important;
+        border: 1.5px solid #e8c46a !important;
+        box-shadow: 0 4px 7px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .85) !important;
+        transform: translateY(calc(var(--arc, 0) * 1px)) !important;
+    }
+    .k-app .k-animals .k-animal .k-pic { width: 42px !important; height: 42px !important; border-radius: 9px !important; box-shadow: none !important; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-animals { height: 56px !important; align-items: flex-start !important; margin: 0 !important; }
+    .k-app .k-animals .k-animal:nth-child(1), .k-app .k-animals .k-animal:nth-child(10) { --arc: 0 !important; }
+    .k-app .k-animals .k-animal:nth-child(2), .k-app .k-animals .k-animal:nth-child(9) { --arc: 2.5 !important; }
+    .k-app .k-animals .k-animal:nth-child(3), .k-app .k-animals .k-animal:nth-child(8) { --arc: 4.5 !important; }
+    .k-app .k-animals .k-animal:nth-child(4), .k-app .k-animals .k-animal:nth-child(7) { --arc: 6.5 !important; }
+    .k-app .k-animals .k-animal:nth-child(5), .k-app .k-animals .k-animal:nth-child(6) { --arc: 8 !important; }
+    .k-app:not(.kt) .k-head h1 { line-height: 1.1 !important; }
+}
+
+/* upright: nothing is drawn and nothing can be focused - only the turn-your-phone screen */
+@media (orientation: portrait) {
+    .k-app, .k-enter, .k-qrbtn, .k-exitbtn, .k-music, .k-voicebtn { display: none !important; }
+    .k-rotate { display: flex !important; }
+    html, body { overflow: hidden !important; height: 100% !important; }
+}
+/* 16px fields everywhere so a phone browser never zooms the page when one takes focus */
+input, textarea, select { font-size: 16px !important; }
+.k-app .k-acct .k-input { font-size: 16px !important; height: 32px !important; min-height: 32px !important; }
+
+/* upright: one start screen only - logo, slogan, the animals and a single big play button. Nothing else,
+   no field and no board. Tapping play asks for fullscreen + landscape; if the browser refuses, the turn
+   screen is the fallback. */
+.k-portrait-start { display: none; }
+@media (orientation: portrait) {
+    .k-portrait-start {
+        display: flex; position: fixed; inset: 0; z-index: 9999;
+        flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+        padding: 24px 18px calc(26px + env(safe-area-inset-bottom)); box-sizing: border-box; text-align: center;
+        background: radial-gradient(120% 100% at 50% 18%, #1a7d55 0%, #0d5b3d 46%, #06331f 100%); color: #f6f1e3;
+    }
+    .k-portrait-start .k-title { font-size: 32px; margin: 0; color: #f4d78b; text-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+    .k-portrait-start .k-title i { font-style: normal; font-size: .52em; letter-spacing: 2px; color: rgba(244, 215, 139, .78); margin-inline-start: 8px; vertical-align: .18em; }
+    .k-portrait-start .k-slogan { font-size: 18px; margin: 0; }
+    .k-pa-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 350px; }
+    .k-pa { width: 58px; height: 58px; padding: 3px; box-sizing: border-box; border-radius: 14px;
+        background: linear-gradient(180deg, #fffdf6, #f0e6cf); border: 1.5px solid #e8c46a;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, .45), inset 0 0 0 1px #fff; }
+    .k-pa .k-pic { width: 50px !important; height: 50px !important; border-radius: 10px; object-fit: contain; }
+    .k-portrait-start .k-play { width: min(320px, 78vw); min-height: 66px; font-size: 24px; font-weight: 900; border-radius: 22px; margin-top: 8px; }
 }
