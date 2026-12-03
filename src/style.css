@@ -2006,3 +2006,295 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-portrait-start .k-slogan { background: #07331f !important; border-radius: 999px !important; width: fit-content !important; padding: 1px 14px !important; }
 .k-portrait-start .k-playbar { width: 100%; max-width: 360px; box-sizing: border-box; background: #07331f; border-radius: 24px; padding: 14px 16px; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
 .k-portrait-start .k-playbar .k-play { width: 100% !important; margin: 0 !important; }
+
+/* ================= in-game landscape: the board owns the full width, the panel sits under it =================
+   The board is one wide oval with the lot card big inside it and the players at its two sides in real
+   panels (avatar, name, role, money, their animals). Under the board sits one strip: seller, highest bid,
+   my money, my cards, my state, then the bid buttons. Every figure on the table carries the same unit
+   (جنيه), and nothing is allowed to run past the edge of the screen. */
+.k-bidinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.k-bi { display: inline-flex; align-items: baseline; gap: 4px; font-size: 11px; line-height: 1.5; color: #fff8e6; background: rgba(0, 0, 0, .30); border: 1px solid rgba(232, 196, 106, .35); border-radius: 999px; padding: 0 9px; white-space: nowrap; }
+.k-bi s { text-decoration: none; font-size: 10px; color: rgba(244, 215, 139, .9); }
+.k-bi b { font-size: 12px; font-weight: 800; color: #fff; }
+.k-bidbtns { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.k-bidlab { font-size: 11px; font-weight: 800; color: #f4d78b; white-space: nowrap; }
+.k-bidbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; min-width: 52px; padding: 1px 8px; }
+.k-bidbtn b { font-size: 15px; font-weight: 900; direction: ltr; unicode-bidi: isolate; }
+.k-bidbtn i { font-style: normal; font-size: 9px; opacity: .85; }
+.k-picon { width: 64%; height: 64%; display: block; }
+
+@media (orientation: landscape) and (min-width: 560px) {
+    /* one column, five rows: header / board / panel / me / bottom row */
+    .k-app.kt, .k-app.kt.has-fabs {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: auto minmax(88px, 1fr) auto auto auto !important;
+        column-gap: 0 !important;
+    }
+    .k-app.kt .k-scroll > .k-head, .k-app.kt > .k-head { grid-column: 1 / -1 !important; grid-row: 1 !important; }
+    .k-app.kt .k-scroll > .k-room, .k-app.kt > .k-room { display: none !important; }
+    .k-app.kt .k-scroll > .kt-table, .k-app.kt > .kt-table {
+        grid-column: 1 / -1 !important; grid-row: 2 !important;
+        display: block !important; position: relative !important;
+        height: 100% !important; min-height: 0 !important;
+        padding-inline: 0 !important; overflow: hidden !important;
+    }
+    .k-app.kt .k-scroll > .kt-side, .k-app.kt > .kt-side {
+        grid-column: 1 / -1 !important; grid-row: 3 !important;
+        height: auto !important; max-height: none !important; min-height: 0 !important;
+        display: flex !important; flex-direction: row !important; align-items: stretch !important; gap: 6px !important;
+        overflow: visible !important;
+    }
+    .k-app.kt .k-scroll > .kt-me, .k-app.kt > .kt-me { grid-column: 1 / -1 !important; grid-row: 4 !important; }
+    .k-app.kt .k-scroll > .kt-down, .k-app.kt > .kt-down { grid-column: 1 / -1 !important; grid-row: 5 !important; }
+
+    /* --- the board: oval in the middle, one real player panel on each side --- */
+    .k-app.kt .kt-table .kt-felt,
+    .k-app.kt .kt-table.n1 .kt-felt, .k-app.kt .kt-table.n2 .kt-felt,
+    .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt {
+        position: absolute !important;
+        top: 2px !important; bottom: 2px !important; left: 140px !important; right: 140px !important;
+        width: auto !important; height: auto !important; min-height: 0 !important;
+        border-radius: 44% / 50% !important;
+        border-width: 5px !important;
+        overflow: visible !important;
+    }
+    .k-app.kt .kt-table.n1 .kt-seat,
+    .k-app.kt .kt-table.n2 .kt-seat,
+    .k-app.kt .kt-table.n3 .kt-seat,
+    .k-app.kt .kt-table.n4 .kt-seat {
+        position: absolute !important;
+        inset: auto !important;
+        width: 132px !important; max-width: 132px !important;
+        height: auto !important; max-height: calc(50% - 3px) !important;
+        display: flex !important; flex-direction: column !important; align-items: center !important; gap: 1px !important;
+        padding: 3px 5px 4px !important; border-radius: 12px !important;
+        overflow: hidden !important; z-index: 4 !important;
+    }
+    .k-app.kt .kt-table.n2 .t2-0 { left: 2px !important; right: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+    .k-app.kt .kt-table.n2 .t2-1 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+    .k-app.kt .kt-table.n3 .t3-0 { left: 2px !important; right: auto !important; top: 2px !important; transform: none !important; }
+    .k-app.kt .kt-table.n3 .t3-1 { left: 2px !important; right: auto !important; top: auto !important; bottom: 2px !important; transform: none !important; }
+    .k-app.kt .kt-table.n3 .t3-2 { right: 2px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; }
+    .k-app.kt .kt-table.n4 .t4-0 { left: 2px !important; right: auto !important; top: 2px !important; transform: none !important; }
+    .k-app.kt .kt-table.n4 .t4-1 { left: 2px !important; right: auto !important; top: auto !important; bottom: 2px !important; transform: none !important; }
+    .k-app.kt .kt-table.n4 .t4-2 { right: 2px !important; left: auto !important; top: 2px !important; transform: none !important; }
+    .k-app.kt .kt-table.n4 .t4-3 { right: 2px !important; left: auto !important; top: auto !important; bottom: 2px !important; transform: none !important; }
+
+    .k-app.kt .kt-table .kt-seat .kt-snm { display: flex !important; align-items: center !important; gap: 4px !important; font-size: 12px !important; width: 100% !important; justify-content: center !important; }
+    .k-app.kt .kt-table .kt-seat .kt-snm b { max-width: 84px !important; font-size: 12px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+    .k-app.kt .kt-table .kt-seat .kt-snm em { font-size: 9px !important; padding: 0 4px !important; }
+    .k-app.kt .kt-table .kt-seat .kt-av { width: 28px !important; height: 28px !important; flex: 0 0 auto !important; }
+    .k-app.kt .kt-table .kt-seat .kt-role { flex: 0 0 auto !important; font-size: 10px !important; padding: 0 6px !important; line-height: 1.6 !important; }
+    .k-app.kt .kt-table .kt-seat .kt-smeta { flex: 0 0 auto !important; display: block !important; font-size: 10px !important; line-height: 1.25 !important; }
+    .k-app.kt .kt-table .kt-seat .k-cards { flex: 0 1 auto !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 2px !important; margin: 0 !important; max-width: 100% !important; max-height: 34px !important; overflow: hidden !important; }
+    .k-app.kt .kt-table .kt-seat .k-card-an { width: 30px !important; padding: 1px !important; }
+    .k-app.kt .kt-table .kt-seat .k-card-an .k-pic { width: 26px !important; height: 26px !important; }
+    .k-app.kt .kt-table .kt-seat .k-card-an b { display: none !important; }
+    .k-app.kt .kt-table .kt-seat .k-card-an .k-val { display: none !important; }
+    .k-app.kt .kt-table .kt-seat .k-dim { font-size: 10px !important; line-height: 1.25 !important; }
+
+    /* three or four opponents stack two to a side: drop the money line so the panel keeps its name and cards */
+    .k-app.kt .kt-table.n1 .kt-seat, .k-app.kt .kt-table.n2 .kt-seat { max-height: calc(100% - 6px) !important; }
+    .k-app.kt .kt-table.n3 .kt-seat .kt-smeta, .k-app.kt .kt-table.n4 .kt-seat .kt-smeta { display: none !important; }
+    .k-app.kt .kt-table.n3 .kt-seat .k-cards, .k-app.kt .kt-table.n4 .kt-seat .k-cards { max-height: 24px !important; }
+    .k-app.kt .kt-table.n3 .kt-seat .k-card-an, .k-app.kt .kt-table.n4 .kt-seat .k-card-an { width: 24px !important; }
+    .k-app.kt .kt-table.n3 .kt-seat .k-card-an .k-pic, .k-app.kt .kt-table.n4 .kt-seat .k-card-an .k-pic { width: 20px !important; height: 20px !important; }
+    .k-app.kt .kt-table.n3 .kt-seat .kt-av, .k-app.kt .kt-table.n4 .kt-seat .kt-av { width: 22px !important; height: 22px !important; }
+
+    /* --- the lot card fills the oval: picture on one side, price chip, name and state on the other --- */
+    .k-app.kt .kt-felt .k-auc { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; height: 100% !important; width: 100% !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard {
+        width: min(82%, 340px) !important;
+        height: calc(100% - 8px) !important;
+        max-height: 156px !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+        grid-template-rows: auto auto auto !important;
+        align-items: center !important; justify-items: center !important;
+        column-gap: 4px !important; padding: 3px 6px !important;
+        transform: none !important; animation: none !important; overflow: hidden !important;
+    }
+    .k-app.kt .kt-felt .k-auc .k-lotcard .k-pic {
+        grid-area: 1 / 1 / 4 / 2 !important;
+        width: auto !important; height: auto !important;
+        max-width: 100% !important; max-height: calc(100% - 4px) !important;
+        aspect-ratio: 1 / 1 !important; object-fit: contain !important; object-position: center !important;
+        margin: 0 !important; background: #f6efdc !important; border-radius: 9px !important;
+    }
+    .k-app.kt .kt-felt .k-auc .k-lotcard .k-lotval {
+        grid-area: 1 / 2 / 2 / 3 !important;
+        position: static !important; font-size: 13px !important; min-width: 0 !important;
+        padding: 1px 9px !important; border-width: 1.5px !important; box-shadow: 0 1px 3px rgba(0,0,0,.3) !important;
+        white-space: nowrap !important;
+    }
+    .k-app.kt .kt-felt .k-auc .k-lotcard b { grid-area: 2 / 2 / 3 / 3 !important; font-size: 18px !important; line-height: 1.3 !important; height: auto !important; min-height: 0 !important; white-space: nowrap !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard small { grid-area: 3 / 2 / 4 / 3 !important; font-size: 11px !important; line-height: 1.4 !important; height: auto !important; padding: 0 !important; white-space: nowrap !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard .k-qty { grid-area: 1 / 1 / 2 / 2 !important; justify-self: end !important; align-self: start !important; }
+    .k-app.kt .kt-felt .k-bidchip { font-size: 11px !important; padding: 2px 9px !important; flex: 0 0 auto !important; }
+
+    /* --- the panel under the board: one strip of facts, then the timer and the bid buttons --- */
+    .k-app.kt .kt-side .kt-msg, .k-app.kt .kt-side .kt-bid { display: none !important; }
+    .k-app.kt .kt-side .kt-act { flex: 1 1 auto !important; width: 100% !important; max-height: none !important; min-height: 0 !important; overflow: visible !important; }
+    .k-app.kt .kt-side .kt-act .k-panel { height: auto !important; padding: 3px 8px !important; }
+    .k-app.kt .kt-side .kt-act .k-panel.k-bidpanel {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-areas: "info info" "timer btns" !important;
+        align-items: center !important; justify-content: stretch !important;
+        gap: 2px 10px !important; flex-wrap: nowrap !important;
+    }
+    .k-app.kt .kt-bidpanel .k-bidinfo { grid-area: info; display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; gap: 4px 8px !important; overflow: hidden !important; }
+    .k-app.kt .kt-bidpanel .k-bi { font-size: 11px !important; padding: 0 8px !important; }
+    .k-app.kt .kt-bidpanel .k-bi b { font-size: 12px !important; }
+    .k-app.kt .kt-bidpanel .k-timer { grid-area: timer; margin: 0 !important; flex-wrap: nowrap !important; gap: 6px !important; }
+    .k-app.kt .kt-bidpanel .k-timer-n { font-size: 13px !important; min-width: 0 !important; }
+    .k-app.kt .kt-bidpanel .k-timer-bar { height: 6px !important; flex: 1 1 auto !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtns { grid-area: btns; flex-wrap: nowrap !important; gap: 4px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn { min-width: 50px !important; min-height: 28px !important; padding: 0 7px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn b { font-size: 14px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn i { font-size: 8px !important; }
+    .k-app.kt .kt-bidpanel .k-passbtn { min-height: 28px !important; font-size: 11px !important; padding: 0 9px !important; }
+    .k-app.kt .kt-bidpanel .k-bidlab { font-size: 10px !important; }
+    .k-app.kt .kt-side .kt-act .k-hint { display: none !important; }
+    .k-app.kt .kt-side .kt-act .k-panel > .k-row.wrap { flex-wrap: nowrap !important; }
+}
+
+/* the shortest boards (784x285 and below): a tighter panel and a smaller card, nothing hidden */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 320px) {
+    .k-app.kt .kt-bidpanel .k-bidinfo { gap: 3px 6px !important; }
+    .k-app.kt .kt-bidpanel .k-bi { font-size: 10px !important; padding: 0 6px !important; }
+    .k-app.kt .kt-bidpanel .k-bi b { font-size: 11px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn { min-width: 44px !important; min-height: 24px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn b { font-size: 12px !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard { max-height: 96px !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard b { font-size: 15px !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard .k-lotval { font-size: 11px !important; padding: 0 7px !important; }
+    .k-app.kt .kt-table .kt-seat { width: 118px !important; max-width: 118px !important; padding: 2px 4px 3px !important; }
+    .k-app.kt .kt-table .kt-seat .kt-av { width: 22px !important; height: 22px !important; }
+    .k-app.kt .kt-table .kt-seat .kt-snm { font-size: 11px !important; }
+    .k-app.kt .kt-table .kt-felt { left: 124px !important; right: 124px !important; }
+}
+
+/* the bid buttons stay one tight pair of lines at every height, and on a short board the bottom two
+   rows give back the pixels the panel needs, so the buttons are never half-covered */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-bidpanel .k-bidbtn { min-height: 24px !important; padding: 0 7px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn b { font-size: 13px !important; line-height: 1.1 !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn i { font-size: 8px !important; line-height: 1.1 !important; }
+    .k-app.kt .kt-bidpanel .k-passbtn { min-height: 24px !important; }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 320px) {
+    .k-app.kt .k-scroll > .kt-me, .k-app.kt > .kt-me { min-height: 24px !important; max-height: 26px !important; padding: 1px 6px !important; gap: 4px !important; }
+    .k-app.kt .kt-me .kt-menm { font-size: 11px !important; }
+    .k-app.kt .kt-me .k-cards.big .k-card-an { width: 18px !important; }
+    .k-app.kt .kt-me .k-cards.big .k-card-an .k-pic { width: 15px !important; height: 15px !important; }
+    .k-app.kt .kt-me .k-reactrow button { min-height: 20px !important; font-size: 12px !important; }
+    .k-app.kt .k-scroll > .kt-down, .k-app.kt > .kt-down { min-height: 22px !important; }
+    .k-app.kt .kt-down .k-btn, .k-app.kt .kt-down summary { min-height: 22px !important; font-size: 10px !important; padding: 0 7px !important; }
+    .k-app.kt .kt-bidpanel .k-bi { font-size: 10px !important; padding: 0 6px !important; }
+    .k-app.kt .kt-bidpanel .k-bi b { font-size: 11px !important; }
+}
+
+/* the panel and the card size from their own content: no percentage height can squeeze them */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-side .kt-act { height: auto !important; }
+    .k-app.kt .kt-side .kt-act .k-panel.k-bidpanel { height: auto !important; }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 320px) {
+    .k-app.kt .kt-bidpanel .k-bidbtn i { display: none !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn { min-height: 22px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn b { font-size: 12px !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard b { font-size: 15px !important; line-height: 1.2 !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard .k-lotval { font-size: 11px !important; padding: 0 7px !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard small { font-size: 9px !important; line-height: 1.2 !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard { padding: 2px 5px !important; }
+}
+
+/* the card is stretched by its own row so it fills the oval at every height, and the timer stays one thin line */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-felt .k-auc { align-items: stretch !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard { height: auto !important; margin: 4px 0 !important; align-content: center !important; }
+    .k-app.kt .kt-bidpanel .k-timer { height: 20px !important; align-items: center !important; }
+    .k-app.kt .kt-bidpanel .k-timer-n { line-height: 1 !important; }
+}
+
+/* final say on the lot card: it fills the oval's height, so the price chip, the animal name and the
+   state label always have room, at 347px and at 285px alike */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-felt .k-auc.k-auc { align-items: stretch !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard.k-lotcard {
+        width: min(82%, 340px) !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 5px 0 !important;
+        align-self: stretch !important;
+        align-content: center !important;
+        overflow: hidden !important;
+    }
+}
+
+/* the bid strip, at full specificity: one facts line, then the timer and the buttons, sized in pixels
+   so no earlier rule can stretch it and push the buttons under the player bar */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-side .kt-act .k-panel.k-bidpanel {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-areas: "info info" "timer btns" !important;
+        gap: 2px 10px !important;
+        align-items: center !important;
+        padding: 3px 8px !important;
+        height: auto !important;
+        max-height: none !important;
+        flex-wrap: nowrap !important;
+    }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bidinfo { grid-area: info !important; display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; overflow: hidden !important; gap: 4px 8px !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-timer { grid-area: timer !important; height: 18px !important; min-height: 0 !important; margin: 0 !important; flex-wrap: nowrap !important; gap: 6px !important; align-items: center !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-timer-n { font-size: 12px !important; line-height: 1 !important; min-width: 0 !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-timer-bar { height: 5px !important; flex: 1 1 auto !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bidbtns { grid-area: btns !important; flex-wrap: nowrap !important; gap: 4px !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-btn { min-height: 26px !important; height: 26px !important; font-size: 11px !important; padding: 0 8px !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bidbtn { min-width: 50px !important; flex-direction: column !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bidbtn b { font-size: 13px !important; line-height: 1 !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bidbtn i { font-size: 8px !important; line-height: 1 !important; }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 320px) {
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bidbtn i { display: none !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-btn { min-height: 24px !important; height: 24px !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bi { font-size: 10px !important; padding: 0 6px !important; }
+    .k-app.kt .kt-side .kt-act .k-bidpanel .k-bi b { font-size: 11px !important; }
+}
+
+/* the sealed-bid money picker becomes one row of notes in the strip under the board, so it can never
+   grow taller than the panel and cover the player bar */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-side .kt-act .k-picker { display: flex !important; flex-direction: row !important; align-items: center !important; flex-wrap: nowrap !important; gap: 8px !important; width: 100% !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-hint { display: none !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick-grid { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 6px !important; flex: 0 1 auto !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 3px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick .k-note { height: 22px !important; font-size: 11px !important; padding: 0 5px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick .k-step { gap: 0 !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick .k-step button { min-height: 22px !important; height: 22px !important; width: 22px !important; padding: 0 !important; font-size: 13px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick .k-step span { font-size: 11px !important; min-width: 26px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-sum { margin: 0 !important; font-size: 11px !important; white-space: nowrap !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-row { margin: 0 !important; gap: 4px !important; flex-wrap: nowrap !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-row .k-btn { min-height: 26px !important; height: 26px !important; font-size: 11px !important; padding: 0 9px !important; }
+}
+
+/* fixed line boxes on the lot card so its three lines can never sit on top of each other,
+   and one unbroken row for every action panel under the board */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-felt .k-auc .k-lotcard .k-lotval { height: 22px !important; line-height: 19px !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard b { height: 23px !important; line-height: 23px !important; }
+    .k-app.kt .kt-felt .k-auc .k-lotcard small { height: 15px !important; line-height: 15px !important; }
+    .k-app.kt .kt-side .kt-act .k-panel { flex-wrap: wrap !important; align-items: center !important; justify-content: flex-start !important; gap: 3px 8px !important; }
+    .k-app.kt .kt-side .kt-act .k-panel > .k-timer { flex: 1 1 100% !important; width: auto !important; }
+}
+
+/* the sealed-bid steppers shrink to fit one row under the timer */
+@media (orientation: landscape) and (min-width: 560px) {
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick .k-note { min-width: 0 !important; width: auto !important; height: 20px !important; font-size: 10px !important; padding: 0 4px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick .k-step button { min-height: 20px !important; height: 20px !important; width: 20px !important; font-size: 12px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick .k-step span { font-size: 10px !important; min-width: 22px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker { gap: 6px !important; }
+    .k-app.kt .kt-side .kt-act .k-picker .k-pick-grid { gap: 4px !important; }
+}

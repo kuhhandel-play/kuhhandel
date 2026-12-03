@@ -47,6 +47,8 @@ function CardBacks({ n }: { n: number }) {
     return <span className="kt-backs">{Array.from({ length: k }).map((_, i) => <span key={i} className="kt-back" />)}{n > 12 ? <span className="kt-back-more">+{n - 12}</span> : null}</span>;
 }
 const ChatIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>;
+// a player glyph instead of the name's first letter: two players called داليا and دوو both showed "د"
+const PersonIcon = () => <svg className="k-picon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.6" r="4.1" fill="currentColor" /><path d="M3.5 21c0-4.4 3.8-7.2 8.5-7.2S20.5 16.6 20.5 21z" fill="currentColor" /></svg>;
 const PhoneIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h3l1.6 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z" /></svg>;
 function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]} alt={ANIMALS[a].n} draggable={false} />; }
 
@@ -206,7 +208,7 @@ function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
 }
 
 function Note({ v, n, big }: { v: number; n?: number; big?: boolean }) {
-    return <span className={'k-note n' + v + (big ? ' big' : '')}>{v}<i>ج.م</i>{n && n > 1 ? <b>×{n}</b> : null}</span>;
+    return <span className={'k-note n' + v + (big ? ' big' : '')}>{v}<i>جنيه</i>{n && n > 1 ? <b>×{n}</b> : null}</span>;
 }
 
 function Chips({ money }: { money: number[] }) {
@@ -323,19 +325,25 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         const h = ph.high ? ph.high.amt : 0;
         const mine = who === meIdx;
         const canBid = ph.seller !== meIdx && ph.order.includes(meIdx);
-        return <div className={'k-panel' + (canBid ? '' : ' is-bare')}>
-            <p className="k-big">أعلى سعر: {ph.high ? `${h} (${s.players[ph.high.p].name})` : 'لسه محدش هندل'}</p>
-            {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتهندل. بتستنى الباقيين.</p>
-                : canBid ? <>
-                    {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
-                    <p className="k-hint">{mine ? 'دورك تهندل:' : 'تقدر تهندل انت كمان على الحيوان:'} فلوسك: {sum(me.money)}.</p>
-                    <div className="k-row wrap">
-                        {[10, 50, 100, 500].map(inc => <button type="button" key={inc} className="k-btn" onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}>هندل {inc} (={h + inc})</button>)}
-                        {mine ? <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
-                    </div>
-                    {h + 10 > sum(me.money) ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
-                    </>
-                    : <p className="k-hint">{s.players[who as number].name} بيفكر...</p>}
+        const myCards = me.animals.reduce((a, b) => a + b, 0);
+        const myState = ph.seller === meIdx ? 'انت اللي بتبيع' : canBid ? (mine ? 'دورك تهندل' : 'تقدر تهندل') : 'بتتفرج';
+        return <div className="k-panel k-bidpanel">
+            <div className="k-bidinfo">
+                <span className="k-bi"><s>البايع</s><b>{s.players[ph.seller].name}</b></span>
+                <span className="k-bi"><s>أعلى هندلة</s><b>{ph.high ? h + ' جنيه' : 'لسه محدش'}</b></span>
+                <span className="k-bi"><s>فلوسك</s><b>{myMoney} جنيه</b></span>
+                <span className="k-bi"><s>كروتك</s><b>{myCards}</b></span>
+                <span className="k-bi"><s>حالتك</s><b>{myState}</b></span>
+            </div>
+            {canBid ? <>
+                {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
+                <div className="k-row wrap k-bidbtns">
+                    <span className="k-bidlab">هندل بـ</span>
+                    {[10, 50, 100, 500].map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'هندل ' + (h + inc) + ' جنيه'} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>{h + inc}</b><i>جنيه</i></button>)}
+                    {mine ? <button type="button" className="k-btn warn k-passbtn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
+                </div>
+                {h + 10 > myMoney ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
+            </> : <p className="k-hint">{ph.seller === meIdx ? 'انت اللي بتبيع، مش بتهندل. بتستنى الباقيين.' : s.players[who as number].name + ' بيفكر...'}</p>}
         </div>;
     }
     if (ph.t === 'auction') {
@@ -356,12 +364,12 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
     if (ph.t === 'sellerChoice') {
         const A = ANIMALS[ph.animal];
         if (ph.seller === meIdx) return <div className="k-panel">
-            <p className="k-big">أعلى سعر على {A.n}: {ph.amt} من {s.players[ph.buyer].name}</p>
+            <p className="k-big">أعلى سعر على {A.n}: {ph.amt} جنيه من {s.players[ph.buyer].name}</p>
             <p className="k-hint">السعر ده بيظهرلك انت بس لأنك اللي بتبيع. الباقيين مش شايفين غير مين كسب.</p>
             <Timer id={'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0)} secs={60} label="وقتك تقرر، ولو خلص هيتباع بالسعر ده" onExpire={() => { if (stillOpen('sellerChoice', 'sell-' + ph.animal + '-' + ph.amt + '-' + (ph.raises || 0))) dispatch({ type: 'sellerTake' }); }} />
             <div className="k-col">
-                <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'sellerTake' })}>بيعه وخد {ph.amt}</button>
-                <button type="button" className="k-btn" disabled={myMoney < ph.amt} onClick={() => dispatch({ type: 'sellerBuy' })}>اشتريه انت بـ {ph.amt}</button>
+                <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'sellerTake' })}>بيعه وخد {ph.amt} جنيه</button>
+                <button type="button" className="k-btn" disabled={myMoney < ph.amt} onClick={() => dispatch({ type: 'sellerBuy' })}>اشتريه انت بـ {ph.amt} جنيه</button>
             </div>
         </div>;
     }
@@ -372,13 +380,13 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
             const key = 'buy-' + ph.animal + '-' + ph.amt + '-' + ph.raises;
             const canRaise = true; // بلا حد للزيادة طالما معاه فلوس
             return <div className="k-panel">
-                <p className="k-big">{sn} قرر يشتري {A.n} بالسعر ده: {ph.amt}</p>
+                <p className="k-big">{sn} قرر يشتري {A.n} بالسعر ده: {ph.amt} جنيه</p>
                 <p className="k-hint">تقدر تزوّد السعر تاني، أو تقبل وتاخد الفلوس.</p>
                 <Timer id={key} secs={60} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
                 <div className="k-row wrap">
-                    {[10, 50, 100, 500].map(st => <button key={st} type="button" className="k-btn" disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}>زوّد {st} (={ph.amt + st})</button>)}
+                    {[10, 50, 100, 500].map(st => <button key={st} type="button" className="k-btn k-bidbtn" disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}><b>{ph.amt + st}</b><i>زوّد {st}</i></button>)}
                 </div>
-                <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'buyerAccept' })}>اقبل وخد {ph.amt}</button>
+                <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'buyerAccept' })}>اقبل وخد {ph.amt} جنيه</button>
             </div>;
         }
         return <div className="k-panel">
@@ -463,7 +471,7 @@ function LotCenter({ s }: { s: S }) {
         const A = ANIMALS[ph.animal];
         return <div className="k-duel">
             <Stack n={1} hide label={s.players[ph.c].name} />
-            <div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v}</span><Pic a={ph.animal} />{ph.qty > 1 ? <i className="k-qty">×2</i> : null}<b>{A.n}</b><small>كوهاندل!</small></div>
+            <div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v} جنيه</span><Pic a={ph.animal} />{ph.qty > 1 ? <i className="k-qty">×2</i> : null}<b>{A.n}</b><small>كوهاندل!</small></div>
             <Stack n={1} hide label={s.players[ph.d].name} />
         </div>;
     }
@@ -471,7 +479,7 @@ function LotCenter({ s }: { s: S }) {
         const A = ANIMALS[ph.animal];
         const amt = ph.t === 'auction' ? 0 : ph.amt;
         const who = ph.t === 'auction' ? '' : s.players[ph.buyer].name;
-        return <div className="k-auc"><div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v}</span><Pic a={ph.animal} /><b>{A.n}</b><small>{ph.t === 'auction' ? 'هندلة' : 'البيع'}</small></div>
+        return <div className="k-auc"><div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v} جنيه</span><Pic a={ph.animal} /><b>{A.n}</b><small>{ph.t === 'auction' ? 'للهندلة' : 'للبيع'}</small></div>
             <div className="k-bidchip">{ph.t !== 'auction' ? <><span className="k-coin">🪙</span><small>{who}</small></> : <small>{ph.mode === 'open' ? 'لسه محدش هندل' : '🤫 هندلات سرية'}</small>}</div></div>;
     }
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
@@ -620,9 +628,9 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 </div>
                     {s.phase.t === 'turn' && s.deck.length > 0 ? <div className="kt-status" role="status"><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على ' + s.players[s.turn].name}</small><b>{s.turn === meIdx ? 'دوس على الكارت عشان تبيع' : 'بيكشف كارت'}</b></div> : null}
                 {opps.map(({ p, i }, idx) => { const bl0 = (s as any).bluff; const eye0 = !!(bl0 && bl0.p === i && Date.now() < bl0.until); return <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '') + (eye0 ? ' is-blown' : '')}>
-                    <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
+                    <div className="kt-snm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
-                    <div className="kt-smeta">{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === i && Date.now() < bl.until); return eye ? '👁 💵 ' + sum(p.money) : '💵 ' + p.money.length })()}{online && !p.human ? ' • 🤖' : ''}</div>
+                    <div className="kt-smeta">{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === i && Date.now() < bl.until); return eye ? '👁 💵 ' + sum(p.money) + ' جنيه' : '💵 ' + arNotes(p.money.length) })()}{online && !p.human ? ' • 🤖' : ''}</div>
                     <Badges animals={p.animals} />
                 </div> })}
             </div>
@@ -631,8 +639,8 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             {(() => { const ph = s.phase as any;
                 if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
                 const sellerName = s.players[ph.seller].name;
-                const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? s.players[ph.high.p].name + ' هندل بـ ' + ph.high.amt : 'لسه محدش هندل') : '🤫 هندلات سرية') : s.players[ph.buyer].name + ' أعلى سعر';
-                return <div className="kt-bid" role="status"><small>🪙 البايع (الفلوس بتروحله): <u>{sellerName}</u></small><b>{line}</b></div>; })()}
+                const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? 'أعلى هندلة: ' + ph.high.amt + ' جنيه من ' + s.players[ph.high.p].name : 'لسه محدش هندل') : '🤫 هندلات سرية') : 'أعلى سعر: ' + s.players[ph.buyer].name + ' • ' + ph.amt + ' جنيه';
+                return <div className="kt-bid" role="status"><small>🪙 البايع: <u>{sellerName}</u></small><b>{line}</b></div>; })()}
             {(() => { const ph = s.phase as any; const la = (s as any).lastA;
                 if (!la || ph.t === 'auction' || ph.t === 'sellerChoice' || ph.t === 'buyerChoice') return null;
                 return <div className="kt-bid kt-res" role="status">
@@ -643,7 +651,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
             <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-menm"><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}
-                    <span className="kt-money">فلوسك: <b>{sum(me.money)}</b></span></div>
+                    <span className="kt-money">فلوسك: <b>{sum(me.money)}</b> جنيه</span></div>
                 <Badges animals={me.animals} big />
                 <div className="kt-moneylow">
                     <Chips money={me.money} />
@@ -671,7 +679,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{s.turn === meIdx ? <em>دورك</em> : null}</div>
                     <Badges animals={me.animals} big />
                     {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
-                    <div className="k-money k-mine"><span>فلوسك: <b>{sum(me.money)}</b></span><Chips money={me.money} /></div>
+                    <div className="k-money k-mine"><span>فلوسك: <b>{sum(me.money)}</b> جنيه</span><Chips money={me.money} /></div>
                 </section>
             </div>
             <div className="k-down">
@@ -682,7 +690,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         </>}
         </div>
         {(onChat || onVoice) ? <div className={'k-dock' + (callOn ? ' has-call' : '')}>
-            <div className="k-dock-money"><span>فلوسك: <b>{sum(me.money)}</b></span><Chips money={me.money} /></div>
+            <div className="k-dock-money"><span>فلوسك: <b>{sum(me.money)}</b> جنيه</span><Chips money={me.money} /></div>
             {onChat ? <button type="button" className="k-chatfab" aria-label="افتح الشات" title="الشات" onClick={onChat}><ChatIcon />{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
             {onVoice ? <button type="button" className={'k-voicefab' + (voiceRec === 'rec' || callOn ? ' is-rec' : '')} aria-label={voiceRec === 'rec' ? 'وقف التسجيل وابعت' : callOn ? 'اقفل المكالمة الصوتية' : 'مكالمة صوت مباشرة مع اللاعبين'} title={callOn ? 'اقفل المكالمة' : 'مكالمة صوت مباشرة'} disabled={voiceRec === 'sending'} onClick={onVoice}>{voiceRec === 'rec' ? `⏹ ${voiceSecs || 0}` : voiceRec === 'sending' ? '…' : <><PhoneIcon />{callOn && callPeers ? <b>{callPeers}</b> : null}</>}</button> : null}
             {callOn && onCallMute ? <button type="button" className={'k-mutfab' + (callMuted ? ' is-off' : '')} aria-label={callMuted ? 'شغّل المايك' : 'اكتم المايك'} title={callMuted ? 'شغّل المايك' : 'اكتم المايك'} onClick={onCallMute}>{callMuted ? '🔇' : '🎙️'}</button> : null}
@@ -1638,7 +1646,7 @@ function VoiceBtn() {
     return <button type="button" className="k-voicebtn" aria-label={label} title={label} onClick={() => { setVoice(next); setM(next); if (next !== 'off') say('welcome', true); }}>{m === 'f' ? '👩' : m === 'm' ? '👨' : '🔇'}</button>;
 }
 
-function mockState(n: number): S {
+function mockState(n: number, v?: string): S {
     const names = ['أنت', 'محمد', 'داليا', 'خالد', 'ناديه'].slice(0, n);
     const animals = [
         [0, 0, 2, 0, 1, 0, 0, 0, 0, 0],
@@ -1655,10 +1663,15 @@ function mockState(n: number): S {
         [0, 0, 50],
     ];
     const players = names.map((name, i) => ({ name, human: i === 0, money: money[i], animals: animals[i] }));
+    const phase: any = v === 'seller' ? { t: 'sellerChoice', animal: 4, seller: 0, buyer: 2, amt: 80, raises: 0 }
+        : v === 'sealed' ? { t: 'auction', animal: 4, seller: 1, order: [0, 2], i: 0, high: null, pass: 0, limits: {}, sealed: {}, mode: 'sealed' }
+        : v === 'turn' ? { t: 'turn' }
+        : v === 'over' ? { t: 'over' }
+        : { t: 'auction', animal: 4, seller: 1, order: players.map((_, i) => i).filter(i => i !== 1), i: 0, high: { p: 2, amt: 90 }, pass: 0, limits: {}, sealed: {}, mode: 'open' };
     return {
         sold: players.map(() => 3), players, deck: Array.from({ length: 31 }, (_, i) => i % 10),
         turn: 0, donkeys: 0,
-        phase: { t: 'auction', animal: 4, seller: 1, order: players.map((_, i) => i).filter(i => i !== 1), i: 0, high: { p: 2, amt: 90 }, pass: 0, limits: {}, sealed: {}, mode: 'open' },
+        phase,
         log: ['محمد كشف خروف وبدأ هندلة', 'داليا زوّدت لـ 90', 'أنت عدّيت'],
         msg: 'أعلى سعر: 90 (داليا). دورك تهندل',
         emptyTurns: 0,
@@ -1667,11 +1680,13 @@ function mockState(n: number): S {
 
 function TablePreview() {
     const q = /[?&]n=([345])/.exec(location.search);
+    const vq = /[?&]ph=([a-z]+)/.exec(location.search);
+    const v = vq ? vq[1] : undefined;
     const start = q ? Number(q[1]) : 3;
     const [n, setN] = useState(start);
-    const [s, setS] = useState<S>(() => mockState(start));
+    const [s, setS] = useState<S>(() => mockState(start, v));
     const [rec, setRec] = useState<'idle' | 'rec'>('idle');
-    const pick = (k: number) => { setN(k); setS(mockState(k)); };
+    const pick = (k: number) => { setN(k); setS(mockState(k, v)); };
     return <>
         {q ? null : <div className="kt-prevbar">
             <span>معاينة التصميم الجديد</span>
