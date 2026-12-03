@@ -1467,41 +1467,40 @@ function AppInner() {
             <button type="button" className="k-btn small" onClick={exit}>رجوع</button>
         </div>
     </div>;
-    if (savedOn && !saved && mode === 'home') return <div className="k-app" dir="rtl" lang="ar">
-        <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
-        <div className="k-panel">
+    // a game that is still running comes back as a card over the home page: the farm and the home stay
+    // visible behind it, and it never takes the whole screen
+    const resumeCard = savedOn && !saved ? <div className="k-modalback">
+        <div className="k-modal" dir="rtl" role="dialog" aria-label="عندك لعبة أونلاين شغالة">
             <h3>عندك لعبة أونلاين شغالة</h3>
             <p className="k-hint">عايز تخرج من اللعبة ولا تكمل في نفس الدور؟ ({savedOn.role === 'host' ? 'انت صاحب الغرفة' : 'انت لاعب في الغرفة'})</p>
             <button type="button" className="k-btn primary big" onClick={() => { setResumeOn(savedOn); setCode(savedOn.code); setName(savedOn.name); setSavedOn(null); setMode(savedOn.role); }}>كمّل اللعبة</button>
             <button type="button" className="k-btn big" onClick={() => { clearOnline(); setSavedOn(null); enter('auto'); }}>ابدأ لعبة جديدة</button>
             <button type="button" className="k-btn warn big" onClick={() => { clearOnline(); setSavedOn(null); }}>اخرج من اللعبة</button>
         </div>
-    </div>;
-    if (saved && mode === 'home') return <div className="k-app" dir="rtl" lang="ar">
-        <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
-        <div className="k-panel">
+    </div> : saved ? <div className="k-modalback">
+        <div className="k-modal" dir="rtl" role="dialog" aria-label="عندك لعبة شغالة">
             <h3>عندك لعبة شغالة</h3>
             <p className="k-hint">عايز تخرج من اللعبة ولا تكمل في نفس الدور؟</p>
             <button type="button" className="k-btn primary big" onClick={() => { setSoloN(saved.n); setResumeS(saved.s); setSaved(null); setMode('solo'); }}>كمّل اللعبة</button>
             <button type="button" className="k-btn big" onClick={() => { setSoloN(saved.n); setResumeS(null); clearSaved(); setSaved(null); setMode('solo'); }}>ابدأ لعبة جديدة</button>
             <button type="button" className="k-btn warn big" onClick={() => { clearSaved(); setSaved(null); }}>اخرج من اللعبة</button>
         </div>
-    </div>;
+    </div> : null;
     if (mode === 'solo') return <Solo onExit={() => { clearSaved(); setResumeS(null); exit(); }} n={soloN} resume={resumeS || undefined} />;
     if (mode === 'auto') return <Auto name={nm} onExit={exit} />;
     if (mode === 'host') return <Online key={code} role="host" name={resumeOn ? resumeOn.name : nm} code={code} onExit={() => { setResumeOn(null); exit(); }} advertise={!resumeOn} resume={resumeOn || undefined} />;
     if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} resume={resumeOn || undefined} />;
     return <>
     <div className="k-farm k-farm-home" aria-hidden="true" style={{ backgroundImage: 'url(bg-wide.jpg)' }} />
-    <div className="k-app" dir="rtl" lang="ar">
+    <div className="k-app k-home" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <p className="k-slogan">الألماني بقى مصري</p>
         <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><Pic a={i} /></span>)}</div>
-        <div className="k-panel">
+        <div className="k-panel k-home-p1">
             <h3>العب لوحدك</h3>
             <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>
         </div>
-        <div className="k-panel">
+        <div className="k-panel k-home-p2">
             <h3>العب أونلاين مع أي حد</h3>
             <p className="k-hint">دوس الزرار وهتدخل غرفة شغالة لوحدك، من غير كود. لو مفيش غرفة، هتفتح واحدة وتستنى أصحابك. تجريبي: بيعتمد على خدمة خارجية مجانية وممكن يتأخر أو يقطع.</p>
             <button type="button" className="k-btn primary big" onClick={() => enter('auto')}>العب أونلاين دلوقتي</button>
@@ -1523,11 +1522,12 @@ function AppInner() {
             <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
             <RulesBtn />
         </div>
-        <div className="k-panel">
+        <div className="k-panel k-home-name">
             <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder={acct.user || 'مثلا: محمد'} onChange={e => setName(e.target.value)} /></label>
             {!acct.user && !name.trim() ? <p className="k-hint">الزائر لازم يكتب اسم قبل ما يلعب أونلاين.</p> : null}
         </div>
             </div>
+        {resumeCard}
     </>;
 }
 

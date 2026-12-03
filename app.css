@@ -2298,3 +2298,111 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-app.kt .kt-side .kt-act .k-picker { gap: 6px !important; }
     .k-app.kt .kt-side .kt-act .k-picker .k-pick-grid { gap: 4px !important; }
 }
+
+/* a running game comes back as a card over the home page: the farm and the home stay visible behind it,
+   and it never takes the whole screen */
+.k-modalback { position: fixed; inset: 0; z-index: 9990; display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(4, 24, 15, .55); }
+.k-modal {
+    width: min(430px, 100%); max-height: calc(100% - 4px); overflow: auto; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 7px; padding: 10px 14px 12px; border-radius: 16px;
+    background: linear-gradient(180deg, #16573c, #0a3423); border: 2px solid #e8c46a;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08);
+    color: #f6f1e3;
+}
+.k-modal h3 { margin: 0; font-size: 17px; color: #f4d78b; text-align: center; }
+.k-modal .k-hint { margin: 0; font-size: 13px; text-align: center; }
+.k-modal .k-btn { min-height: 34px; font-size: 15px; }
+
+/* home on a short landscape phone (the browser bar eats the height): the whole page fits one screen -
+   title, slogan, animal strip, the play buttons, the login, the tagline and the rules - and every button
+   keeps its own size in the middle of its box instead of stretching into a bar across the page */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app.k-home {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "head    head"
+            "slogan  slogan"
+            "animals animals"
+            "solo    online"
+            "acct    acct"
+            "name    hero"
+            "more    more";
+        align-content: center; align-items: stretch; min-height: 100vh; box-sizing: border-box;
+        gap: 4px 10px !important; max-width: none; margin: 0; padding: 4px 10px 6px !important;
+    }
+    .k-app.k-home > .k-head { grid-area: head; border-bottom: 0; padding: 0 !important; }
+    .k-app.k-home > .k-head h1 { font-size: 20px !important; }
+    .k-app.k-home > .k-slogan { grid-area: slogan; justify-self: center; width: fit-content !important; font-size: 15px !important; line-height: 1.25 !important; margin: 0 !important; }
+    .k-app.k-home > .k-animals { grid-area: animals; height: 42px !important; margin: 0 !important; }
+    .k-app.k-home > .k-animals .k-animal { width: 36px !important; height: 36px !important; flex: 0 0 36px !important; padding: 2px !important; }
+    .k-app.k-home > .k-animals .k-animal .k-pic { width: 31px !important; height: 31px !important; }
+    .k-app.k-home > .k-panel.k-home-p1 { grid-area: solo; }
+    .k-app.k-home > .k-panel.k-home-p2 { grid-area: online; }
+    .k-app.k-home > .k-acct { grid-area: acct; }
+    .k-app.k-home > .k-panel.k-home-name { grid-area: name; }
+    .k-app.k-home > .k-hero { grid-area: hero; }
+    .k-app.k-home > .k-more { grid-area: more; }
+
+    .k-app.k-home .k-btn { flex: 0 1 auto !important; width: auto !important; max-width: 100%; min-height: 34px !important; font-size: 14px !important; padding: 0 14px !important; }
+    .k-app.k-home .k-btn.big { min-height: 38px !important; font-size: 15px !important; padding: 0 20px !important; }
+    .k-app.k-home .k-row { justify-content: center !important; flex-wrap: wrap !important; gap: 7px !important; }
+
+    .k-app.k-home .k-home-p1 { flex-direction: column; align-items: center; justify-content: center; gap: 4px !important; padding: 4px 6px !important; }
+    .k-app.k-home .k-home-p1 h3, .k-app.k-home .k-home-p2 h3 { font-size: 14px !important; text-align: center; }
+    .k-app.k-home .k-home-p2 { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px !important; padding: 4px 6px !important; }
+
+    .k-app.k-home .k-acct { flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; gap: 6px !important; padding: 3px 8px !important; }
+    .k-app.k-home .k-acct h3 { font-size: 12px !important; }
+    .k-app.k-home .k-acct .k-label { flex: 0 0 auto !important; font-size: 11px !important; gap: 4px !important; }
+    .k-app.k-home .k-acct .k-input { flex: 0 0 118px !important; width: 118px !important; min-width: 0 !important; height: 28px !important; min-height: 28px !important; font-size: 12px !important; }
+    .k-app.k-home .k-acct .k-row { flex: 0 0 auto !important; flex-wrap: nowrap !important; gap: 5px !important; }
+    .k-app.k-home .k-acct .k-btn { min-height: 28px !important; font-size: 12px !important; padding: 0 9px !important; }
+
+    .k-app.k-home .k-home-name { flex-direction: row; align-items: center; justify-content: center; gap: 6px !important; padding: 4px 6px !important; }
+    .k-app.k-home .k-home-name .k-label { display: flex; align-items: center; gap: 5px; flex: 0 1 auto; font-size: 11px !important; white-space: nowrap; }
+    .k-app.k-home .k-home-name .k-input { width: 132px !important; height: 28px !important; min-height: 28px !important; margin: 0 !important; font-size: 12px !important; flex: 0 0 132px !important; }
+
+    .k-app.k-home > .k-hero { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; padding: 0 !important; }
+    .k-app.k-home > .k-hero .k-tagline { margin: 0 !important; font-size: 11px !important; }
+    .k-app.k-home > .k-hero .k-rulesbtn { margin: 0 !important; min-height: 28px !important; font-size: 12px !important; padding: 0 12px !important; }
+
+    .k-app.k-home > .k-more { display: flex !important; align-items: center; justify-content: center; justify-self: center; width: fit-content !important; max-width: 100%; padding: 1px 10px !important; border-radius: 999px; }
+    .k-app.k-home > .k-more summary { min-height: 24px !important; font-size: 12px !important; display: flex; align-items: center; justify-content: center; }
+}
+@media (orientation: landscape) and (max-height: 336px) {
+    .k-app.k-home { gap: 3px 10px !important; padding: 3px 10px 4px !important; }
+    .k-app.k-home > .k-animals { height: 36px !important; }
+    .k-app.k-home > .k-animals .k-animal { width: 31px !important; height: 31px !important; flex: 0 0 31px !important; }
+    .k-app.k-home > .k-animals .k-animal .k-pic { width: 26px !important; height: 26px !important; }
+}
+
+/* the shortest landscape screens (a small phone with the browser bar showing): tighten the same home grid
+   until it still fits without scrolling */
+@media (orientation: landscape) and (max-height: 340px) {
+    .k-app.k-home { gap: 2px 8px !important; padding: 2px 8px 3px !important; }
+    .k-app.k-home .k-btn { min-height: 30px !important; font-size: 12px !important; padding: 0 10px !important; }
+    .k-app.k-home .k-btn.big { min-height: 34px !important; font-size: 14px !important; padding: 0 16px !important; }
+    .k-app.k-home .k-home-p1 h3, .k-app.k-home .k-home-p2 h3 { font-size: 12px !important; }
+    .k-app.k-home .k-home-p1, .k-app.k-home .k-home-p2 { padding: 2px 6px !important; gap: 3px !important; }
+    .k-app.k-home .k-acct { padding: 2px 6px !important; gap: 5px !important; }
+    .k-app.k-home .k-acct .k-input { height: 26px !important; min-height: 26px !important; flex: 0 0 106px !important; width: 106px !important; }
+    .k-app.k-home .k-acct .k-btn { min-height: 26px !important; font-size: 11px !important; padding: 0 8px !important; }
+    .k-app.k-home .k-home-name { padding: 2px 6px !important; }
+    .k-app.k-home .k-home-name .k-input { height: 26px !important; min-height: 26px !important; }
+    .k-app.k-home > .k-hero .k-rulesbtn { min-height: 26px !important; }
+    .k-app.k-home > .k-more summary { min-height: 22px !important; }
+}
+
+/* narrow landscape phones (under 700px wide): the login needs two rows instead of one, and on the shortest
+   of them the animal strip steps aside so the page still fits without scrolling */
+@media (orientation: landscape) and (max-width: 700px) and (max-height: 520px) {
+    .k-app.k-home { gap: 3px 10px !important; padding: 3px 10px 4px !important; }
+    .k-app.k-home .k-acct { flex-wrap: wrap !important; }
+    .k-app.k-home > .k-hero { flex-wrap: nowrap; gap: 5px; }
+    .k-app.k-home > .k-hero .k-tagline { font-size: 9px !important; white-space: nowrap; }
+    .k-app.k-home > .k-hero .k-rulesbtn { font-size: 10px !important; padding: 0 8px !important; white-space: nowrap; min-height: 26px !important; }
+}
+@media (orientation: landscape) and (max-width: 700px) and (max-height: 340px) {
+    .k-app.k-home > .k-animals { display: none !important; }
+}
