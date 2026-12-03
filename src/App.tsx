@@ -51,12 +51,90 @@ function Pic({ a }: { a: number }) { return <img className="k-pic" src={IMGS[a]}
 const TABLE_VIEW = !/[?&]table=0/.test(location.search);
 
 // the game is landscape only: in portrait we cover it with a turn-your-phone screen
+// the money on the entry screen: printed notes and struck coins, drawn as SVG so they still read as money at 640x360
+function NoteSvg({ kind }: { kind: 'green' | 'gold' }) {
+    const g = kind === 'green'
+        ? { a: '#e8f1d6', b: '#b5cf90', c: '#7f9e5c', ink: '#33501f', val: '100' }
+        : { a: '#f9ebc2', b: '#e0c984', c: '#b0904a', ink: '#5e4412', val: '500' };
+    const id = 'kn' + kind;
+    return <svg viewBox="0 0 132 66" aria-hidden="true">
+        <defs>
+            <linearGradient id={id + 'g'} x1="0" y1="0" x2=".9" y2="1">
+                <stop offset="0" stopColor={g.a} /><stop offset=".5" stopColor={g.b} /><stop offset="1" stopColor={g.c} />
+            </linearGradient>
+            <pattern id={id + 'p'} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+                <path d="M0 0V5" stroke={g.ink} strokeOpacity=".16" strokeWidth=".9" />
+            </pattern>
+            <linearGradient id={id + 'f'} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#000" stopOpacity="0" /><stop offset=".45" stopColor="#000" stopOpacity=".14" /><stop offset="1" stopColor="#000" stopOpacity="0" />
+            </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="130" height="64" rx="5" fill={'url(#' + id + 'g)'} stroke={g.c} strokeWidth="1.6" />
+        <rect x="1" y="1" width="130" height="64" rx="5" fill={'url(#' + id + 'p)'} />
+        <rect x="6.5" y="6.5" width="119" height="53" rx="3" fill="none" stroke={g.ink} strokeOpacity=".55" strokeWidth="1.3" />
+        <rect x="10" y="10" width="112" height="46" rx="2" fill="none" stroke={g.ink} strokeOpacity=".22" strokeWidth=".8" />
+        <circle cx="66" cy="33" r="16" fill="none" stroke={g.ink} strokeOpacity=".45" strokeWidth="1.1" />
+        <circle cx="66" cy="33" r="13" fill="#fff" fillOpacity=".28" stroke={g.ink} strokeOpacity=".3" />
+        <path d="M66 23.5l2.7 6.4 6.9.6-5.3 4.5 1.7 6.8-6-3.7-6 3.7 1.7-6.8-5.3-4.5 6.9-.6z" fill={g.ink} fillOpacity=".5" />
+        {[[16, 20], [116, 20], [16, 52], [116, 52]].map((p, i) => <text key={i} x={p[0]} y={p[1]} textAnchor="middle" fontFamily="Cairo, sans-serif" fontSize="11" fontWeight="800" fill={g.ink} fillOpacity=".78">{g.val}</text>)}
+        <rect x="1" y="27" width="130" height="12" fill={'url(#' + id + 'f)'} />
+        <path d="M1 31c22 5 44-6 66-3s40 8 64 2" stroke="#fff" strokeOpacity=".26" strokeWidth="1.4" fill="none" />
+    </svg>;
+}
+
+function CoinSvg() {
+    return <svg viewBox="0 0 62 62" aria-hidden="true">
+        <defs>
+            <linearGradient id="kcf" x1=".2" y1="0" x2=".8" y2="1">
+                <stop offset="0" stopColor="#fbe7a6" /><stop offset=".45" stopColor="#e6bd58" /><stop offset="1" stopColor="#b8862a" />
+            </linearGradient>
+            <linearGradient id="kcr2" x1=".2" y1="0" x2=".8" y2="1">
+                <stop offset="0" stopColor="#e0b455" /><stop offset="1" stopColor="#9c7222" />
+            </linearGradient>
+        </defs>
+        <ellipse cx="31" cy="58" rx="22" ry="3.6" fill="#000" opacity=".3" />
+        <circle cx="32" cy="33" r="25" fill="#7d5a12" />
+        <circle cx="30" cy="31" r="25" fill="url(#kcr2)" stroke="#6f4f10" strokeWidth="1.2" />
+        <circle cx="30" cy="31" r="20.5" fill="url(#kcf)" stroke="#8b651b" strokeOpacity=".55" strokeWidth="1" />
+        <circle cx="30" cy="31" r="15.5" fill="none" stroke="#7d5a12" strokeOpacity=".3" strokeWidth=".9" />
+        <path d="M30 21l2.6 6.2 6.7.5-5.1 4.3 1.6 6.5-5.8-3.5-5.8 3.5 1.6-6.5-5.1-4.3 6.7-.5z" fill="#7d5a12" fillOpacity=".33" />
+        <path d="M11.5 22a20 20 0 0 1 11-10" stroke="#fff6d2" strokeOpacity=".6" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+    </svg>;
+}
+
+function CoinStackSvg() {
+    return <svg viewBox="0 0 62 70" aria-hidden="true">
+        <defs>
+            <linearGradient id="kcf2" x1=".2" y1="0" x2=".8" y2="1">
+                <stop offset="0" stopColor="#fbe7a6" /><stop offset=".45" stopColor="#e6bd58" /><stop offset="1" stopColor="#b8862a" />
+            </linearGradient>
+            <linearGradient id="kcs" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#d9ab41" /><stop offset="1" stopColor="#7d5a12" />
+            </linearGradient>
+        </defs>
+        <ellipse cx="31" cy="64" rx="23" ry="4" fill="#000" opacity=".3" />
+        {[0, 1, 2].map(i => <g key={i}>
+            <ellipse cx="31" cy={50 - i * 9} rx="22" ry="8" fill="url(#kcs)" stroke="#6f4f10" strokeOpacity=".7" strokeWidth=".8" />
+            <ellipse cx="31" cy={46 - i * 9} rx="22" ry="8" fill="url(#kcf2)" stroke="#8b651b" strokeOpacity=".5" strokeWidth=".9" />
+        </g>)}
+        <ellipse cx="31" cy="28" rx="13" ry="4.8" fill="none" stroke="#7d5a12" strokeOpacity=".28" strokeWidth=".9" />
+        <path d="M31 24l1.6 3.8 4.2.3-3.2 2.7 1 4-3.6-2.2-3.6 2.2 1-4-3.2-2.7 4.2-.3z" fill="#7d5a12" fillOpacity=".3" />
+        <path d="M11 30a20 8 0 0 1 12-5" stroke="#fff6d2" strokeOpacity=".45" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    </svg>;
+}
+
 export function SplashFan() {
     const order = [3, 8, 9, 4, 0]; // ديك، خروف، حصان (البطل)، بقرة، كلب
     return <div className="k-sc-wrap" aria-hidden="true">
         <div className="k-sc-glow" />
-        <i className="k-sc-note n1" /><i className="k-sc-note n2" />
-        <i className="k-sc-coin c1" /><i className="k-sc-coin c2" /><i className="k-sc-coin c3" /><i className="k-sc-coin c4" /><i className="k-sc-coin c5" />
+        <div className="k-sc-note n1"><NoteSvg kind="green" /></div>
+        <div className="k-sc-note n2"><NoteSvg kind="gold" /></div>
+        <span className="k-sc-coin c6"><CoinSvg /></span>
+        <span className="k-sc-coin c1"><CoinSvg /></span>
+        <span className="k-sc-coin c2"><CoinSvg /></span>
+        <span className="k-sc-coin c3"><CoinStackSvg /></span>
+        <span className="k-sc-coin c4"><CoinSvg /></span>
+        <span className="k-sc-coin c5"><CoinSvg /></span>
         {order.map((a, k) => <span key={a} className={'k-sc sc' + (k + 1) + (k === 2 ? ' is-hero' : '')}>
             <Pic a={a} />
             <b>{ANIMALS[a].n}</b>

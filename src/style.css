@@ -1399,22 +1399,21 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 .k-sc.sc4 { transform: translateX(52px) rotate(10deg) scale(.9); opacity: .88; z-index: 3; }
 .k-sc.sc5 { transform: translateX(92px) rotate(19deg) scale(.76); opacity: .7; z-index: 1; }
 
-/* the money that makes it read as an auction: two notes tucked behind the hero, coins spilling at its base */
-.k-sc-note { position: absolute; left: 50%; top: 44px; width: 54px; height: 30px; margin-left: -27px; border-radius: 5px; background: linear-gradient(135deg, #d8e6c8, #b9d3a3); border: 1.5px solid #7f9c66; box-shadow: 0 5px 10px rgba(0,0,0,.35); z-index: 2; }
-.k-sc-note.n1 { transform: translateX(-32px) rotate(-14deg); }
-.k-sc-note.n2 { transform: translateX(32px) rotate(12deg); background: linear-gradient(135deg, #efe0b4, #dcc287); border-color: #b3924a; }
-.k-sc-note:after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffeeb0, #d8ae44 60%, #a97f24); border: 1px solid rgba(120,90,20,.6); }
-.k-sc-note.n2:after { background: radial-gradient(circle at 35% 30%, #f7f1dc, #cbb68a 60%, #9c8858); border-color: rgba(90,75,40,.55); }
-.k-sc-coin { position: absolute; border-radius: 50%; z-index: 7; background: radial-gradient(circle at 34% 30%, #ffeeb0, #e8c46a 55%, #b98f2c 100%); border: 1.5px solid #a97f24; box-shadow: 0 3px 6px rgba(0,0,0,.45); }
-.k-sc-coin:after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 1px solid rgba(150,110,30,.5); }
-.k-sc-coin.c1 { width: 22px; height: 22px; left: 50%; margin-left: -84px; top: 116px; }
-.k-sc-coin.c2 { width: 17px; height: 17px; left: 50%; margin-left: -56px; top: 128px; }
-.k-sc-coin.c3 { width: 25px; height: 25px; left: 50%; margin-left: 26px; top: 114px; }
-.k-sc-coin.c4 { width: 16px; height: 16px; left: 50%; margin-left: 62px; top: 126px; }
-.k-sc-coin.c5 { width: 14px; height: 14px; left: 50%; margin-left: 44px; top: 136px; }
+/* the money that makes it read as an auction: printed notes lying on the felt, coins struck in the same gold */
+.k-sc-note { position: absolute; left: 50%; width: 70px; height: 35px; margin-left: -35px; z-index: 2; filter: drop-shadow(0 5px 7px rgba(0,0,0,.5)); }
+.k-sc-note svg, .k-sc-coin svg { display: block; width: 100%; height: 100%; }
+.k-sc-note.n1 { top: 112px; transform: translateX(-72px) rotate(-13deg); z-index: 3; }
+.k-sc-note.n2 { top: 118px; transform: translateX(56px) rotate(9deg); z-index: 3; }
+.k-sc-coin { position: absolute; left: 50%; z-index: 6; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.k-sc-coin.c1 { width: 22px; height: 22px; margin-left: -52px; top: 140px; }
+.k-sc-coin.c2 { width: 18px; height: 18px; margin-left: -30px; top: 148px; }
+.k-sc-coin.c3 { width: 30px; height: 34px; margin-left: -6px; top: 128px; }
+.k-sc-coin.c4 { width: 25px; height: 25px; margin-left: 34px; top: 138px; transform: rotate(26deg); z-index: 7; }
+.k-sc-coin.c5 { width: 18px; height: 18px; margin-left: 76px; top: 144px; }
+.k-sc-coin.c6 { width: 21px; height: 21px; margin-left: 2px; top: 106px; z-index: 2; }
 @media (orientation: landscape) and (max-height: 400px) {
     .k-sc.sc1 b, .k-sc.sc1 .k-val, .k-sc.sc5 b, .k-sc.sc5 .k-val { display: none; }
-    .k-sc-wrap { width: 258px; height: 126px; margin-bottom: 0; }
+    .k-sc-wrap { width: 268px; height: 162px; margin-bottom: 0; }
     .k-sc { top: 0; width: 72px; height: 100px; margin-left: -36px; padding: 3px 2px; gap: 1px; border-radius: 9px; }
     .k-sc .k-pic { width: 44px; height: 44px; border-radius: 6px; }
     .k-sc b { font-size: 9px; }
@@ -1425,14 +1424,15 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
     .k-sc.sc4 { transform: translateX(64px) rotate(11deg) scale(.9); }
     .k-sc.sc5 { transform: translateX(104px) rotate(21deg) scale(.72); opacity: .62; }
     .k-sc-glow { width: 210px; height: 130px; margin: -65px 0 0 -105px; }
-    .k-sc-note { top: 88px; width: 46px; height: 24px; margin-left: -23px; z-index: 5; }
-    .k-sc-note.n1 { transform: translateX(-74px) rotate(-12deg); }
-    .k-sc-note.n2 { transform: translateX(74px) rotate(11deg); top: 94px; }
-    .k-sc-coin.c1 { width: 20px; height: 20px; margin-left: -34px; top: 102px; }
-    .k-sc-coin.c2 { width: 15px; height: 15px; margin-left: -16px; top: 112px; }
-    .k-sc-coin.c3 { width: 22px; height: 22px; margin-left: 14px; top: 100px; }
-    .k-sc-coin.c4 { width: 14px; height: 14px; margin-left: 32px; top: 110px; }
-    .k-sc-coin.c5 { width: 12px; height: 12px; margin-left: 0; top: 116px; }
+    .k-sc-note { width: 62px; height: 31px; margin-left: -31px; }
+    .k-sc-note.n1 { top: 96px; transform: translateX(-78px) rotate(-22deg); z-index: 2; }
+    .k-sc-note.n2 { top: 118px; transform: translateX(56px) rotate(14deg); z-index: 3; }
+    .k-sc-coin.c1 { width: 20px; height: 20px; margin-left: -50px; top: 132px; }
+    .k-sc-coin.c2 { width: 16px; height: 16px; margin-left: -28px; top: 142px; }
+    .k-sc-coin.c3 { width: 27px; height: 30px; margin-left: 34px; top: 126px; }
+    .k-sc-coin.c4 { width: 22px; height: 22px; margin-left: 62px; top: 138px; transform: rotate(30deg); z-index: 7; }
+    .k-sc-coin.c5 { width: 15px; height: 15px; margin-left: 78px; top: 146px; }
+    .k-sc-coin.c6 { width: 19px; height: 19px; margin-left: 6px; top: 100px; }
     .k-enter > b { font-size: 30px; }
     .k-enter > i { font-size: 13px; }
     .k-enter > u { margin-top: 4px; font-size: 13px; padding: 5px 14px; }
