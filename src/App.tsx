@@ -1447,6 +1447,9 @@ function AccountPanel({ onGuest }: { onGuest?: () => void }) {
 }
 
 function AppInner() {
+    const [privOpen, setPrivOpen] = useState(false);
+    const [soloOpen, setSoloOpen] = useState(false);
+    const [nameFor, setNameFor] = useState<null | 'auto' | 'priv' | 'solo'>(null);
     const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick' | 'name'>(autoSaved() ? 'solo' : 'home');
     // a game saved in the last 6 hours reopens by itself: a reload (new build, tab thrown out of memory) never costs him the game
     const [auto] = useState(() => autoSaved());
@@ -1467,6 +1470,12 @@ function AppInner() {
         if (!acct.user && !name.trim()) { setAfter(m); setMode('name'); return; }
         setMode(m);
     };
+    const goTile = (k: 'auto' | 'priv' | 'solo') => {
+        if (k === 'auto') setMode('auto');
+        else if (k === 'priv') { setStep('main'); setPrivOpen(true); }
+        else setSoloOpen(true);
+    };
+    const askName = (k: 'auto' | 'priv' | 'solo') => { if (acct.user) goTile(k); else setNameFor(k); };
     // guest: the name comes first, then he chooses online or against the computer
     const guestStart = () => {
         if (!acct.user && !name.trim()) { setAfter('pick'); setMode('name'); return; }
@@ -1522,26 +1531,16 @@ function AppInner() {
     <div className="k-app k-home" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <p className="k-slogan">الألماني بقى مصري</p>
-        <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><Pic a={i} /></span>)}</div>
-        <div className="k-panel k-home-p1">
-            <h3>العب لوحدك</h3>
-            <div className="k-row">{[2, 3, 4].map(c => <button key={c} type="button" className="k-btn" onClick={() => { setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}</div>
-        </div>
-        <div className="k-panel k-home-p2">
-            <h3>العب أونلاين مع أي حد</h3>
-            <p className="k-hint">دوس الزرار وهتدخل غرفة شغالة لوحدك، من غير كود. لو مفيش غرفة، هتفتح واحدة وتستنى أصحابك. تجريبي: بيعتمد على خدمة خارجية مجانية وممكن يتأخر أو يقطع.</p>
-            <button type="button" className="k-btn primary big" onClick={() => enter('auto')}>العب أونلاين دلوقتي</button>
-        </div>
-        <AccountPanel onGuest={guestStart} />
-        <details className="k-more">
-            <summary>غرفة بكود (اختياري)</summary>
-            <div className="k-panel">
-                <button type="button" className="k-btn" onClick={() => { setCode(makeCode()); enter('host'); }}>اعمل غرفة جديدة</button>
-                {step === 'main' ? <button type="button" className="k-btn" onClick={() => { setCode(''); setStep('join'); }}>ادخل غرفة بكود</button>
-                    : <div className="k-row"><input className="k-input code" value={code} maxLength={6} placeholder="الكود" dir="ltr" onChange={e => setCode(e.target.value.toUpperCase())} />
-                        <button type="button" className="k-btn primary" disabled={code.trim().length !== 6} onClick={() => enter('guest')}>ادخل</button></div>}
+        <div className="k-animals" aria-hidden="true">{IMGS.map((_, i) => <span key={i} className="k-animal"><Pic a={i} /><i className="k-cv">{ANIMALS[i].v}</i></span>)}</div>
+        <AccountPanel />
+        <div className="k-tiles">
+            <h3 className="k-tiles-h">اللعب كزائر</h3>
+            <div className="k-tiles-row">
+            <button type="button" className="k-tile gold" onClick={() => askName('auto')}><span className="k-tile-ic">🌍</span><b>العب أونلاين</b><small>غرفة عامة</small></button>
+            <button type="button" className="k-tile" onClick={() => askName('priv')}><span className="k-tile-ic">🔑</span><b>العب أونلاين</b><small>غرفة خاصة</small></button>
+            <button type="button" className="k-tile" onClick={() => askName('solo')}><span className="k-tile-ic">🤖</span><b>العب لوحدك</b><small>ضد الكمبيوتر</small></button>
             </div>
-        </details>
+        </div>
 <div className="k-hero">
             <div className="k-fan">
                 {[0, 4, 9, 8, 3].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
@@ -1549,11 +1548,34 @@ function AppInner() {
             <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
             <RulesBtn />
         </div>
-        <div className="k-panel k-home-name">
-            <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder={acct.user || 'مثلا: محمد'} onChange={e => setName(e.target.value)} /></label>
-            {!acct.user && !name.trim() ? <p className="k-hint">الزائر لازم يكتب اسم قبل ما يلعب أونلاين.</p> : null}
-        </div>
             </div>
+        {nameFor ? <div className="k-modalback" onClick={() => setNameFor(null)}>
+            <div className="k-modal k-privroom" dir="rtl" role="dialog" aria-label="اسم اللاعب" onClick={e => e.stopPropagation()}>
+                <h3>اكتب اسمك في اللعبة</h3>
+                <input className="k-input" value={name} maxLength={14} placeholder="مثلا: محمد" autoFocus onChange={e => setName(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter' && name.trim().length >= 2) { const k = nameFor; setName(name.trim()); setNameFor(null); goTile(k); } }} />
+                <button type="button" className="k-btn primary big" disabled={name.trim().length < 2} onClick={() => { const k = nameFor; setName(name.trim()); setNameFor(null); goTile(k); }}>يلا نلعب</button>
+                <button type="button" className="k-btn small" onClick={() => setNameFor(null)}>إغلاق</button>
+            </div>
+        </div> : null}
+        {soloOpen ? <div className="k-modalback" onClick={() => setSoloOpen(false)}>
+            <div className="k-modal k-privroom" dir="rtl" role="dialog" aria-label="العب لوحدك" onClick={e => e.stopPropagation()}>
+                <h3>العب لوحدك</h3>
+                {[2, 3, 4].map(c => <button key={c} type="button" className="k-btn primary big" onClick={() => { setSoloOpen(false); setSoloN(c); setMode('solo'); }}>ضد {c} كمبيوتر</button>)}
+                <button type="button" className="k-btn small" onClick={() => setSoloOpen(false)}>إغلاق</button>
+            </div>
+        </div> : null}
+        {privOpen ? <div className="k-modalback" onClick={() => setPrivOpen(false)}>
+            <div className="k-modal k-privroom" dir="rtl" role="dialog" aria-label="غرفة خاصة" onClick={e => e.stopPropagation()}>
+                <h3>غرفة خاصة</h3>
+                {step === 'main' ? <>
+                    <button type="button" className="k-btn primary big" onClick={() => { setPrivOpen(false); setCode(makeCode()); enter('host'); }}>اعمل غرفة جديدة</button>
+                    <button type="button" className="k-btn big" onClick={() => { setCode(''); setStep('join'); }}>ادخل غرفة بكود</button>
+                </> : <div className="k-row"><input className="k-input code" value={code} maxLength={6} placeholder="الكود" dir="ltr" onChange={e => setCode(e.target.value.toUpperCase())} />
+                    <button type="button" className="k-btn primary" disabled={code.trim().length !== 6} onClick={() => { setPrivOpen(false); enter('guest'); }}>ادخل</button></div>}
+                <button type="button" className="k-btn small" onClick={() => setPrivOpen(false)}>إغلاق</button>
+            </div>
+        </div> : null}
         {resumeCard}
     </>;
 }
