@@ -165,7 +165,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                     onSubmit={offer => dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer })} />
             </div>;
         }
-        return <div className="k-panel">
+        return <div className={'k-panel' + (trades.length ? '' : ' is-bare')}>
             <h3>دورك. اختار:</h3>
             {s.deck.length ? null : <p className="k-hint">مفيش كروت باقية في السوق.</p>}
             {trades.length ? <><p className="k-hint">أو كوهاندل مع لاعب عنده نفس الحيوان:</p>
@@ -439,11 +439,11 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
             <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
             <div className="k-meta"><span>الكروت الباقية: <b>{s.deck.length}</b></span><span>حمير اتكشفت: <b>{s.donkeys}/4</b></span><span className="k-lv">⭐ مستوى <b>{levelOf(prog.pts)}</b> • {prog.pts} نقطة</span>
+                {top ? <div className="k-head-room">{top}</div> : null}
                 <MusicBtn />
                 <button type="button" className="k-mute" aria-label={muted ? 'شغّل الصوت' : 'اكتم الصوت'} onClick={() => { setMuted(!muted); setM(!muted); }}>{muted ? '🔇' : '🔊'}</button></div>
         </header>
         <ReactBubbles list={reacts || []} />
-        {top}
         {result ? <div className={'k-result ' + (result.won ? 'is-win' : 'is-lose')} role="dialog" aria-label="نتيجة اللعبة">
             <div className="k-trophy">{result.won ? '🏆' : '🎖️'}</div>
             <h2>{result.won ? 'مبروك! أنت الفايز' : 'خسرت المرة دي'}</h2>
@@ -477,12 +477,12 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <LotCenter s={s} />
                 </div>
                     {s.phase.t === 'turn' && s.deck.length > 0 ? <div className="kt-status" role="status"><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على ' + s.players[s.turn].name}</small><b>{s.turn === meIdx ? 'دوس على الكارت عشان تبيع' : 'بيكشف كارت'}</b></div> : null}
-                {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '')}>
-                    <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
+                {opps.map(({ p, i }, idx) => { const bl0 = (s as any).bluff; const eye0 = !!(bl0 && bl0.p === i && Date.now() < bl0.until); return <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '') + (eye0 ? ' is-blown' : '')}>
+                    <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
-                    <div className="kt-smeta">{(s as any).bluff && (s as any).bluff.p === i ? '👁 💵 ' + sum(p.money) : '💵 ' + p.money.length}{online && !p.human ? ' • 🤖' : ''}</div>
+                    <div className="kt-smeta">{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === i && Date.now() < bl.until); return eye ? '👁 💵 ' + sum(p.money) : '💵 ' + p.money.length })()}{online && !p.human ? ' • 🤖' : ''}</div>
                     <Badges animals={p.animals} />
-                </div>)}
+                </div> })}
             </div>
             <div className="kt-side">
             {['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || !s.msg ? null : <p className="kt-msg" role="status">{s.msg}</p>}

@@ -496,7 +496,9 @@ export function legal(s: S, seat: number, a: Action): boolean {
 // every other player travels as a count of notes with the values zeroed.
 export function slim(s: S, viewer = -1): any {
     const o: any = { ...s, deck: s.deck.length, log: s.log.slice(0, 6) };
-    const blown = s.bluff && Date.now() < s.bluff.until ? s.bluff.p : -1;
+    const bluffLive = !!(s.bluff && Date.now() < s.bluff.until);
+    const blown = bluffLive ? s.bluff!.p : -1;
+    if (!bluffLive) delete o.bluff; // the eye disappears on its own after 30s, no action needed
     o.players = s.players.map((p, i) => (i === viewer || i === blown ? p : { ...p, money: p.money.map(() => 0) }));
     // sealed bids must not leave the host before the reveal
     if (s.phase.t === 'auction' && s.phase.mode === 'sealed') { const sealed: Record<number, number> = {}; Object.keys(s.phase.sealed).forEach(k => { sealed[Number(k)] = 0; }); o.phase = { ...s.phase, sealed, limits: {} }; }
