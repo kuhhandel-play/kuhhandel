@@ -180,16 +180,19 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
     if (ph.t === 'auction' && ph.mode === 'open') {
         const h = ph.high ? ph.high.amt : 0;
         const mine = who === meIdx;
+        const canBid = ph.seller !== meIdx && ph.order.includes(meIdx);
         return <div className="k-panel">
             <p className="k-big">أعلى سعر: {ph.high ? `${h} (${s.players[ph.high.p].name})` : 'لسه محدش هندل'}</p>
             {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتهندل. بتستنى الباقيين.</p>
-                : mine ? <>
-                    <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} />
-                    <p className="k-hint">فلوسك: {sum(me.money)}. دورك تهندل:</p>
+                : canBid ? <>
+                    {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
+                    <p className="k-hint">{mine ? 'دورك تهندل:' : 'تقدر تهندل انت كمان على الحيوان:'} فلوسك: {sum(me.money)}.</p>
                     <div className="k-row wrap">
-                        {[10, 50, 100, 500].map(inc => <button type="button" key={inc} className="k-btn" disabled={h + inc > sum(me.money)} onClick={() => dispatch({ type: 'bid', amt: h + inc })}>هندل {inc} (={h + inc})</button>)}
-                        <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button>
-                    </div></>
+                        {[10, 50, 100, 500].map(inc => <button type="button" key={inc} className="k-btn" onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}>هندل {inc} (={h + inc})</button>)}
+                        {mine ? <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
+                    </div>
+                    {h + 10 > sum(me.money) ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
+                    </>
                     : <p className="k-hint">{s.players[who as number].name} بيفكر...</p>}
         </div>;
     }
@@ -248,6 +251,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         if (ph.d === meIdx && ph.stage === 'defend') {
             return <div className="k-panel">{head}
                 <p className="k-big">{s.players[ph.c].name} حط عرض مخفي</p>
+                <p className="k-hint">حط {arNotes(((ph as any).offer || []).length)} <CardBacks n={((ph as any).offer || []).length} /> (القيمة مخفية)</p>
                 <Timer id={'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal} secs={60} label="عندك 60 ثانية تقرر، ولو خلصت هتقبل العرض" onExpire={() => { if (stillOpen('trade', 'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal)) dispatch({ type: 'accept' }); }} />
                 {counter ? <Picker money={me.money} submitLabel="ابعت العرض المقابل" onCancel={() => setCounter(false)}
                     hint="اللي يعرض أكتر ياخد الحيوان. كل واحد بيحتفظ بالفلوس اللي جاتله."
@@ -458,6 +462,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <span className="kt-rv-vs">ضد</span>
                     <div className={'kt-rv-side' + (rv.winner === rv.d ? ' win' : '')}><b>{s.players[rv.d].name}</b><small>المتحدَّى</small><i>{rv.accepted ? 'قبل العرض' : <><span className="kt-rv-cnt">حط {arNotes(rv.dn)}</span> <CardBacks n={rv.dn} /></>}</i></div>
                 </div>
+                {typeof rv.paidC === 'number' ? <div className="kt-rv-paid">دفع {s.players[rv.c].name}: <b>{rv.paidC}</b> • دفع {s.players[rv.d].name}: <b>{rv.paidD || 0}</b></div> : null}
                 <div className="kt-rv-win">🏆 {s.players[rv.winner].name} كسب {arAnimal(ANIMALS[rv.animal].n, rv.qty)}</div>
                 <small className="kt-rv-hint">دوس عشان تكمل</small>
             </div>
@@ -475,7 +480,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 {opps.map(({ p, i }, idx) => <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true">{p.name.trim().charAt(0)}</span><b>{p.name}</b>{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
-                    <div className="kt-smeta">💵 {p.money.length}{online && !p.human ? ' • 🤖' : ''}</div>
+                    <div className="kt-smeta">{(s as any).bluff && (s as any).bluff.p === i ? '👁 💵 ' + sum(p.money) : '💵 ' + p.money.length}{online && !p.human ? ' • 🤖' : ''}</div>
                     <Badges animals={p.animals} />
                 </div>)}
             </div>
@@ -772,7 +777,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const apply = (seat: number, a: any) => {
         const prev = sRef.current;
         if (!prev || !legal(prev, seat, a)) return;
-        const nx = settle(reduce(prev, a));
+        const nx = settle(reduce(prev, { ...a, by: seat }));
         sRef.current = nx; setS(nx);
         pubRef.current?.();
     };

@@ -28,10 +28,10 @@ export type Phase =
     | { t: 'buyerChoice'; animal: number; seller: number; buyer: number; amt: number; raises: number }
     | { t: 'trade'; c: number; d: number; animal: number; qty: number; offer: number[]; round: number; stage: 'defend' | 'rebid' }
     | { t: 'over' };
-export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number; reveal?: { id: number; c: number; d: number; animal: number; qty: number; cn: number; dn: number; winner: number; accepted: boolean }; lastA?: { a: number; winner: number; loser: number; paidW: number; paidL: number; amt: number } };
+export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number; reveal?: { id: number; c: number; d: number; animal: number; qty: number; cn: number; dn: number; winner: number; accepted: boolean; paidC?: number; paidD?: number }; lastA?: { a: number; winner: number; loser: number; paidW: number; paidL: number; amt: number }; bluff?: { p: number; turns: number; until: number } };
 export type Action =
     | { type: 'auction' }
-    | { type: 'bid'; amt: number }
+    | { type: 'bid'; amt: number; by?: number }
     | { type: 'pass' }
     | { type: 'sellerBuy' }
     | { type: 'sellerTake' }
@@ -122,6 +122,10 @@ export function scores(s: S) {
 }
 
 function endTurn(s: S) {
+    if (s.bluff) {
+        s.bluff.turns--;
+        if (s.bluff.turns <= 0 || Date.now() > s.bluff.until) delete s.bluff;
+    }
     const done = ANIMALS.every((_, a) => s.players.some(p => p.animals[a] === 4));
     if (done) return finish(s);
     if (s.deck.length === 0) {
@@ -242,7 +246,7 @@ function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[]
         else transfer(s, d, c, offerD);
         say(s, `${nm(winner)} كسب ${qty} ${A.n} ${A.e} من ${nm(loser)}.`);
     }
-    s.reveal = { id: (s.reveal ? s.reveal.id : 0) + 1, c, d, animal, qty, cn: ph.offer.length, dn: offerD ? offerD.length : 0, winner, accepted: offerD === null };
+    s.reveal = { id: (s.reveal ? s.reveal.id : 0) + 1, c, d, animal, qty, cn: ph.offer.length, dn: offerD ? offerD.length : 0, winner, accepted: offerD === null, paidC: sum(ph.offer), paidD: offerD ? sum(offerD) : 0 };
     const loserIdx = winner === c ? d : c;
     s.players[loserIdx].animals[animal] -= qty;
     s.players[winner].animals[animal] += qty;
@@ -259,13 +263,19 @@ export function reduce(prev: S, act: Action): S {
             break;
         case 'bid':
             if (ph.t === 'auction') {
-                if (!(Number.isFinite(act.amt) && act.amt <= sum(s.players[ph.order[ph.i]].money))) break; // no debt: cannot bid more than he holds
+                if (!(Number.isFinite(act.amt) && act.amt >= 0)) break;
                 if (ph.mode === 'sealed') submitBid(s, act.amt);
                 else {
-                    const bidder = ph.order[ph.i];
-                    ph.high = { p: bidder, amt: act.amt };
+                    // any seated player may bid on the card, not only the one whose prompt turn it is
+                    const asked = ph.order[ph.i];
+                    const by = (typeof act.by === 'number' && act.by >= 0 && act.by < s.players.length && act.by !== ph.seller) ? act.by : asked;
+                    if (ph.high && act.amt <= ph.high.amt) break;
+                    if (act.amt < 10) break;
+                    ph.high = { p: by, amt: act.amt };
                     ph.pass = 0;
-                    say(s, `${nm(bidder)} بيهندل بـ ${act.amt}.`);
+                    const oi = ph.order.indexOf(by);
+                    if (oi >= 0) ph.i = oi;
+                    say(s, `${nm(by)} بيهندل بـ ${act.amt}.`);
                     advanceAuction(s);
                 }
             }
@@ -315,6 +325,13 @@ export function reduce(prev: S, act: Action): S {
             break;
         case 'sellerTake':
             if (ph.t === 'sellerChoice') {
+                if (sum(s.players[ph.buyer].money) < ph.amt) {
+                    // bluff: bid above his money. the sale does not happen and his money is shown to everyone for 2 turns or 30s
+                    s.bluff = { p: ph.buyer, turns: 3, until: Date.now() + 30000 };
+                    say(s, `${nm(ph.buyer)} هندل بـ ${ph.amt} وفلوسه مش مكفية. البيع ما تمش، وفلوس ${nm(ph.buyer)} مكشوفة للكل.`);
+                    endTurn(s);
+                    break;
+                }
                 const paid = pay(s, ph.buyer, ph.seller, ph.amt);
                 s.players[ph.buyer].animals[ph.animal]++;
                 s.lastA = { a: ph.animal, winner: ph.buyer, loser: ph.seller, paidW: paid, paidL: 0, amt: ph.amt };
@@ -465,9 +482,10 @@ export function settle(s0: S): S {
     return s;
 }
 export function legal(s: S, seat: number, a: Action): boolean {
-    if (actor(s) !== seat) return false;
     const ph = s.phase;
-    if (a.type === 'bid') return ph.t === 'auction' && Number.isFinite(a.amt) && a.amt <= sum(s.players[seat].money) && (ph.mode === 'sealed' ? a.amt >= 0 : a.amt > (ph.high ? ph.high.amt : 0));
+    // any seated player except the seller may bid while an open auction is running
+    if (a.type === 'bid') return ph.t === 'auction' && (ph.mode === 'sealed' ? actor(s) === seat : seat !== ph.seller && ph.order.includes(seat)) && Number.isFinite(a.amt) && a.amt >= 10 && (ph.mode === 'sealed' ? a.amt >= 0 : a.amt > (ph.high ? ph.high.amt : 0));
+    if (actor(s) !== seat) return false;
     if (a.type === 'buyerRaise') return ph.t === 'buyerChoice' && Number.isFinite(a.amt) && a.amt > ph.amt && a.amt <= sum(s.players[seat].money);
     if (a.type === 'auction') return ph.t === 'turn' && s.deck.length > 0;
     if (a.type === 'challenge') return ph.t === 'turn' && validTrades(s, seat).some(x => x.d === a.d && x.animal === a.animal) && owns(s.players[seat].money, a.offer);
@@ -478,15 +496,17 @@ export function legal(s: S, seat: number, a: Action): boolean {
 // every other player travels as a count of notes with the values zeroed.
 export function slim(s: S, viewer = -1): any {
     const o: any = { ...s, deck: s.deck.length, log: s.log.slice(0, 6) };
-    o.players = s.players.map((p, i) => (i === viewer ? p : { ...p, money: p.money.map(() => 0) }));
+    const blown = s.bluff && Date.now() < s.bluff.until ? s.bluff.p : -1;
+    o.players = s.players.map((p, i) => (i === viewer || i === blown ? p : { ...p, money: p.money.map(() => 0) }));
     // sealed bids must not leave the host before the reveal
     if (s.phase.t === 'auction' && s.phase.mode === 'sealed') { const sealed: Record<number, number> = {}; Object.keys(s.phase.sealed).forEach(k => { sealed[Number(k)] = 0; }); o.phase = { ...s.phase, sealed, limits: {} }; }
     // a duel offer is hidden: clients get no notes and no note count
-    if (s.phase.t === 'trade') { o.phase = { ...s.phase, offer: [] }; }
+    if (s.phase.t === 'trade') { const mine = viewer === s.phase.c || viewer === s.phase.d; o.phase = { ...s.phase, offer: mine ? s.phase.offer.map(() => 0) : [] }; }
     // the price only exists for the two sides of the sale
     if ((s.phase.t === 'sellerChoice' || s.phase.t === 'buyerChoice') && viewer !== s.phase.seller && viewer !== s.phase.buyer) o.phase = { ...s.phase, amt: 0 };
     // the result of a هندلة (who paid what) stays between its two sides
     if (o.lastA && viewer !== o.lastA.winner && viewer !== o.lastA.loser) delete o.lastA;
+    if (o.reveal && viewer !== o.reveal.c && viewer !== o.reveal.d) delete o.reveal;
     return o;
 }
 export function unslim(x: any): S { return { ...x, deck: Array(x.deck).fill(0) }; }

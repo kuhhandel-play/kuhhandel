@@ -1092,9 +1092,9 @@ body { background: #06301f; }
     .k-app.kt .k-dock { min-height: 42px; padding: 2px 50px calc(2px + env(safe-area-inset-bottom)) 50px; }
     .k-app.kt .k-dock-money { font-size: 11px; gap: 5px; }
     .k-app.kt .k-dock-money .k-bills .k-note { min-width: 38px; height: 24px; font-size: 11px; }
-    .k-app.kt .k-chatfab, .k-app.kt .k-voicefab, .k-app.kt .k-mutfab { width: 36px; height: 36px; font-size: 17px; bottom: calc(3px + env(safe-area-inset-bottom)); }
-    .k-app.kt .k-chatfab { left: 6px; }
-    .k-app.kt .k-voicefab { right: 6px; }
+    .k-app.kt .k-chatfab, .k-app.kt .k-voicefab, .k-app.kt .k-mutfab { width: 36px; height: 36px; font-size: 17px; bottom: calc(6px + env(safe-area-inset-bottom)); }
+    .k-app.kt .k-chatfab { left: 9px; }
+    .k-app.kt .k-voicefab { right: 9px; }
     .k-app.kt .k-mutfab { right: 48px; }
     .k-app.kt .k-chat-box[open] { position: fixed; left: 8px; right: 8px; bottom: calc(46px + env(safe-area-inset-bottom)); z-index: 70; max-height: 70vh; overflow-y: auto; margin: 0; padding: 4px 10px; border-radius: 14px; background: linear-gradient(180deg, #0c4630, #06301f); border: 1px solid rgba(232, 196, 106, .55); box-shadow: 0 -8px 24px rgba(0, 0, 0, .55); }
     .k-app.kt .k-chat-box[open] .k-chat-list { max-height: 30vh; }
