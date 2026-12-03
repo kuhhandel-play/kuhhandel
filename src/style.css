@@ -1903,3 +1903,12 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 @media (orientation: landscape) and (max-height: 520px) {
     .k-app:not(.kt) { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
 }
+
+/* home page fills the viewport evenly: no reserved rail down the left, and both corner buttons sit
+   fully inside the screen with the same margin as each other */
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app:not(.kt) { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; }
+    .k-qrbtn { left: 6px !important; border-radius: 15px !important; }
+    .k-exitbtn { right: 6px !important; border-radius: 15px !important; border-right: 2px solid #ff9d9d !important; }
+    .k-head .k-exit.k-exitgame, .k-exit.k-exitgame { right: 6px !important; border-radius: 15px !important; border-right: 2px solid #ff9d9d !important; }
+}
