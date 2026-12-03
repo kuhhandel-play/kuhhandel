@@ -1054,7 +1054,8 @@ body { background: #06301f; }
     .k-app.kt .kt-down > .k-btn, .k-app.kt .kt-down > summary { flex: 0 0 auto; min-height: 24px; height: 24px; line-height: 24px; font-size: 10px; padding: 0 8px; }
     .k-app.kt .kt-seat { width: 62px; max-width: 24%; padding: 1px 2px 2px; }
     .k-app.kt .kt-seat .kt-snm { font-size: 9px; gap: 2px; }
-    .k-app.kt .kt-seat .kt-snm b { max-width: 48px; }
+    .k-app.kt .kt-seat .kt-snm b { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+    .k-app.kt .kt-seat .kt-snm { flex-wrap: wrap; row-gap: 1px; }
     .k-app.kt .kt-seat .k-av { width: 16px; height: 16px; font-size: 10px; }
     .k-app.kt .kt-seat .k-cards { max-height: 15px; }
     .k-app.kt .kt-seat .kt-smeta { font-size: 9px; }
