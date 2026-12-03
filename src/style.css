@@ -1233,3 +1233,45 @@ body { background: #06301f; }
     .k-app.kt:not(.has-fabs) { padding-bottom: 8px !important; }
     .k-app.kt .kt-table .kt-felt { min-height: 86px; }
 }
+
+/* landscape: room state rides in the header line, the bottom row shrinks to icons, the board keeps its height */
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt > .k-scroll { grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
+    .k-app.kt > .k-scroll > .kt-room { grid-row: 1; grid-column: 1 / -1; justify-self: end; align-self: center; margin-inline-end: 70px; font-size: 10px; padding: 0 4px; gap: 6px; background: none; border: none; box-shadow: none; min-height: 0; height: auto; }
+    .k-app.kt > .k-scroll > .kt-table { grid-row: 2; }
+    .k-app.kt > .k-scroll > .kt-side { grid-row: 3; }
+    .k-app.kt > .k-scroll > .kt-mebar { grid-row: 4; }
+    .k-app.kt > .k-scroll > .kt-down { grid-row: 5; min-height: 26px; padding: 0; gap: 4px; }
+    .k-app.kt .kt-down details { position: static; }
+    .k-app.kt .kt-down summary { min-height: 22px; font-size: 10px; padding: 0 8px; }
+    .k-app.kt .kt-down details[open] > *:not(summary) { position: fixed; inset: auto 8px 34px 8px; z-index: 90; background: #06301f; border: 1px solid rgba(232,196,106,.5); border-radius: 12px; padding: 8px 12px; max-height: 55vh; overflow: auto; }
+    .k-app.kt .kt-table { min-height: 150px; }
+    .k-app.kt .kt-table .kt-felt { top: 76px !important; }
+    .k-app.kt .kt-table .kt-seat { width: 138px !important; }
+    .k-app.kt .kt-table .kt-seat .k-card-an { width: 30px; }
+    .k-app.kt .kt-table .kt-seat .k-card-an .k-pic { width: 26px; height: 26px; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt .kt-table .kt-seat { padding: 1px 3px 2px !important; }
+    .k-app.kt .kt-table .kt-seat .kt-snm { font-size: 10px !important; }
+    .k-app.kt .kt-table .kt-seat .kt-smeta { display: none !important; }
+    .k-app.kt .kt-table .kt-seat .k-av { width: 18px !important; height: 18px !important; font-size: 11px !important; }
+    .k-app.kt .kt-table .kt-felt { top: 56px !important; }
+    .k-app.kt .kt-side .kt-bid { font-size: 10px !important; padding: 2px 8px !important; }
+    .k-app.kt .kt-side .kt-bid small, .k-app.kt .kt-side .kt-bid b { display: inline !important; font-size: 10px !important; }
+    .k-app.kt .kt-side .kt-msg { font-size: 10px !important; padding: 2px 8px !important; }
+    .k-app.kt .kt-side .kt-act .k-btn { min-height: 24px !important; font-size: 11px !important; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt > .k-scroll > .kt-side { height: 44px; max-height: 44px; overflow: hidden; }
+    .k-app.kt .kt-side .kt-act { height: 100%; overflow: hidden; }
+    .k-app.kt .kt-side .kt-act .k-panel { flex-wrap: nowrap; height: 100%; padding: 2px 6px; }
+    .k-app.kt .kt-table { min-height: 0 !important; }
+    .k-app.kt .kt-table .kt-felt { min-height: 0; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt > .k-scroll > .kt-room { height: 16px; min-height: 0; max-height: 16px; overflow: hidden; align-self: center; }
+}
