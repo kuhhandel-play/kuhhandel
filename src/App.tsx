@@ -46,6 +46,7 @@ function CardBacks({ n }: { n: number }) {
     const k = Math.max(0, Math.min(12, n));
     return <span className="kt-backs">{Array.from({ length: k }).map((_, i) => <span key={i} className="kt-back" />)}{n > 12 ? <span className="kt-back-more">+{n - 12}</span> : null}</span>;
 }
+const MicIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-6 6.93V21h-2v-2.07A7 7 0 0 1 5 12h2a5 5 0 0 0 10 0z" /></svg>;
 const ChatIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>;
 // a player glyph instead of the name's first letter: two players called داليا and دوو both showed "د"
 const PersonIcon = () => <svg className="k-picon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.6" r="4.1" fill="currentColor" /><path d="M3.5 21c0-4.4 3.8-7.2 8.5-7.2S20.5 16.6 20.5 21z" fill="currentColor" /></svg>;
@@ -786,47 +787,65 @@ function ReactBar({ onPick }: { onPick?: (e: string) => void }) {
     </div>;
 }
 
-function ChatBox({ msgs, me, unread, onOpen, onText, onVoice, rec, secs, note, others = [] }: {
-    msgs: Msg[]; me: string; unread: number; onOpen: (open: boolean) => void;
-    onText: (t: string, to: string[]) => void; onVoice: () => void;
+const hhmm = (at: number) => { const d = new Date(at); const h = d.getHours(); return `${h % 12 === 0 ? 12 : h % 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; };
+
+// the room chat: a fixed panel over the board, so opening it never moves anything underneath it
+function ChatPanel({ open, onOpen, onClose, msgs, me, onText, onVoice, rec, secs, note, others = [], fab = false }: {
+    open: boolean; onOpen: () => void; onClose: () => void;
+    msgs: Msg[]; me: string; onText: (t: string, to: string[]) => void; onVoice: () => void;
     rec: 'idle' | 'rec' | 'sending'; secs: number; note: string;
-    others?: { pid: string; name: string }[];
+    others?: { pid: string; name: string }[]; fab?: boolean;
 }) {
     const [draft, setDraft] = useState('');
     const [to, setTo] = useState<string[]>([]);
+    const list = useRef<HTMLDivElement>(null);
     const box = useRef<HTMLDivElement>(null);
     const shown = msgs.filter(m => !m.to || !m.to.length || m.pid === me || m.to.includes(me));
-    useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [shown.length, rec]);
-    const send = () => { const t = draft.trim(); if (!t) return; onText(t, to); setDraft(''); };
-    return <details className="k-chat-box" onToggle={e => onOpen((e.currentTarget as HTMLDetailsElement).open)}>
-        <summary>💬 الشات{unread ? ` (${unread})` : ''}</summary>
-        <div className="k-chat">
-            <div className="k-chat-list" ref={box} aria-live="polite">
-                {shown.length ? shown.map(m => <div key={m.id} className={'k-chat-msg' + (m.pid === me ? ' is-me' : '') + (m.to && m.to.length ? ' is-priv' : '')}>
-                    <span className="k-chat-who">{m.name}{m.audio ? ' 🎤' : ''}{m.to && m.to.length ? ' 🔒' : ''}</span>
-                    {m.audio
-                        ? <><audio className="k-chat-audio" controls preload="metadata" src={m.audio} /><small className="k-chat-dur">{m.dur ? m.dur + ' ثانية' : 'رسالة صوتية'}</small></>
-                        : <span className="k-chat-txt">{m.text}</span>}
-                </div>) : <p className="k-hint">لسه مفيش كلام. ابدأ انت.</p>}
+    const toBottom = () => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; };
+    useEffect(() => { if (!open) return; toBottom(); const t = setTimeout(toBottom, 80); return () => clearTimeout(t); }, [open, shown.length, rec]);
+    // the on-screen keyboard shrinks the view: lift the panel by however much it covers, and keep the newest
+    // message and the field in sight
+    useEffect(() => {
+        if (!open) return;
+        const vv = window.visualViewport, el = box.current;
+        if (!vv || !el) return;
+        const upd = () => { const kb = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0))); el.style.setProperty('--kb', kb + 'px'); toBottom(); };
+        vv.addEventListener('resize', upd); vv.addEventListener('scroll', upd); upd();
+        return () => { vv.removeEventListener('resize', upd); vv.removeEventListener('scroll', upd); };
+    }, [open]);
+    const send = () => { const t = draft.trim(); if (!t) return; onText(t, to); setDraft(''); setTimeout(toBottom, 40); };
+    if (!open) return fab ? <button type="button" className="k-chatfab k-chatfab-solo" aria-label="افتح الشات" title="الشات" onClick={onOpen}><ChatIcon /></button> : null;
+    return <>
+        <div className="k-chatscrim" onClick={onClose} />
+        <div className="k-chatpanel" ref={box} dir="rtl" lang="ar" role="dialog" aria-label="شات الغرفة">
+            <div className="k-chead"><span className="k-chead-t"><ChatIcon /> الشات</span>
+                <button type="button" className="k-cclose" aria-label="اقفل الشات" onClick={onClose}>✕</button>
             </div>
-            {note ? <p className="k-hint k-err" role="alert">{note}</p> : null}
             {others.length ? <div className="k-chat-to">
                 <button type="button" className={'k-chip' + (to.length ? '' : ' is-on')} onClick={() => setTo([])}>الكل</button>
                 {others.map(o => <button key={o.pid} type="button" className={'k-chip' + (to.includes(o.pid) ? ' is-on' : '')}
                     onClick={() => setTo(v => v.includes(o.pid) ? v.filter(x => x !== o.pid) : [...v, o.pid])}>{o.name}</button>)}
             </div> : null}
+            <div className="k-chat-list" ref={list} aria-live="polite">
+                {shown.length ? shown.map(m => <div key={m.id} className={'k-cmsg' + (m.pid === me ? ' is-me' : '')}>
+                    <div className="k-cmeta"><b>{m.name}</b><time>{hhmm(m.at)}</time></div>
+                    {m.audio
+                        ? <audio className="k-chat-audio" controls preload="metadata" src={m.audio} />
+                        : <p className="k-ctext">{m.text}</p>}
+                </div>) : <p className="k-hint">لسه مفيش كلام. ابدأ انت.</p>}
+            </div>
+            {note ? <p className="k-hint k-err" role="alert">{note}</p> : null}
             <div className="k-chat-in">
-                <input className="k-input" value={draft} maxLength={200} placeholder={to.length ? 'رسالة خاصة…' : 'اكتب رسالة…'} aria-label="رسالة"
+                <input className="k-input k-cinput" value={draft} maxLength={200} placeholder={to.length ? 'رسالة خاصة…' : 'اكتب رسالة…'} aria-label="رسالة" autoComplete="off"
                     onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); send(); } }} />
-                <button type="button" className="k-btn primary" disabled={!draft.trim()} onClick={send}>ابعت</button>
+                <button type="button" className="k-btn primary k-csend" disabled={!draft.trim()} onClick={send}>ابعت</button>
                 <button type="button" className={'k-btn k-mic' + (rec === 'rec' ? ' is-rec' : '')} disabled={rec === 'sending'}
                     aria-label={rec === 'rec' ? 'وقف التسجيل' : 'سجّل رسالة صوتية'} onClick={onVoice}>
-                    {rec === 'rec' ? `⏹ ${secs}` : rec === 'sending' ? '⏳' : '🎤'}
+                    {rec === 'rec' ? <b className="k-recdot">{secs}</b> : rec === 'sending' ? '…' : <MicIcon />}
                 </button>
             </div>
-            <p className="k-hint k-chat-note">«الكل» رسالة للجميع، ولو اخترت اسم واحد أو أكتر تبقى رسالة خاصة بينكم بس. الصوت لحد 20 ثانية وبيتشغّل عند الباقيين، مش مكالمة مباشرة. الشات زي اللعبة على نفس السيرفر المجاني، فممكن يتأخر أو يقطع.</p>
         </div>
-    </details>;
+    </>;
 }
 
 function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFail, showCode = true, resume }: { role: 'host' | 'guest'; name: string; code: string; onExit: () => void; advertise?: boolean; autoStart?: boolean; onFail?: () => void; showCode?: boolean; resume?: OSave }) {
@@ -865,6 +884,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const [rec, setRec] = useState<'idle' | 'rec' | 'sending'>('idle');
     const [recSecs, setRecSecs] = useState(0);
     const [chatNote, setChatNote] = useState('');
+    const [chatOn, setChatOn] = useState(false);
     const [bubs, setBubs] = useState<Bub[]>([]);
     const pushBub = (nm: string, emoji: string) => {
         const id = 'r' + Math.random().toString(36).slice(2);
@@ -1279,7 +1299,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
 
     if (!s) {
         const total = lobby.length + (role === 'host' ? Math.min(bots, Math.max(0, 5 - lobby.length)) : 0);
-        return <div className="k-app" dir="rtl" lang="ar">
+        return <>
+        <div className="k-app" dir="rtl" lang="ar">
             <header className="k-head"><h1>غرفة أونلاين</h1></header>
             {statusBar}
             {stuck ? <div className="k-panel">
@@ -1294,9 +1315,6 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...<br />اللعبة مش هتبدأ بأقل من 3 لاعبين، ولو محدش دخل في أول دقيقة الكمبيوتر هيكمّل الأماكن الفاضية.</p>}
                 <h3>اللاعبين ({lobby.length})</h3>
                 <ul className="k-list">{lobby.map((x, ix) => <li key={x.pid}><span className="k-av">{av(ix)}</span> {x.name}{x.pid === pid ? ' (انت)' : ''}</li>)}{!lobby.length ? <li className="k-dim">لسه...</li> : null}</ul>
-                <ChatBox msgs={msgs} me={pid} unread={unread} onOpen={o => { chatOpen.current = o; if (o) setUnread(0); }}
-                    onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote}
-                    others={lobby.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name }))} />
                 {role === 'host' ? <>
                     <div className="k-row"><span>لاعبين كمبيوتر:</span>
                         <div className="k-step"><button type="button" disabled={bots <= 0} onClick={() => setBots(bots - 1)}>−</button><span>{bots}</span><button type="button" disabled={lobby.length + bots >= 5} onClick={() => setBots(bots + 1)}>+</button></div>
@@ -1310,7 +1328,12 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 {role === 'guest' && onFail ? <button type="button" className="k-btn small" onClick={onFail}>دوّر على غرفة تانية</button> : null}
                 <button type="button" className="k-btn small" onClick={onExit}>خروج</button>
             </div>}
-        </div>;
+        </div>
+        <ChatPanel open={chatOn} onOpen={() => { setChatOn(true); setUnread(0); chatOpen.current = true; }}
+            onClose={() => { setChatOn(false); chatOpen.current = false; }} msgs={msgs} me={pid}
+            onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote} fab
+            others={lobby.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name }))} />
+        </>;
     }
     const meSeat = roster.indexOf(pid);
     if (meSeat < 0) return <div className="k-app" dir="rtl"><div className="k-panel"><p>اللعبة بدأت من غير ما تدخل.</p>
@@ -1318,13 +1341,17 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         <button type="button" className="k-btn" onClick={onExit}>رجوع</button></div></div>;
     const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
     const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
-    return <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { const d = document.querySelector('.k-chat-box') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
-        <ChatBox msgs={msgs} me={pid} unread={unread} onOpen={o => { chatOpen.current = o; if (o) setUnread(0); }}
-            onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote} others={chatOthers} />
+    return <>
+    <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { setChatOn(v => !v); setUnread(0); chatOpen.current = true; }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
         {away.length ? <details className="k-rules"><summary>لو حد فصل أو وقّف اللعبة</summary>
             <div className="k-col">{away.map(({ p, i }) => <button type="button" key={i} className="k-btn small" onClick={() => botify(i)}>خلّي الكمبيوتر يلعب بدل {p.name}</button>)}</div></details> : null}
         <button type="button" className="k-btn small" onClick={onExit}>خروج من الغرفة</button>
-    </>} />;
+    </>} />
+    <ChatPanel open={chatOn} onOpen={() => { setChatOn(true); setUnread(0); chatOpen.current = true; }}
+        onClose={() => { setChatOn(false); chatOpen.current = false; }} msgs={msgs} me={pid}
+        onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote}
+        others={chatOthers} />
+    </>;
 }
 
 function Auto({ name, onExit }: { name: string; onExit: () => void }) {
@@ -1686,6 +1713,13 @@ function TablePreview() {
     const [n, setN] = useState(start);
     const [s, setS] = useState<S>(() => mockState(start, v));
     const [rec, setRec] = useState<'idle' | 'rec'>('idle');
+    const chat = /[?&]chat=1/.test(location.search);
+    const base = new Date(); base.setSeconds(0, 0);
+    const demoMsgs: Msg[] = [
+        { id: 'd1', pid: 'p2', name: 'داليا', text: 'هندل بـ 90', at: base.getTime() - 4 * 60000 },
+        { id: 'd2', pid: 'p3', name: 'خالد', text: 'أنا معايا كروت خروف كتير، هستنى', at: base.getTime() - 2 * 60000 },
+        { id: 'd3', pid: 'p1', name: 'محمد', text: 'طيب أنا هعدّي المرة دي', at: base.getTime() - 40000 },
+    ];
     const pick = (k: number) => { setN(k); setS(mockState(k, v)); };
     return <>
         {q ? null : <div className="kt-prevbar">
@@ -1695,6 +1729,8 @@ function TablePreview() {
         <Game s={s} meIdx={0} dispatch={() => { }} online reacts={[]} onReact={() => { }} unreadChat={2}
             top={<div className="k-room"><span>لعبة أونلاين</span><span className="k-ok">متصل</span></div>}
             onChat={() => { }} onVoice={() => setRec(rec === 'rec' ? 'idle' : 'rec')} voiceRec={rec} voiceSecs={7} />
+        {chat ? <ChatPanel open onOpen={() => { }} onClose={() => { }} msgs={demoMsgs} me="p1" onText={() => { }} onVoice={() => { }}
+            rec="idle" secs={0} note="" others={[{ pid: 'p2', name: 'داليا' }, { pid: 'p3', name: 'خالد' }]} /> : null}
     </>;
 }
 
