@@ -497,7 +497,9 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <b>الفايز: {s.players[la.winner].name} دفع {la.paidW}</b>
                     <b>{la.loser < 0 ? 'محدش دفع حاجة' : 'الخاسر: ' + s.players[la.loser].name + ' دفع ' + la.paidL + (la.paidW > 0 ? ' واستلم ' + la.paidW : '')}</b>
                 </div>; })()}
-            <div className={'kt-me' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
+            <div className="kt-act"><Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></div>
+            </div>
+            <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-menm"><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b></span></div>
                 <Badges animals={me.animals} big />
@@ -505,8 +507,6 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <Chips money={me.money} />
                     {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
                 </div>
-            </div>
-            <div className="kt-act"><Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></div>
             </div>
             <div className="k-down kt-down">
                 {bottom}

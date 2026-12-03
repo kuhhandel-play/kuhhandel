@@ -1099,3 +1099,42 @@ body { background: #06301f; }
     .k-app.kt .k-chat-box[open] { position: fixed; left: 8px; right: 8px; bottom: calc(46px + env(safe-area-inset-bottom)); z-index: 70; max-height: 70vh; overflow-y: auto; margin: 0; padding: 4px 10px; border-radius: 14px; background: linear-gradient(180deg, #0c4630, #06301f); border: 1px solid rgba(232, 196, 106, .55); box-shadow: 0 -8px 24px rgba(0, 0, 0, .55); }
     .k-app.kt .k-chat-box[open] .k-chat-list { max-height: 30vh; }
 }
+
+/* his own box: a full-width bar under the board, money included; the board takes the width back */
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+    .k-app.kt > .k-scroll > .kt-mebar { grid-column: 1 / -1; grid-row: 4; }
+    .k-app.kt > .k-scroll > .kt-down { grid-column: 1 / -1; grid-row: 5; }
+    .k-app.kt .kt-me.kt-mebar { display: flex; flex-direction: row; align-items: center; gap: 8px; width: 100%; padding: 3px 8px; border-radius: 12px; min-height: 0; }
+    .k-app.kt .kt-me.kt-mebar .kt-menm { flex: 0 0 auto; gap: 5px; font-size: 12px; }
+    .k-app.kt .kt-me.kt-mebar .kt-menm .kt-money { margin-inline-start: 4px; font-size: 11px; }
+    .k-app.kt .kt-me.kt-mebar .k-cards.big { flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; margin: 0; justify-content: flex-start; }
+    .k-app.kt .kt-me.kt-mebar .kt-moneylow { flex: 0 1 auto; flex-wrap: nowrap; gap: 4px; width: auto; }
+    .k-app.kt .kt-me.kt-mebar .k-cards.big .k-card-an { width: 30px; }
+    .k-app.kt .kt-me.kt-mebar .k-cards.big .k-card-an .k-pic { width: 23px; height: 23px; }
+    .k-app.kt .kt-me.kt-mebar .k-cards.big .k-card-an b { font-size: 8px; }
+}
+
+/* 5-player table: two seats stacked on each side of the board, never overlapping */
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt .kt-table.n4 .t4-0 { left: 2px; right: auto; top: 2px; bottom: auto; height: calc(50% - 4px); transform: none; }
+    .k-app.kt .kt-table.n4 .t4-1 { left: 2px; right: auto; top: calc(50% + 2px); bottom: 2px; height: auto; transform: none; }
+    .k-app.kt .kt-table.n4 .t4-2 { right: 2px; left: auto; top: 2px; bottom: auto; height: calc(50% - 4px); transform: none; }
+    .k-app.kt .kt-table.n4 .t4-3 { right: 2px; left: auto; top: calc(50% + 2px); bottom: 2px; height: auto; transform: none; }
+    .k-app.kt .kt-table.n4 .kt-seat { overflow: hidden; }
+}
+
+/* the board itself takes the room the seats no longer use */
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt .kt-felt { inset: 6px 76px 6px 76px; }
+    .k-app.kt .kt-table.n3 .kt-felt, .k-app.kt .kt-table.n4 .kt-felt { top: 6px; inset: 6px 76px 6px 76px; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr) !important; }
+    .k-app.kt .kt-me.kt-mebar { width: auto; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+    .k-app.kt > .k-scroll { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 4px; min-height: 0; }
+}
