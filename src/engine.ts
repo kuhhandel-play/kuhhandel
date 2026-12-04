@@ -495,7 +495,12 @@ export function settle(s0: S): S {
 export function legal(s: S, seat: number, a: Action): boolean {
     const ph = s.phase;
     // any seated player except the seller may bid while an open auction is running
-    if (a.type === 'bid') return ph.t === 'auction' && (ph.mode === 'sealed' ? actor(s) === seat : seat !== ph.seller && ph.order.includes(seat)) && Number.isFinite(a.amt) && a.amt >= 10 && (ph.mode === 'sealed' ? a.amt >= 0 : a.amt > (ph.high ? ph.high.amt : 0));
+    if (a.type === 'bid') {
+        if (ph.t !== 'auction' || !Number.isFinite(a.amt)) return false;
+        // sealed: one secret amount from 0 up to what the bidder holds; open: any raise above the high bid
+        if (ph.mode === 'sealed') return actor(s) === seat && a.amt >= 0 && a.amt <= sum(s.players[seat].money);
+        return seat !== ph.seller && ph.order.includes(seat) && a.amt >= 10 && a.amt > (ph.high ? ph.high.amt : 0);
+    }
     if (actor(s) !== seat) return false;
     if (a.type === 'buyerRaise') return ph.t === 'buyerChoice' && Number.isFinite(a.amt) && a.amt > ph.amt && a.amt <= sum(s.players[seat].money);
     if (a.type === 'auction') return ph.t === 'turn' && s.deck.length > 0;

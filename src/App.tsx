@@ -220,7 +220,7 @@ function Chips({ money }: { money: number[] }) {
     return <span className="k-chips k-bills">{counts.map(({ v, n }) => <span key={v} className="k-billgrp">{Array.from({ length: Math.min(n, 12) }).map((_, k) => <Note key={k} v={v} />)}</span>)}</span>;
 }
 
-function Picker({ money, onSubmit, onCancel, submitLabel, hint }: { money: number[]; onSubmit: (o: number[], amt: number) => void; onCancel?: () => void; submitLabel: string; hint?: string }) {
+function Picker({ money, onSubmit, onCancel, submitLabel, hint, extra }: { money: number[]; onSubmit: (o: number[], amt: number) => void; onCancel?: () => void; submitLabel: string; hint?: string; extra?: React.ReactNode }) {
     // the player only picks an amount; the game chooses the notes itself (smallest set that covers it, no change given)
     const [amt, setAmt] = useState(0);
     const have = sum(money);
@@ -236,6 +236,7 @@ function Picker({ money, onSubmit, onCancel, submitLabel, hint }: { money: numbe
         <div className="k-row">
             <button type="button" className="k-btn primary" onClick={() => onSubmit(offer, amt)}>{submitLabel}</button>
             {onCancel ? <button type="button" className="k-btn" onClick={onCancel}>رجوع</button> : null}
+            {extra}
         </div>
     </div>;
 }
@@ -356,8 +357,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 : mine ? <>
                     <Timer id={'bid-' + ph.i} secs={120} label="وقتك تحط فلوسك (120 ثانية)، ولو خلص هندلتك هتبقى صفر" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i)) dispatch({ type: 'pass' }); }} />
                     <Picker key={'sb' + ph.i} money={me.money} submitLabel="ابعت هندلتي" hint={`حط كم فلوس عايز تهندل بيها على الحيوان. محدش هيشوفها لحد ما الكل يخلص. مفيش حاجة = تعدّي.`}
-                        onSubmit={(_o, amt) => dispatch({ type: 'bid', amt })} />
-                    <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button></>
+                        onSubmit={(_o, amt) => dispatch({ type: 'bid', amt })} extra={<button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button>} /></>
                     : <p className="k-hint">{s.players[who as number].name} بيحط هندلته...</p>}
         </div>;
     }
