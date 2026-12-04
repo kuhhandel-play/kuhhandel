@@ -28,7 +28,7 @@ export type Phase =
     | { t: 'buyerChoice'; animal: number; seller: number; buyer: number; amt: number; raises: number }
     | { t: 'trade'; c: number; d: number; animal: number; qty: number; offer: number[]; round: number; stage: 'defend' | 'rebid' }
     | { t: 'over' };
-export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number; reveal?: { id: number; c: number; d: number; animal: number; qty: number; cn: number; dn: number; winner: number; accepted: boolean; paidC?: number; paidD?: number }; lastA?: { a: number; winner: number; loser: number; paidW: number; paidL: number; amt: number }; bluff?: { p: number; turns: number; until: number } };
+export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number; reveal?: { id: number; c: number; d: number; animal: number; qty: number; cn: number; dn: number; winner: number; accepted: boolean; tie?: boolean; paidC?: number; paidD?: number }; lastA?: { a: number; winner: number; loser: number; paidW: number; paidL: number; amt: number }; bluff?: { p: number; turns: number; until: number } };
 export type Action =
     | { type: 'auction' }
     | { type: 'bid'; amt: number; by?: number }
@@ -202,21 +202,20 @@ function submitBid(s: S, amt: number) {
     if (ph.i + 1 < ph.order.length) { ph.i++; return; }
     const entries = ph.order.map(p => ({ p, amt: ph.sealed[p] || 0 }));
     const best = Math.max(...entries.map(e => e.amt));
-    // secrecy: counts are shown, amounts never are
-    const counts = ph.order.map(p => `${s.players[p].name} ${notesAr(ph.sealed[p] || 0)}`).join(' • ');
-    if (best <= 0) { ph.high = null; say(s, `الهندلات اتكشفت: ${counts}. محدش هندل.`); return endAuction(s); }
+    // secrecy: no counts, no amounts, and no word that bids matched
+    if (best <= 0) { ph.high = null; say(s, `الهندلات اتكشفت. محدش هندل.`); return endAuction(s); }
     const tied = entries.filter(e => e.amt === best);
     if (tied.length > 1) {
         // tie for the highest sealed bid: the player who called the auction (the seller) keeps the animal, no money moves
         const a = ANIMALS[ph.animal];
         s.players[ph.seller].animals[ph.animal]++;
         s.lastA = { a: ph.animal, winner: ph.seller, loser: -1, paidW: 0, paidL: 0, amt: 0 };
-        say(s, `الهندلات اتكشفت: ${counts}. تعادل في أعلى سعر، فـ ${s.players[ph.seller].name} اللي طلب المزايدة خد ${a.e} ${a.n} ومحدش دفع حاجة.`);
+        say(s, `الهندلات اتكشفت. ${s.players[ph.seller].name} خد ${a.e} ${a.n}.`);
         return endTurn(s);
     }
     const win = tied[0];
     ph.high = { p: win.p, amt: best };
-    say(s, `الهندلات اتكشفت: ${counts}. أعلى سعر كان من ${s.players[win.p].name}.`);
+    say(s, `الهندلات اتكشفت. أعلى سعر كان من ${s.players[win.p].name}.`);
     endAuction(s);
 }
 function endAuction(s: S) {
@@ -241,20 +240,27 @@ function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[]
     const nm = (i: number) => s.players[i].name;
     const sc = sum(ph.offer);
     let winner = c;
+    let tie = false;
     if (offerD === null) {
         // accepted: the challenger takes the animal and pays his own hidden offer to the defender
         transfer(s, c, d, ph.offer);
         say(s, `${nm(d)} قبل عرض ${nm(c)} وسلّم ${qty} ${A.n} ${A.e}.`);
     } else {
         const sd = sum(offerD);
+        tie = sd === sc;
         winner = sd > sc ? d : c;
         const loser = winner === c ? d : c;
-        // only the winner pays: his own hidden notes go to the other player, the loser keeps every note he put in
-        if (winner === c) transfer(s, c, d, ph.offer);
-        else transfer(s, d, c, offerD);
-        say(s, `${nm(winner)} كسب ${qty} ${A.n} ${A.e} من ${nm(loser)}.`);
+        if (tie) {
+            // tie: everyone keeps his own money, the challenger gets the animal
+            say(s, `${nm(c)} كسب ${qty} ${A.n} ${A.e} من ${nm(d)}.`); // the log is public: no amounts, no word about a tie
+        } else {
+            // win: the two hidden amounts are swapped. The winner takes the loser's money and the loser takes the winner's money
+            transfer(s, c, d, ph.offer);
+            transfer(s, d, c, offerD);
+            say(s, `${nm(winner)} كسب ${qty} ${A.n} ${A.e} من ${nm(loser)}.`);
+        }
     }
-    s.reveal = { id: (s.reveal ? s.reveal.id : 0) + 1, c, d, animal, qty, cn: ph.offer.length, dn: offerD ? offerD.length : 0, winner, accepted: offerD === null, paidC: sum(ph.offer), paidD: offerD ? sum(offerD) : 0 };
+    s.reveal = { id: (s.reveal ? s.reveal.id : 0) + 1, c, d, animal, qty, cn: ph.offer.length, dn: offerD ? offerD.length : 0, winner, accepted: offerD === null, tie, paidC: sum(ph.offer), paidD: offerD ? sum(offerD) : 0 };
     const loserIdx = winner === c ? d : c;
     s.players[loserIdx].animals[animal] -= qty;
     s.players[winner].animals[animal] += qty;
@@ -365,9 +371,7 @@ export function reduce(prev: S, act: Action): S {
                     if (ph.round === 1) {
                         ph.stage = 'rebid';
                         ph.round = 2;
-                        say(s, `تعادل بين ${nm(ph.c)} و${nm(ph.d)}. ${nm(ph.c)} يعرض من تاني.`);
                     } else {
-                        say(s, `تعادل تاني. ${nm(ph.c)} كسب بالتعادل.`);
                         resolveTrade(s, { ...ph, offer: ph.offer }, act.offer.length ? act.offer : []);
                     }
                 } else resolveTrade(s, ph, act.offer);
@@ -378,7 +382,6 @@ export function reduce(prev: S, act: Action): S {
                 if (!owns(s.players[ph.c].money, act.offer)) break;
                 ph.offer = act.offer;
                 ph.stage = 'defend';
-                say(s, `${nm(ph.c)} حط عرض جديد مخفي.`);
             }
             break;
     }
