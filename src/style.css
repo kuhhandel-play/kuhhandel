@@ -3025,3 +3025,7 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-result-scores li b { font-size: 11px; }
     .k-result-scores li small { font-size: 9px; }
 }
+/* the winner row of the result card: gold, a little bigger, and it carries the trophy */
+.k-result-scores li.is-first { background: linear-gradient(180deg, rgba(244,215,139,.42), rgba(232,196,106,.22)); border: 1px solid rgba(244,215,139,.75); }
+.k-result-scores li.is-first span { font-weight: 800; color: #fff6dc; }
+.k-result-scores li.is-first b { color: #fff2c2; }
