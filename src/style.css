@@ -2947,3 +2947,20 @@ html.kh-portrait .k-farm-home { display: none !important; }
 
 /* duel target buttons say which animal they challenge for */
 .k-tgt-an { font-weight: 800; color: #5a3d00; margin-inline-start: 4px; }
+
+/* many duel targets on a short phone: compact chips in a wrapping row, and the "tap the card" banner never blocks the card */
+.kt-status:not(.is-tap) { pointer-events: none; }
+.kt-status.is-tap { cursor: pointer; }
+@media (orientation: landscape) and (max-height: 400px) {
+    .k-panel:has(.k-tgt-col) { padding: 5px 8px; gap: 3px; }
+    .k-panel:has(.k-tgt-col) > h3 { font-size: 14px; margin: 0; }
+    .k-panel:has(.k-tgt-col) > .k-hint { display: none; }
+    .k-tgt-col { flex-direction: row !important; flex-wrap: wrap; gap: 4px !important; }
+    .k-tgt-col > .k-tradegrp { flex: 1 1 auto; padding: 3px 6px; gap: 6px; }
+    .k-tgt-col .k-tradegrp .k-tc-pic .k-pic { width: 26px; height: 26px; }
+    .k-tgt-col .k-tradegrp .k-val { font-size: 9px; padding: 0 3px; }
+    .k-tgt-col .k-tradegrp .k-col { flex-direction: row !important; align-items: center; gap: 6px !important; flex-wrap: wrap; }
+    .k-tgt-col .k-tradegrp .k-col > b { font-size: 12px; }
+    .k-tgt-col .k-tradegrp small.k-hint { display: none; }
+    .k-tgt-col .k-tradegrp .k-btn.small { min-height: 26px; padding: 0 8px; font-size: 11px; }
+}

@@ -309,7 +309,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
             <h3>دورك. اختار:</h3>
             {s.deck.length ? null : <p className="k-hint">مفيش كروت باقية في السوق.</p>}
             {trades.length ? <><p className="k-hint">أو كوهاندل مع لاعب عنده نفس الحيوان:</p>
-                <div className="k-col">{Array.from(new Set(trades.map(t => t.animal))).map(an => { const owners = trades.filter(t => t.animal === an); return <div key={an} className="k-tradegrp">
+                <div className="k-col k-tgt-col">{Array.from(new Set(trades.map(t => t.animal))).map(an => { const owners = trades.filter(t => t.animal === an); return <div key={an} className="k-tradegrp">
                     <span className="k-tc-pic"><Pic a={an} /><s className="k-val">{ANIMALS[an].v}</s></span>
                     <div className="k-col"><b>{ANIMALS[an].n}{owners[0].qty > 1 ? ' (الاتنين)' : ''}</b>
                         <small className="k-hint">{owners.length > 1 ? 'اختار تتحدى مين:' : 'تتحدى:'}</small>
@@ -627,7 +627,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     aria-label={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? 'دوس على الكارت عشان تبيعه' : undefined}>
                     <LotCenter s={s} />
                 </div>
-                    {s.phase.t === 'turn' && s.deck.length > 0 ? <div className="kt-status" role="status"><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على ' + s.players[s.turn].name}</small><b>{s.turn === meIdx ? 'دوس على الكارت عشان تبيع' : 'بيكشف كارت'}</b></div> : null}
+                    {s.phase.t === 'turn' && s.deck.length > 0 ? <div className={'kt-status' + (s.turn === meIdx ? ' is-tap' : '')} role="status" onClick={s.turn === meIdx ? () => dispatch({ type: 'auction' }) : undefined}><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على ' + s.players[s.turn].name}</small><b>{s.turn === meIdx ? 'دوس على الكارت عشان تبيع' : 'بيكشف كارت'}</b></div> : null}
                 {opps.map(({ p, i }, idx) => { const bl0 = (s as any).bluff; const eye0 = !!(bl0 && bl0.p === i && Date.now() < bl0.until); return <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '') + (eye0 ? ' is-blown' : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
