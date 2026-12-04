@@ -313,7 +313,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                     <span className="k-tc-pic"><Pic a={an} /><s className="k-val">{ANIMALS[an].v}</s></span>
                     <div className="k-col"><b>{ANIMALS[an].n}{owners[0].qty > 1 ? ' (الاتنين)' : ''}</b>
                         <small className="k-hint">{owners.length > 1 ? 'اختار تتحدى مين:' : 'تتحدى:'}</small>
-                        <div className="k-row wrap">{owners.map(t => <button type="button" key={t.d} className="k-btn small" onClick={() => setPicking({ d: t.d, animal: t.animal })}>{av(t.d)} {s.players[t.d].name}{t.qty > 1 ? ' ×2' : ''}</button>)}</div></div>
+                        <div className="k-row wrap">{owners.map(t => <button type="button" key={t.d} className="k-btn small" onClick={() => setPicking({ d: t.d, animal: t.animal })}>{av(t.d)} {s.players[t.d].name}{t.qty > 1 ? ' ×2' : ''} <span className="k-tgt-an">{ANIMALS[t.animal].e} {ANIMALS[t.animal].n}</span></button>)}</div></div>
                 </div>; })}</div></> : <p className="k-hint">{s.sold.every(x => x >= 3) ? 'مفيش كوهاندل متاح دلوقتي، محدش عنده نفس حيواناتك.' : 'الكوهاندل بيفتح لما كل لاعب يبيع 3 حيوانات على الأقل.'}</p>}
         </div>;
     }
@@ -1302,7 +1302,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     if (!s) {
         const total = lobby.length + (role === 'host' ? Math.min(bots, Math.max(0, 5 - lobby.length)) : 0);
         return <>
-        <div className="k-app" dir="rtl" lang="ar">
+        <div className="k-app k-lobby" dir="rtl" lang="ar">
             <header className="k-head"><h1>غرفة أونلاين</h1></header>
             {statusBar}
             {stuck ? <div className="k-panel">
@@ -1312,7 +1312,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 <button type="button" className="k-btn big" onClick={onExit}>ارجع للصفحة الرئيسية</button>
             </div> : <div className="k-panel">
                 {role === 'host' ? <>
-                    <p className="k-hint">أي حد يفتح اللعبة ويدوس «العب أونلاين» هيدخل الغرفة دي تلقائي، من غير كود.</p>
+                    <p className="k-hint k-lobby-x">أي حد يفتح اللعبة ويدوس «العب أونلاين» هيدخل الغرفة دي تلقائي، من غير كود.</p>
                     {showCode ? <p className="k-codebig">{code}</p> : null}
                 </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...<br />اللعبة مش هتبدأ بأقل من 3 لاعبين، ولو محدش دخل في أول دقيقة الكمبيوتر هيكمّل الأماكن الفاضية.</p>}
                 <h3>اللاعبين ({lobby.length})</h3>
@@ -1321,7 +1321,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                     <div className="k-row"><span>لاعبين كمبيوتر:</span>
                         <div className="k-step"><button type="button" disabled={bots <= 0} onClick={() => setBots(bots - 1)}>−</button><span>{bots}</span><button type="button" disabled={lobby.length + bots >= 5} onClick={() => setBots(bots + 1)}>+</button></div>
                     </div>
-                    <p className="k-hint">الإجمالي {total} (اللعبة من 3 لـ 5 لاعبين).</p>
+                    <p className="k-hint k-lobby-x">الإجمالي {total} (اللعبة من 3 لـ 5 لاعبين).</p>
                     {cd !== null ? <p className="k-big">اللعبة هتبدأ خلال {cd} ثانية…</p> : null}
                     {cd === null && fillIn !== null ? <p className="k-hint">لو مفيش حد دخل كمان <b>{fillIn}</b> ثانية، الكمبيوتر هيكمّل اللعبة وتبدأ.</p> : null}
                     <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={() => start()}>{cd !== null ? 'ابدأ دلوقتي' : 'ابدأ اللعبة'}</button>

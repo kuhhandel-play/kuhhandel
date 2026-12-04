@@ -2929,3 +2929,21 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-app.kt .kt-table.n3 .t3-0, .k-app.kt .kt-table.n3 .t3-2, .k-app.kt .kt-table.n4 .t4-0, .k-app.kt .kt-table.n4 .t4-3 { height: auto !important; max-height: none !important; overflow: visible !important; padding-top: 3px !important; padding-bottom: 3px !important; gap: 1px !important; }
     .k-app.kt .kt-table.n3 .t3-0 .kt-role, .k-app.kt .kt-table.n3 .t3-2 .kt-role, .k-app.kt .kt-table.n4 .t4-0 .kt-role, .k-app.kt .kt-table.n4 .t4-3 .kt-role { margin: 0 !important; line-height: 1.2 !important; }
 }
+
+/* online lobby on a short landscape phone: no scroll, two columns, no reserved band */
+@media (orientation: landscape) and (max-height: 400px) {
+    .k-app.k-lobby { padding: 4px 10px 6px !important; gap: 3px; min-height: 0; }
+    .k-lobby .k-head h1 { font-size: 18px; margin: 0; }
+    .k-lobby .k-panel { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 4px; align-items: center; padding: 6px 10px; margin: 0; }
+    .k-lobby .k-panel > * { margin: 0; min-width: 0; }
+    .k-lobby .k-lobby-x { display: none; }
+    .k-lobby .k-codebig { font-size: 30px; line-height: 1.1; }
+    .k-lobby .k-panel h3 { font-size: 15px; }
+    .k-lobby .k-list { padding: 0; }
+    .k-lobby .k-hint, .k-lobby .k-big { grid-column: 1 / -1; font-size: 12px; line-height: 1.3; }
+    .k-lobby .k-btn { min-height: 34px; }
+    .k-lobby .k-btn.small { min-height: 30px; }
+}
+
+/* duel target buttons say which animal they challenge for */
+.k-tgt-an { font-weight: 800; color: #5a3d00; margin-inline-start: 4px; }

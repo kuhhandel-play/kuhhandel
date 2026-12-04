@@ -107,7 +107,7 @@ export function validTrades(s: S, c: number) {
         if (d === c) continue;
         for (let a = 0; a < 10; a++) {
             const cc = s.players[c].animals[a], dd = s.players[d].animals[a];
-            if (cc > 0 && dd > 0 && cc < 4 && dd < 4) out.push({ d, animal: a, qty: cc === 2 && dd === 2 ? 2 : 1 });
+            if (cc > 0 && dd > 0 && cc < 4 && dd < 4) out.push({ d, animal: a, qty: Math.min(cc, dd, 2) });
         }
     }
     return out;
@@ -234,6 +234,7 @@ function endAuction(s: S) {
 function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[] | null) {
     const { c, d, animal } = ph;
     // safety net: a duel can never move more animals than both sides actually hold
+    // the duel is 1 vs 1 or 2 vs 2 (ph.qty): the winner takes that same number of animals from the other side
     const qty = Math.min(ph.qty, s.players[c].animals[animal], s.players[d].animals[animal]);
     if (qty <= 0) { say(s, `الكوهاندل اتلغى، الحيوان مش موجود عند الطرفين.`); return endTurn(s); }
     const A = ANIMALS[animal];
@@ -452,7 +453,7 @@ export function aiAct(s: S, p: number): Action {
         return { type: 'pass' };
     }
     if (ph.t === 'sellerChoice') {
-        const v = ANIMALS[ph.animal].v;
+        const v = ANIMALS[ph.animal].v * ph.qty;
         const want = pl.animals[ph.animal] >= 2 ? 1.6 : 0.9;
         return mt >= ph.amt && ph.amt <= v * want ? { type: 'sellerBuy' } : { type: 'sellerTake' };
     }
@@ -465,7 +466,7 @@ export function aiAct(s: S, p: number): Action {
         return { type: 'buyerAccept' };
     }
     if (ph.t === 'trade') {
-        const v = ANIMALS[ph.animal].v * ph.qty;
+        const v = ANIMALS[ph.animal].v;
         if (ph.stage === 'rebid') {
             const target = Math.min(mt * 0.7, v * (0.5 + rnd() * 0.8));
             return { type: 'rebid', offer: mt > 0 ? chooseCards(pl.money, Math.round(target / 10) * 10, true) : [] };
