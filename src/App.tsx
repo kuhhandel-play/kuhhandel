@@ -1174,6 +1174,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     }, [role]);
 
     const leaveRoom = () => {
+        clearOnline();
         liveRef.current?.stop();
         if (role === 'guest') { if (sRef.current) void sendRetry(topic, { t: 'leave', pid }, 3); }
         else void sendRetry(topic, { t: 'closed', pid }, 3);
@@ -1262,6 +1263,13 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
 
 
     useLeaveGuard(!!s && s.phase.t !== 'over');
+    // keep the room on the phone even before the game starts, so a refresh comes back to the same code and seats
+    useEffect(() => {
+        try {
+            if (s) return;
+            localStorage.setItem(OKEY, JSON.stringify({ role, code, pid, name, at: Date.now() }));
+        } catch { /* ignore */ }
+    }, [role, code, pid, name, !!s]);
     useEffect(() => {
         try {
             if (!s) return;
@@ -1335,7 +1343,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                     <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={() => start()}>ابدأ اللعبة</button>
                 </> : null}
                 {role === 'guest' && onFail ? <button type="button" className="k-btn small" onClick={onFail}>دوّر على غرفة تانية</button> : null}
-                <button type="button" className="k-btn small" onClick={onExit}>خروج</button>
+                <button type="button" className="k-btn small" onClick={() => { clearOnline(); onExit(); }}>خروج</button>
             </div>}
         </div>
         <ChatPanel open={chatOn} onOpen={() => { setChatOn(true); setUnread(0); chatOpen.current = true; }}
