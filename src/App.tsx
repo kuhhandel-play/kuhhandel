@@ -860,7 +860,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const [conn, setConn] = useState(false);
     const [stuck, setStuck] = useState(false);
     const [lobby, setLobby] = useState<Lobby>(role === 'host' ? [{ pid, name }] : []);
-    const [bots, setBots] = useState(1);
+    const [bots, setBots] = useState(0);
     const [fillIn, setFillIn] = useState<number | null>(null);
     const [s, setS] = useState<S | null>(resumed);
     const [roster, setRoster] = useState<string[]>(resumed && resume ? resume.roster || [] : []);
