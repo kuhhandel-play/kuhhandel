@@ -727,6 +727,17 @@ function useLeaveGuard(active: boolean) {
     }, [active]);
 }
 
+// the plainest legal move for a bot in each phase: only used when its own choice never lands
+function plainMove(s: S, w: number): any {
+    const p = s.phase;
+    if (p.t === 'turn') return { type: 'auction' };
+    if (p.t === 'auction') return { type: 'pass' };
+    if (p.t === 'sellerChoice') return { type: 'sellerTake' };
+    if (p.t === 'buyerChoice') return { type: 'buyerAccept' };
+    if (p.t === 'trade') return { type: 'accept' };
+    return { type: 'pass' };
+}
+
 function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resume?: S }) {
     const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? newGame(a.names) : reduce(st, a), undefined, () => resume || newGame(['أنت', ...pickBots(n)]));
     const namesRef = useRef<string[]>(s.players.map(p => p.name));
@@ -742,10 +753,26 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     const rvId = s.reveal ? s.reveal.id : 0;
     const rvSeen = useRef(rvId);
     useEffect(() => { if (rvId === rvSeen.current) return; rvSeen.current = rvId; if (!s.reveal || (s.reveal.c !== 0 && s.reveal.d !== 0)) return; setHold(true); const t = setTimeout(() => setHold(false), 5600); return () => clearTimeout(t); }, [rvId]);
+    // the table never freezes: if a bot's move does not land in time the watchdog fires it again,
+    // and after two silent tries it plays a plain legal move for that bot itself
+    const idleAt = useRef(Date.now());
+    const kicks = useRef(0);
+    const sigRef = useRef('');
+    const sig = JSON.stringify([s.deck.length, s.turn, s.phase, s.emptyTurns, s.players.map(p => [p.money, p.animals])]);
+    useEffect(() => { if (sig === sigRef.current) return; sigRef.current = sig; idleAt.current = Date.now(); kicks.current = 0; }, [sig]);
+    useEffect(() => { if (!hold) return; const t = setTimeout(() => setHold(false), 9000); return () => clearTimeout(t); }, [hold]);
     useEffect(() => {
         if (who === null || who === 0 || hold) return;
-        const t = setTimeout(() => dispatch({ ...aiAct(s, who) }), s.phase.t === 'trade' ? 2600 : 1600);
-        return () => clearTimeout(t);
+        const ms = s.phase.t === 'trade' ? 2600 : 1600;
+        const t = setTimeout(() => { try { dispatch({ ...aiAct(s, who) }); } catch (e) { console.log('[watchdog] bot act threw', e); } }, ms);
+        const iv = setInterval(() => {
+            if (Date.now() - idleAt.current < ms + 3000) return;
+            kicks.current++;
+            console.log('[watchdog] bot ' + s.players[who].name + ' did not move in ' + s.phase.t + ' for ' + (Date.now() - idleAt.current) + 'ms (try ' + kicks.current + ')');
+            idleAt.current = Date.now();
+            try { dispatch(kicks.current <= 2 ? { ...aiAct(s, who) } : plainMove(s, who)); } catch (e) { console.log('[watchdog] plain move threw', e); }
+        }, 1000);
+        return () => { clearTimeout(t); clearInterval(iv); };
     }, [s, who, hold]);
     const [reacts, setReacts] = useState<Bub[]>([]);
     const pushReact = (nm: string, emoji: string) => {
