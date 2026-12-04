@@ -350,10 +350,15 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
     if (ph.t === 'auction') {
         const mine = who === meIdx;
         const done = Object.keys(ph.sealed).length;
-        return <div className="k-panel">
+        return <div className="k-panel k-bidpanel">
+            <div className="k-bidinfo">
+                <span className="k-bi"><s>هندلة سرية</s><b>{done}/{ph.order.length}</b></span>
+                <span className="k-bi"><s>البايع</s><b>{s.players[ph.seller].name}</b></span>
+                <span className="k-bi"><s>الدور على</s><b>{mine ? 'انت' : s.players[who as number].name}</b></span>
+            </div>
             <p className="k-big">هندلة سرية: كل واحد بيحط فلوسه من غير ما حد يشوف ({done}/{ph.order.length})</p>
             {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتهندل. بتستنى الباقيين. الهندلات هتتكشف مرة واحدة في الآخر.</p>
-                : !ph.order.includes(meIdx) ? <p className="k-hint">الهندلة السرية للي معاه {ANIMALS[ph.animal].n} بس. انت بتتفرج.</p>
+                : !ph.order.includes(meIdx) ? <p className="k-hint">انت بتتفرج على الهندلة السرية.</p>
                 : mine ? <>
                     <Timer id={'bid-' + ph.i} secs={120} label="وقتك تحط فلوسك (120 ثانية)، ولو خلص هندلتك هتبقى صفر" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i)) dispatch({ type: 'pass' }); }} />
                     <Picker key={'sb' + ph.i} money={me.money} submitLabel="ابعت هندلتي" hint={`حط كم فلوس عايز تهندل بيها على الحيوان. محدش هيشوفها لحد ما الكل يخلص. مفيش حاجة = تعدّي.`}

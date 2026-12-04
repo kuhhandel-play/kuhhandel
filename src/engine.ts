@@ -165,8 +165,8 @@ function startAuction(s: S) {
     const all = Array.from({ length: n - 1 }, (_, k) => (seller + 1 + k) % n);
     // sealed rounds: only players who already hold this animal bid (secretly); with fewer than 2 such owners the round stays an open auction among everyone
     if (!s.sold) s.sold = s.players.map(() => 0);
-    // every auction is an open auction among everyone; secret bids exist only in duels
-    const mode: 'open' | 'sealed' = 'open';
+    // open auction until every player has put 3 animals up for sale; after that every auction is sealed (secret bids, everyone but the seller bids)
+    const mode: 'open' | 'sealed' = s.sold.every(x => x >= SEALED_AFTER) ? 'sealed' : 'open';
     const order = all;
     const limits: Record<number, number> = {};
     order.forEach(p => {
@@ -206,9 +206,17 @@ function submitBid(s: S, amt: number) {
     const counts = ph.order.map(p => `${s.players[p].name} ${notesAr(ph.sealed[p] || 0)}`).join(' • ');
     if (best <= 0) { ph.high = null; say(s, `الهندلات اتكشفت: ${counts}. محدش هندل.`); return endAuction(s); }
     const tied = entries.filter(e => e.amt === best);
-    const win = tied[Math.floor(rnd() * tied.length)];
+    if (tied.length > 1) {
+        // tie for the highest sealed bid: the player who called the auction (the seller) keeps the animal, no money moves
+        const a = ANIMALS[ph.animal];
+        s.players[ph.seller].animals[ph.animal]++;
+        s.lastA = { a: ph.animal, winner: ph.seller, loser: -1, paidW: 0, paidL: 0, amt: 0 };
+        say(s, `الهندلات اتكشفت: ${counts}. تعادل في أعلى سعر، فـ ${s.players[ph.seller].name} اللي طلب المزايدة خد ${a.e} ${a.n} ومحدش دفع حاجة.`);
+        return endTurn(s);
+    }
+    const win = tied[0];
     ph.high = { p: win.p, amt: best };
-    say(s, `الهندلات اتكشفت: ${counts}. أعلى سعر كان من ${s.players[win.p].name}.` + (tied.length > 1 ? ' تعادل، والقرعة وقعت عليه.' : ''));
+    say(s, `الهندلات اتكشفت: ${counts}. أعلى سعر كان من ${s.players[win.p].name}.`);
     endAuction(s);
 }
 function endAuction(s: S) {
