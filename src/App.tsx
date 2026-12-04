@@ -321,6 +321,8 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         const h = ph.high ? ph.high.amt : 0;
         const mine = who === meIdx;
         const canBid = ph.seller !== meIdx && ph.order.includes(meIdx);
+        const bl0 = (s as any).bluff;
+        const meExposed = !!(bl0 && bl0.p === meIdx && Date.now() < bl0.until) || ((ph as any).noOver || []).includes(meIdx);
         const myCards = me.animals.reduce((a, b) => a + b, 0);
         const myState = ph.seller === meIdx ? 'انت اللي بتبيع' : canBid ? (mine ? 'دورك تهندل' : 'تقدر تهندل') : 'بتتفرج';
         return <div className="k-panel k-bidpanel">
@@ -335,10 +337,10 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
                 <div className="k-row wrap k-bidbtns">
                     <span className="k-bidlab">هندل بـ</span>
-                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'هندل ' + (h + inc) + ' جنيه'} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>{h + inc}</b><i>جنيه</i></button>)}
+                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'هندل ' + (h + inc) + ' جنيه'} disabled={meExposed && h + inc > myMoney} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>{h + inc}</b><i>جنيه</i></button>)}
                     {mine ? <button type="button" className="k-btn warn k-passbtn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
                 </div>
-                {h + 10 > myMoney ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
+                {meExposed ? <p className="k-hint">فلوسك مكشوفة للكل، فمش هتقدر تهندل بأكتر من اللي معاك المرة دي.</p> : h + 10 > myMoney ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
             </> : <p className="k-hint">{ph.seller === meIdx ? 'انت اللي بتبيع، مش بتهندل. بتستنى الباقيين.' : s.players[who as number].name + ' بيفكر...'}</p>}
         </div>;
     }

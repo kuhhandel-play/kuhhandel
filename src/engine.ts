@@ -23,7 +23,7 @@ export const MONEY_VALUES = [0, 10, 50, 100, 200, 500];
 export type P = { name: string; human: boolean; money: number[]; animals: number[] };
 export type Phase =
     | { t: 'turn' }
-    | { t: 'auction'; animal: number; seller: number; order: number[]; i: number; high: { p: number; amt: number } | null; pass: number; limits: Record<number, number>; sealed: Record<number, number>; mode: 'open' | 'sealed' }
+    | { t: 'auction'; animal: number; seller: number; order: number[]; i: number; high: { p: number; amt: number } | null; pass: number; limits: Record<number, number>; sealed: Record<number, number>; mode: 'open' | 'sealed'; noOver?: number[] }
     | { t: 'sellerChoice'; animal: number; seller: number; buyer: number; amt: number; raises?: number }
     | { t: 'buyerChoice'; animal: number; seller: number; buyer: number; amt: number; raises: number }
     | { t: 'trade'; c: number; d: number; animal: number; qty: number; offer: number[]; round: number; stage: 'defend' | 'rebid' }
@@ -182,10 +182,37 @@ function startAuction(s: S) {
     say(s, `${s.players[seller].name} كشف ${ANIMALS[card].e} ${ANIMALS[card].n} للهندلة.`);
 }
 
+// a sale cancelled over a bluff: the card goes back to the seller, who auctions it again right away.
+// Same card, same seller, no second donkey payout and no extra "sold" count: it is the same sale attempt.
+function reAuction(s: S, card: number, seller: number) {
+    delete s.lastA;
+    const n = s.players.length;
+    const order = Array.from({ length: n - 1 }, (_, k) => (seller + 1 + k) % n);
+    const mode: 'open' | 'sealed' = s.sold.every(x => x >= SEALED_AFTER) ? 'sealed' : 'open';
+    const limits: Record<number, number> = {};
+    order.forEach(p => {
+        const pl = s.players[p];
+        if (pl.human) return;
+        let base = ANIMALS[card].v * (0.45 + rnd() * 0.6);
+        if (pl.animals[card] >= 2) base *= 1.7;
+        base = Math.max(base, 10 + rnd() * 30);
+        limits[p] = Math.round(Math.min(base, sum(pl.money) * 0.85) / 10) * 10;
+    });
+    // the exposed player cannot bluff again in this auction: everyone knows his money now
+    const noOver = s.bluff ? [s.bluff.p] : [];
+    s.phase = { t: 'auction', animal: card, seller, order, i: 0, high: null, pass: 0, limits, sealed: {}, mode, noOver };
+    say(s, `${ANIMALS[card].e} ${ANIMALS[card].n} رجعت لـ ${s.players[seller].name} وبيعيد الهندلة عليها.`);
+}
+
 // sealed bids: each player secretly puts an amount, then all are revealed together.
 // The highest wins. A tie for the highest is settled by a random draw among the tied players.
 export const SEALED_AFTER = 3;
 function notesAr(n: number) { return n === 1 ? 'ورقة واحدة' : n === 2 ? 'ورقتين' : n >= 3 && n <= 10 ? n + ' ورقات' : n + ' ورقة'; }
+// a player whose money is exposed (bluff blown, or barred this auction) may not bid above what he has
+function exposedNoBluff(s: S, ph: Extract<Phase, { t: 'auction' }>, p: number): boolean {
+    if (ph.noOver && ph.noOver.includes(p)) return true;
+    return !!(s.bluff && s.bluff.p === p && Date.now() < s.bluff.until);
+}
 function advanceAuction(s: S) {
     const ph = s.phase as Extract<Phase, { t: 'auction' }>;
     const len = ph.order.length;
@@ -197,7 +224,10 @@ function advanceAuction(s: S) {
 function submitBid(s: S, amt: number) {
     const ph = s.phase as Extract<Phase, { t: 'auction' }>;
     const bidder = ph.order[ph.i];
-    ph.sealed[bidder] = Math.max(0, Math.floor(amt));
+    let v = Math.max(0, Math.floor(amt));
+    // exposed money cannot bluff: cap a sealed bid at what the bidder actually has
+    if (exposedNoBluff(s, ph, bidder)) v = Math.min(v, sum(s.players[bidder].money));
+    ph.sealed[bidder] = v;
     say(s, `${s.players[bidder].name} حط هندلته السرية.`);
     if (ph.i + 1 < ph.order.length) { ph.i++; return; }
     const entries = ph.order.map(p => ({ p, amt: ph.sealed[p] || 0 }));
@@ -286,6 +316,7 @@ export function reduce(prev: S, act: Action): S {
                     const by = (typeof act.by === 'number' && act.by >= 0 && act.by < s.players.length && act.by !== ph.seller) ? act.by : asked;
                     if (ph.high && act.amt <= ph.high.amt) break;
                     if (act.amt < 10) break;
+                    if (exposedNoBluff(s, ph, by) && act.amt > sum(s.players[by].money)) break; // exposed money: no bluffing
                     ph.high = { p: by, amt: act.amt };
                     ph.pass = 0;
                     const oi = ph.order.indexOf(by);
@@ -344,7 +375,8 @@ export function reduce(prev: S, act: Action): S {
                     // bluff: bid above his money. the sale does not happen and his money is shown to everyone for 2 turns or 30s
                     s.bluff = { p: ph.buyer, turns: 3, until: Date.now() + 30000 };
                     say(s, `${nm(ph.buyer)} هندل بـ ${ph.amt} وفلوسه مش مكفية. البيع ما تمش، وفلوس ${nm(ph.buyer)} مكشوفة للكل.`);
-                    endTurn(s);
+                    // the card goes back to the seller and is auctioned again right away (محمد's rule)
+                    reAuction(s, ph.animal, ph.seller);
                     break;
                 }
                 const paid = pay(s, ph.buyer, ph.seller, ph.amt);
