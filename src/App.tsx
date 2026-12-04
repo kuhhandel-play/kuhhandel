@@ -880,7 +880,7 @@ function ChatPanel({ open, onOpen, onClose, msgs, me, onText, onVoice, rec, secs
     </>;
 }
 
-function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFail, showCode = true, resume }: { role: 'host' | 'guest'; name: string; code: string; onExit: () => void; advertise?: boolean; autoStart?: boolean; onFail?: () => void; showCode?: boolean; resume?: OSave }) {
+function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFail, showCode = true, typed, resume }: { role: 'host' | 'guest'; name: string; code: string; onExit: () => void; advertise?: boolean; autoStart?: boolean; onFail?: () => void; showCode?: boolean; typed?: boolean; resume?: OSave }) {
     const onExit = () => { clearOnline(); onExit0(); };
     const topic = topicFor(code);
     const pid = useRef(resume?.pid || makePid()).current;
@@ -1286,6 +1286,13 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         const t = setTimeout(() => setStuck(true), 9000);
         return () => clearTimeout(t);
     }, [!!resume, !!s]);
+    // a code typed by hand: if no host answers, say so instead of sitting in an empty room with that code
+    const [notFound, setNotFound] = useState(false);
+    useEffect(() => {
+        if (role !== 'guest' || !(typed || showCode === false) || s || lobby.length) { setNotFound(false); return; }
+        const t = setTimeout(() => { if (!sRef.current && lobbyRef.current.length === 0) setNotFound(true); }, 9000);
+        return () => clearTimeout(t);
+    }, [role, showCode, typed, !!s, lobby.length]);
     const retryConnect = () => {
         setStuck(false);
         try { void sendRetry(topic, { t: 'join', pid, name }, 2); void sendRetry(topic, { t: 'hello', pid }, 2); } catch { /* ignore */ }
@@ -1303,7 +1310,12 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         <div className="k-app k-lobby" dir="rtl" lang="ar">
             <header className="k-head"><h1>غرفة أونلاين</h1></header>
             {statusBar}
-            {stuck ? <div className="k-panel">
+            {notFound ? <div className="k-panel">
+                <h3>مفيش غرفة بالكود ده</h3>
+                <p className="k-hint">اتأكد من الكود تاني. لو الكود صح ولسه صاحب الغرفة ما فتحش، جرّب بعد شوية.</p>
+                <button type="button" className="k-btn primary big" onClick={() => { setNotFound(false); retryConnect(); }}>جرّب تاني</button>
+                <button type="button" className="k-btn big" onClick={onExit}>ارجع للصفحة الرئيسية</button>
+            </div> : stuck ? <div className="k-panel">
                 <h3>مش لاقي اللعبة دي</h3>
                 <p className="k-hint">الغرفة قفلت أو صاحبها خرج من غير ما اللعبة تكمل. جرّب تاني، أو ارجع للصفحة الرئيسية وابدأ لعبة جديدة.</p>
                 <button type="button" className="k-btn primary big" onClick={retryConnect}>جرّب تاني</button>
@@ -1522,7 +1534,7 @@ function AppInner() {
     if (mode === 'solo') return <Solo onExit={() => { clearSaved(); setResumeS(null); exit(); }} n={soloN} resume={resumeS || undefined} />;
     if (mode === 'auto') return <Auto name={nm} onExit={exit} />;
     if (mode === 'host') return <Online key={code} role="host" name={resumeOn ? resumeOn.name : nm} code={code} onExit={() => { setResumeOn(null); exit(); }} advertise={!resumeOn} resume={resumeOn || undefined} />;
-    if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} resume={resumeOn || undefined} />;
+    if (mode === 'guest') return <Online key={code} role="guest" name={resumeOn ? resumeOn.name : nm} code={code.toUpperCase()} onExit={() => { setResumeOn(null); exit(); }} typed resume={resumeOn || undefined} />;
     return <>
     <div className="k-farm k-farm-home" aria-hidden="true" style={{ backgroundImage: 'url(bg-wide.jpg)' }} />
     <div className="k-app k-home" dir="rtl" lang="ar">
