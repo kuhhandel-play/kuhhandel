@@ -64,7 +64,7 @@ export function newGame(names?: string[], humans?: boolean[]): S {
 function say(s: S, t: string) { s.log = [t, ...s.log].slice(0, 40); s.msg = t; }
 
 // pick cards from `from` worth at least amt with the smallest overpay
-function pickPayment(money: number[], amt: number): number[] {
+export function pickPayment(money: number[], amt: number): number[] {
     const cards = money.filter(v => v > 0);
     let reach = new Map<number, number[]>([[0, []]]);
     for (let i = 0; i < cards.length; i++) {

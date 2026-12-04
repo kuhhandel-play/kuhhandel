@@ -17,7 +17,7 @@ import an_buffalo from './an/buffalo.jpg';
 import an_cow from './an/cow.jpg';
 import an_horse from './an/horse.jpg';
 import { AnimalArt } from './animals';
-import { ANIMALS, MAX_RAISES, pickBots, MONEY_VALUES, aiAct, actor, newGame, reduce, scores, sum, validTrades, settle, legal, slim, unslim, S } from './engine';
+import { ANIMALS, DONKEY_PAY, pickPayment, MAX_RAISES, pickBots, MONEY_VALUES, aiAct, actor, newGame, reduce, scores, sum, validTrades, settle, legal, slim, unslim, S } from './engine';
 
 const AVATARS = ['🧔', '👩', '👨‍🦳', '👵', '🧑', '👴', '👩‍🦰', '🧑‍🦱'];
 const ANIMAL_WORDS: Record<string, [string, string, string]> = {
@@ -208,6 +208,9 @@ function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
     ))}</span>;
 }
 
+// raise steps = the real notes that exist in the game right now: 10 and 50 from the start, then 100, 200, 500 as each donkey pays them out
+function inPlay(s: S): number[] { return [10, 50, ...DONKEY_PAY.slice(1, Math.min(s.donkeys, 4))].filter((v, i, a) => a.indexOf(v) === i); }
+
 function Note({ v, n, big }: { v: number; n?: number; big?: boolean }) {
     return <span className={'k-note n' + v + (big ? ' big' : '')}>{v}<i>جنيه</i>{n && n > 1 ? <b>×{n}</b> : null}</span>;
 }
@@ -217,30 +220,21 @@ function Chips({ money }: { money: number[] }) {
     return <span className="k-chips k-bills">{counts.map(({ v, n }) => <span key={v} className="k-billgrp">{Array.from({ length: Math.min(n, 12) }).map((_, k) => <Note key={k} v={v} />)}</span>)}</span>;
 }
 
-function Picker({ money, onSubmit, onCancel, submitLabel, hint }: { money: number[]; onSubmit: (o: number[]) => void; onCancel?: () => void; submitLabel: string; hint?: string }) {
-    const [sel, setSel] = useState<Record<number, number>>({});
-    const offer: number[] = [];
-    MONEY_VALUES.forEach(v => { for (let k = 0; k < (sel[v] || 0); k++) offer.push(v); });
-    return <div className="k-picker">
+function Picker({ money, onSubmit, onCancel, submitLabel, hint }: { money: number[]; onSubmit: (o: number[], amt: number) => void; onCancel?: () => void; submitLabel: string; hint?: string }) {
+    // the player only picks an amount; the game chooses the notes itself (smallest set that covers it, no change given)
+    const [amt, setAmt] = useState(0);
+    const have = sum(money);
+    const steps = MONEY_VALUES.filter(v => v > 0 && money.includes(v));
+    const offer = amt > 0 ? pickPayment(money, amt) : [];
+    return <div className="k-picker k-amtpick">
         {hint ? <p className={"k-hint" + (submitLabel === "ابعت هندلتي" ? " k-bidhint" : "")}>{hint}</p> : null}
-        <div className="k-pick-grid">
-            {MONEY_VALUES.map(v => {
-                const own = money.filter(x => x === v).length;
-                if (!own) return null;
-                const cur = sel[v] || 0;
-                return <div key={v} className="k-pick">
-                    <Note v={v} big />
-                    <div className="k-step">
-                        <button type="button" disabled={cur <= 0} onClick={() => setSel({ ...sel, [v]: cur - 1 })}>−</button>
-                        <span>{cur}/{own}</span>
-                        <button type="button" disabled={cur >= own} onClick={() => setSel({ ...sel, [v]: cur + 1 })}>+</button>
-                    </div>
-                </div>;
-            })}
+        <div className="k-amtrow">
+            <span className="k-amtval"><b>{amt}</b> جنيه</span>
+            {steps.map(v => <button key={v} type="button" className="k-btn k-amtbtn" disabled={amt + v > have} onClick={() => setAmt(Math.min(have, amt + v))}>+{v}</button>)}
+            <button type="button" className="k-btn k-amtbtn" disabled={amt <= 0} onClick={() => setAmt(0)}>صفر</button>
         </div>
-        <p className="k-sum">العرض: <b>{sum(offer)}</b> ({arNotes(offer.length)})</p>
         <div className="k-row">
-            <button type="button" className="k-btn primary" onClick={() => onSubmit(offer)}>{submitLabel}</button>
+            <button type="button" className="k-btn primary" onClick={() => onSubmit(offer, amt)}>{submitLabel}</button>
             {onCancel ? <button type="button" className="k-btn" onClick={onCancel}>رجوع</button> : null}
         </div>
     </div>;
@@ -340,7 +334,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
                 <div className="k-row wrap k-bidbtns">
                     <span className="k-bidlab">هندل بـ</span>
-                    {[10, 50, 100, 500].map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'هندل ' + (h + inc) + ' جنيه'} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>{h + inc}</b><i>جنيه</i></button>)}
+                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'هندل ' + (h + inc) + ' جنيه'} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>{h + inc}</b><i>جنيه</i></button>)}
                     {mine ? <button type="button" className="k-btn warn k-passbtn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
                 </div>
                 {h + 10 > myMoney ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
@@ -362,7 +356,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 : mine ? <>
                     <Timer id={'bid-' + ph.i} secs={120} label="وقتك تحط فلوسك (120 ثانية)، ولو خلص هندلتك هتبقى صفر" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i)) dispatch({ type: 'pass' }); }} />
                     <Picker key={'sb' + ph.i} money={me.money} submitLabel="ابعت هندلتي" hint={`حط كم فلوس عايز تهندل بيها على الحيوان. محدش هيشوفها لحد ما الكل يخلص. مفيش حاجة = تعدّي.`}
-                        onSubmit={offer => dispatch({ type: 'bid', amt: sum(offer) })} />
+                        onSubmit={(_o, amt) => dispatch({ type: 'bid', amt })} />
                     <button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button></>
                     : <p className="k-hint">{s.players[who as number].name} بيحط هندلته...</p>}
         </div>;
@@ -390,7 +384,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 <p className="k-hint">تقدر تزوّد السعر تاني، أو تقبل وتاخد الفلوس.</p>
                 <Timer id={key} secs={60} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
                 <div className="k-row wrap">
-                    {[10, 50, 100, 500].map(st => <button key={st} type="button" className="k-btn k-bidbtn" disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}><b>{ph.amt + st}</b><i>زوّد {st}</i></button>)}
+                    {inPlay(s).map(st => <button key={st} type="button" className="k-btn k-bidbtn" disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}><b>{ph.amt + st}</b><i>زوّد {st}</i></button>)}
                 </div>
                 <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'buyerAccept' })}>اقبل وخد {ph.amt} جنيه</button>
             </div>;
@@ -657,9 +651,11 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <div className="kt-act"><Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></div>
             </div>
             <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
-                <div className="kt-menm"><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}
-                    <span className="kt-money">فلوسك: <b>{sum(me.money)}</b> جنيه</span></div>
-                <Badges animals={me.animals} big />
+                <div className="kt-mecard">
+                    <div className="kt-menm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}</div>
+                    <Badges animals={me.animals} big />
+                    <span className="kt-money">فلوسك: <b>{sum(me.money)}</b> جنيه</span>
+                </div>
                 <div className="kt-moneylow">
                     <Chips money={me.money} />
                     {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
