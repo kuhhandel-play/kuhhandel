@@ -2986,3 +2986,22 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-app.kt .kt-table.n3 .t3-0 .k-card-an, .k-app.kt .kt-table.n3 .t3-2 .k-card-an, .k-app.kt .kt-table.n4 .t4-0 .k-card-an, .k-app.kt .kt-table.n4 .t4-3 .k-card-an { width: 22px !important; }
     .k-app.kt .kt-table.n3 .t3-0 .k-card-an .k-pic, .k-app.kt .kt-table.n3 .t3-2 .k-card-an .k-pic, .k-app.kt .kt-table.n4 .t4-0 .k-card-an .k-pic, .k-app.kt .kt-table.n4 .t4-3 .k-card-an .k-pic { width: 18px !important; height: 18px !important; }
 }
+
+/* short landscape: the turn banner sits in the empty strip above the deck instead of over the card, and the duel picker shrinks so the card is never covered */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) {
+    .k-app.kt .kt-status { bottom: auto !important; top: 1px !important; padding: 1px 10px !important; border-radius: 12px !important; flex-direction: row !important; gap: 6px !important; }
+    .k-app.kt .kt-status small { font-size: 10px !important; }
+    .k-app.kt .kt-status b { font-size: 12px !important; }
+    .k-app.kt .kt-act .k-panel { padding: 4px 6px !important; gap: 4px !important; }
+    .k-app.kt .kt-act .k-tradegrp .k-btn { min-height: 22px !important; font-size: 11px !important; padding: 0 7px !important; }
+    .k-app.kt .kt-act .k-tradegrp .k-btn .k-av { width: 16px !important; height: 16px !important; font-size: 10px !important; }
+    .k-app.kt .kt-act .k-tradegrp { padding: 2px 4px !important; gap: 2px !important; }
+    .k-app.kt .kt-act .k-big, .k-app.kt .kt-act h3 { font-size: 11px !important; margin: 0 !important; padding: 0 !important; line-height: 1.2 !important; }
+}
+
+/* same strip, a touch tighter so the tallest phones keep a gap above the card */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 340px) {
+    .k-app.kt .kt-status { padding: 0 8px !important; gap: 4px !important; line-height: 1.1 !important; }
+    .k-app.kt .kt-status small { font-size: 9px !important; }
+    .k-app.kt .kt-status b { font-size: 11px !important; }
+}
