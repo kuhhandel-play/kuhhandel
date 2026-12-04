@@ -2659,3 +2659,106 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-app.k-home > .k-animals .k-animal { width: 40px !important; height: 56px !important; flex: 0 0 40px !important; }
     .k-app.k-home > .k-animals .k-animal .k-pic, .k-app.k-home > .k-animals .k-animal svg { width: 32px !important; height: 41px !important; }
 }
+
+/* the lot card is a real playing card: portrait 5:7, the art framed, the value in the top corner,
+   the name and the call under the art. Board stays the rectangle the user asked for. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) {
+    .k-app.kt { --kh-card-h: min(41.9vh, 150px); --kh-card-w: calc(var(--kh-card-h) * 5 / 7); --kh-felt-w: calc(var(--kh-card-w) + 32px); --kh-felt-h: min(50.8vh, 182px); }
+    .k-app.kt .kt-table .kt-felt.kt-felt {
+        top: 50% !important;
+        bottom: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        margin: 0 !important;
+        width: var(--kh-felt-w) !important;
+        height: var(--kh-felt-h) !important;
+        transform: translate(-50%, -50%) !important;
+        border-radius: 20px !important;
+        padding: 6px 10px !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    .k-app.kt .kt-table .kt-felt.kt-felt::after { border-radius: 14px !important; inset: 6px !important; }
+    /* a 2-player table cannot be started (the lobby needs 3), so the board keeps the same centred place at every count */
+    .k-app.kt .kt-table .kt-felt .k-auc.k-auc {
+        width: 100% !important; height: 100% !important;
+        display: flex !important; flex-direction: column !important;
+        align-items: center !important; justify-content: center !important; gap: 0 !important;
+    }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard {
+        position: relative !important;
+        flex: 0 0 auto !important;
+        align-self: center !important;
+        display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important;
+        gap: 2px !important;
+        width: var(--kh-card-w) !important;
+        height: var(--kh-card-h) !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 3px 4px 4px !important;
+        box-sizing: border-box !important;
+        border-radius: 10px !important;
+        background: linear-gradient(168deg, #fffdf6 0%, #fdf5e2 52%, #f2e3c2 100%) !important;
+        border: 2px solid #e9d08a !important;
+        box-shadow: 0 10px 18px rgba(0,0,0,.42), 0 2px 0 #c9ab63, inset 0 0 0 1px #fff !important;
+        transform: none !important;
+        animation: none !important;
+        overflow: hidden !important;
+    }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard::before,
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard::after { content: none !important; display: none !important; }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard .k-lotval.k-lotval {
+        position: static !important;
+        align-self: flex-start !important;
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
+        height: auto !important;
+        padding: 0 5px !important;
+        border-radius: 5px !important;
+        border: 1px solid #b9902f !important;
+        box-shadow: none !important;
+        font-size: 9px !important;
+        font-weight: 900 !important;
+        line-height: 1.35 !important;
+    }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard .k-pic.k-pic {
+        flex: 1 1 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        object-fit: cover !important;
+        border-radius: 6px !important;
+        border: 1px solid #d9c092 !important;
+        box-shadow: inset 0 0 0 2px #fff, 0 1px 2px rgba(0,0,0,.14) !important;
+        background: #fbf3df !important;
+    }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard b {
+        flex: 0 0 auto !important;
+        height: auto !important; padding: 0 !important;
+        font-size: 12px !important; line-height: 1.15 !important;
+        color: #3a2a12 !important; white-space: nowrap !important; letter-spacing: 0 !important;
+    }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard small {
+        display: block !important;
+        flex: 0 0 auto !important;
+        width: 100% !important; height: auto !important;
+        padding: 1px 0 0 !important;
+        border-top: 1px solid rgba(160,120,40,.35) !important;
+        font-size: 9px !important; font-weight: 800 !important; line-height: 1.25 !important;
+        color: #8a6a1f !important; text-align: center !important;
+        white-space: nowrap !important; overflow: visible !important;
+    }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard .k-qty { position: absolute !important; top: 2px !important; inset-inline-end: 3px !important; font-size: 9px !important; }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-bidchip { font-size: 10px !important; padding: 1px 7px !important; margin-top: 4px !important; }
+}
+
+/* short viewports (~784x285): same card face, sized from the height that is left */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 340px) {
+    .k-app.kt { --kh-card-h: min(37.9vh, 108px); --kh-card-w: calc(var(--kh-card-h) * 5 / 7); --kh-felt-w: calc(var(--kh-card-w) + 32px); --kh-felt-h: calc(var(--kh-card-h) + 22px); }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard { padding: 2px 3px 3px !important; gap: 1px !important; border-radius: 8px !important; }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard .k-lotval.k-lotval { font-size: 8px !important; padding: 0 4px !important; }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard b { font-size: 11px !important; }
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard small { font-size: 8px !important; }
+}
