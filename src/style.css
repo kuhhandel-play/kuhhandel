@@ -2919,6 +2919,22 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-result .k-btn { min-height: 32px !important; height: 32px !important; padding: 0 22px !important; margin-top: 4px !important; }
 }
 
+/* very short landscape windows (310px and under): the bottom money dock (40px) sits on top of the
+   result card and swallowed the "تمام" button with 5 players, so reserve that band and tighten the card */
+@media (orientation: landscape) and (max-height: 310px) {
+    .k-app .k-result, .k-result { padding: 2px 14px 46px !important; gap: 2px !important; }
+    .k-result .k-trophy, .k-result.is-lose .k-trophy, .k-result.is-win .k-trophy { font-size: 28px !important; }
+    .k-result h2 { font-size: 17px !important; }
+    .k-result .k-delta, .k-result.is-lose .k-delta { font-size: 15px !important; }
+    .k-result p { font-size: 12px !important; }
+    .k-result small { font-size: 10px !important; }
+    .k-result-scores { margin-top: 1px !important; gap: 1px 6px !important; }
+    .k-result-scores li { padding: 0 6px !important; font-size: 10px !important; }
+    .k-result-scores li b { font-size: 10px !important; }
+    .k-result-scores li small { font-size: 9px !important; }
+    .k-result .k-btn { min-height: 26px !important; height: 26px !important; padding: 0 18px !important; margin-top: 2px !important; font-size: 13px !important; }
+}
+
 /* home screen at 784x285: the stack was 300px tall and scrolled */
 @media (orientation: landscape) and (max-height: 300px) {
     .k-app.k-home { gap: 2px 0 !important; padding-top: 2px !important; padding-bottom: 1px !important; }
