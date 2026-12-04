@@ -3005,3 +3005,23 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-app.kt .kt-status small { font-size: 9px !important; }
     .k-app.kt .kt-status b { font-size: 11px !important; }
 }
+
+/* very short phones (285-320 high): the reaction bubble lives in the free band above the button row,
+   newest only, so it never covers the buttons or the card */
+@media (orientation: landscape) and (max-height: 320px) {
+    .k-reacts { top: auto; bottom: 52px; }
+    .k-reactbub:nth-last-child(n+2) { display: none; }
+}
+
+/* result card: the final standings are part of it, so they are visible from the first moment */
+.k-result-scores { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; width: 100%; max-width: 420px; }
+.k-result-scores li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 10px; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 14px; }
+.k-result-scores li.is-first { background: rgba(232,196,106,.24); }
+.k-result-scores li b { color: #f4d78b; }
+.k-result-scores li small { margin: 0; font-size: 11px; color: rgba(255,255,255,.7); }
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-result-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 2px; max-width: 560px; }
+    .k-result-scores li { padding: 1px 7px; border-radius: 6px; font-size: 11px; gap: 6px; }
+    .k-result-scores li b { font-size: 11px; }
+    .k-result-scores li small { font-size: 9px; }
+}

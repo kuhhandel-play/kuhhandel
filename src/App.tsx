@@ -603,6 +603,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <p>رصيدك: <b>{result.pts.pts}</b> نقطة • مستوى <b>{result.after}</b>{result.after > result.before ? ' ⬆️ طلعت مستوى!' : result.after < result.before ? ' ⬇️ نزلت مستوى' : ''}</p>
             <small>{result.pts.wins} فوز • {result.pts.losses} خسارة </small>
             <small>{saveNote}</small>
+            {s.phase.t === 'over' ? <ul className="k-result-scores" aria-label="الترتيب النهائي">{scores(s).map((x, i) => <li key={i} className={i === 0 ? 'is-first' : ''}><span>{av(i)} {s.players[i].name}</span><b>{x.pts}</b><small>{x.quartets} مجموعة</small></li>)}</ul> : null}
             <button type="button" className="k-btn primary" onClick={() => setResult(null)}>تمام</button>
         </div> : null}
         {rv ? <div className="kt-reveal" role="dialog" aria-label="نتيجة الكوهاندل" onClick={() => setRv(null)}>
