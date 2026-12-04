@@ -856,12 +856,10 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const pid = useRef(resume?.pid || makePid()).current;
     const resumed = useRef(role === 'host' && resume && resume.s ? settle(resume.s) : null).current;
     const lastAd = useRef(0);
-    const [cd, setCd] = useState<number | null>(null);
     const [conn, setConn] = useState(false);
     const [stuck, setStuck] = useState(false);
     const [lobby, setLobby] = useState<Lobby>(role === 'host' ? [{ pid, name }] : []);
     const [bots, setBots] = useState(0);
-    const [fillIn, setFillIn] = useState<number | null>(null);
     const [s, setS] = useState<S | null>(resumed);
     const [roster, setRoster] = useState<string[]>(resumed && resume ? resume.roster || [] : []);
     const [pending, setPending] = useState(false);
@@ -1232,36 +1230,6 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         return () => clearInterval(t);
     }, [rec]);
 
-    useEffect(() => {
-        if (!autoStart || role !== 'host' || s || startedRef.current) return;
-        // 3 players is the floor; a third human starts it at once, otherwise the minute below fills the table
-        if (cd === null && lobby.length >= 3) setCd(8);
-    }, [lobby.length, bots, s, autoStart, role, cd]);
-    // a minute with nobody new joining: the computer takes the empty seats so the room can start
-    useEffect(() => {
-        if (role !== 'host' || s || startedRef.current) { setFillIn(null); return; }
-        setFillIn(60);
-    }, [lobby.length, role, s]);
-    const fillStart = () => {
-        if (startedRef.current) return;
-        const humans = lobbyRef.current.length;
-        if (humans < 1) return;
-        const nb = Math.max(0, Math.min(5, Math.max(3, humans + bots)) - humans);
-        setBots(nb);
-        start(nb);
-    };
-    useEffect(() => {
-        if (fillIn === null) return;
-        if (fillIn <= 0) { setFillIn(null); fillStart(); return; }
-        const t = setTimeout(() => setFillIn(v => (v === null ? null : v - 1)), 1000);
-        return () => clearTimeout(t);
-    }, [fillIn]);
-    useEffect(() => {
-        if (cd === null) return;
-        if (cd <= 0) { setCd(null); if (!startedRef.current) start(); return; }
-        const t = setTimeout(() => setCd(c => (c === null ? null : c - 1)), 1000);
-        return () => clearTimeout(t);
-    }, [cd]);
 
     useLeaveGuard(!!s && s.phase.t !== 'over');
     useEffect(() => {
@@ -1314,7 +1282,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 {role === 'host' ? <>
                     <p className="k-hint k-lobby-x">أي حد يفتح اللعبة ويدوس «العب أونلاين» هيدخل الغرفة دي تلقائي، من غير كود.</p>
                     {showCode ? <p className="k-codebig">{code}</p> : null}
-                </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...<br />اللعبة مش هتبدأ بأقل من 3 لاعبين، ولو محدش دخل في أول دقيقة الكمبيوتر هيكمّل الأماكن الفاضية.</p>}
+                </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...<br />اللعبة مش هتبدأ بأقل من 3 لاعبين، وصاحب الغرفة هو اللي يزوّد لاعبين الكمبيوتر ويدوس «ابدأ».</p>}
                 <h3>اللاعبين ({lobby.length})</h3>
                 <ul className="k-list">{lobby.map((x, ix) => <li key={x.pid}><span className="k-av">{av(ix)}</span> {x.name}{x.pid === pid ? ' (انت)' : ''}</li>)}{!lobby.length ? <li className="k-dim">لسه...</li> : null}</ul>
                 {role === 'host' ? <>
@@ -1322,10 +1290,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                         <div className="k-step"><button type="button" disabled={bots <= 0} onClick={() => setBots(bots - 1)}>−</button><span>{bots}</span><button type="button" disabled={lobby.length + bots >= 5} onClick={() => setBots(bots + 1)}>+</button></div>
                     </div>
                     <p className="k-hint k-lobby-x">الإجمالي {total} (اللعبة من 3 لـ 5 لاعبين).</p>
-                    {cd !== null ? <p className="k-big">اللعبة هتبدأ خلال {cd} ثانية…</p> : null}
-                    {cd === null && fillIn !== null ? <p className="k-hint">لو مفيش حد دخل كمان <b>{fillIn}</b> ثانية، الكمبيوتر هيكمّل اللعبة وتبدأ.</p> : null}
-                    <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={() => start()}>{cd !== null ? 'ابدأ دلوقتي' : 'ابدأ اللعبة'}</button>
-                    {cd !== null ? <button type="button" className="k-btn small" onClick={() => setCd(null)}>استنى لاعبين كمان</button> : null}
+                    <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={() => start()}>ابدأ اللعبة</button>
                 </> : null}
                 {role === 'guest' && onFail ? <button type="button" className="k-btn small" onClick={onFail}>دوّر على غرفة تانية</button> : null}
                 <button type="button" className="k-btn small" onClick={onExit}>خروج</button>
