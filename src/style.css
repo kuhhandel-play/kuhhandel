@@ -2964,3 +2964,16 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-tgt-col .k-tradegrp small.k-hint { display: none; }
     .k-tgt-col .k-tradegrp .k-btn.small { min-height: 26px; padding: 0 8px; font-size: 11px; }
 }
+
+/* game over: the felt is done, give its height to the score panel so 5 names fit with no scroll */
+.k-app.kt.has-over .kt-table { display: none; }
+.k-app.kt.has-over .k-scroll { justify-content: center; }
+.k-app.kt.has-over .kt-side .k-panel:has(.k-score) { max-height: 100%; overflow-y: auto; }
+@media (orientation: landscape) and (max-height: 400px) {
+  .k-app.kt.has-over .k-panel:has(.k-score) h2 { font-size: 16px; margin: 0 0 4px; }
+  .k-app.kt.has-over .k-score { gap: 3px; }
+  .k-app.kt.has-over .k-score li { font-size: 14px; }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  .k-app.kt.has-over > .k-scroll > .kt-side, .k-app.kt.has-over .kt-side { grid-row: 2 !important; grid-column: 1 / -1 !important; height: auto !important; }
+}

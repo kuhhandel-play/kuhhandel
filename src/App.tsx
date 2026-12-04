@@ -581,7 +581,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         }
         if (w === meIdx && pw !== meIdx) setTimeout(() => { play('turn'); if (s.phase.t === 'turn') say('my_turn'); }, 250);
     }, [s]);
-    return <div className={"k-app k-game" + (onChat ? " has-fabs" : "") + (TABLE_VIEW ? " kt" : "") + ((s as any).lastA && s.phase.t === 'turn' ? " has-res" : "")} dir="rtl" lang="ar" onClickCapture={e =>{ if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
+    return <div className={"k-app k-game" + (onChat ? " has-fabs" : "") + (TABLE_VIEW ? " kt" : "") + ((s as any).lastA && s.phase.t === 'turn' ? " has-res" : "") + (s.phase.t === 'over' ? " has-over" : "")} dir="rtl" lang="ar" onClickCapture={e =>{ if ((e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('.k-mute')) play('tick'); }}>
         <div className="k-scroll">
         <header className="k-head">
             <div className="k-head-right">
@@ -620,7 +620,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         </div> : null}
         {toast ? <div key={toast.k} className={'k-toast ' + (toast.win ? 'is-win' : 'is-lose')} role="status"><span className="k-sticker">{toast.st}</span><b>{toast.txt}</b></div> : null}
         {TABLE_VIEW ? <>
-            <div className={'kt-table n' + opps.length + (['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || ((s.phase as any).t === 'turn' && s.deck.length > 0) ? ' has-bid' : '')}>
+            {s.phase.t !== 'over' ? <div className={'kt-table n' + opps.length + (['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || ((s.phase as any).t === 'turn' && s.deck.length > 0) ? ' has-bid' : '')}>
                 <div className={'kt-felt' + (s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? ' is-tappable' : '')}
                     onClick={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? () => dispatch({ type: 'auction' }) : undefined}
                     role={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? 'button' : undefined}
@@ -634,7 +634,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <div className="kt-smeta">{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === i && Date.now() < bl.until); return eye ? '👁 💵 ' + sum(p.money) + ' جنيه' : '' })()}{online && !p.human ? ' • 🤖' : ''}</div>
                     <Badges animals={p.animals} />
                 </div> })}
-            </div>
+            </div> : null}
             <div className="kt-side">
             {['auction', 'sellerChoice', 'buyerChoice'].includes((s.phase as any).t) || !s.msg ? null : <p className="kt-msg" role="status">{s.msg}</p>}
             {(() => { const ph = s.phase as any;
