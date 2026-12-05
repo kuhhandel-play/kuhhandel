@@ -414,12 +414,6 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                     </div>}
             </div>;
         }
-        if (ph.c === meIdx && ph.stage === 'rebid') {
-            return <div className="k-panel">{head}
-                <Timer id={'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal} secs={60} label="عندك 60 ثانية تعرض من تاني، ولو خلصت هيتبعت عرض فاضي" onExpire={() => { if (stillOpen('trade', 'trd-' + ph.stage + '-' + ph.round + '-' + ph.c + '-' + ph.d + '-' + ph.animal)) dispatch({ type: 'rebid', offer: [] }); }} />
-                <Picker money={me.money} submitLabel="ابعت عرض جديد" hint="حصل تعادل. اعرض من تاني (ممكن مبلغ مختلف)." onSubmit={offer => dispatch({ type: 'rebid', offer })} />
-            </div>;
-        }
         return <div className="k-panel">{head}<p className="k-hint">{s.players[who as number].name} بيفكر...</p></div>;
     }
     return <div className="k-panel"><p className="k-hint">{who !== null ? `${s.players[who].name} بيفكر...` : ''}</p></div>;

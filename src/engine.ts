@@ -26,7 +26,7 @@ export type Phase =
     | { t: 'auction'; animal: number; seller: number; order: number[]; i: number; high: { p: number; amt: number } | null; pass: number; limits: Record<number, number>; sealed: Record<number, number>; mode: 'open' | 'sealed'; noOver?: number[] }
     | { t: 'sellerChoice'; animal: number; seller: number; buyer: number; amt: number; raises?: number }
     | { t: 'buyerChoice'; animal: number; seller: number; buyer: number; amt: number; raises: number }
-    | { t: 'trade'; c: number; d: number; animal: number; qty: number; offer: number[]; round: number; stage: 'defend' | 'rebid' }
+    | { t: 'trade'; c: number; d: number; animal: number; qty: number; offer: number[]; round: number; stage: 'defend' }
     | { t: 'over' };
 export type S = { sold: number[]; players: P[]; deck: number[]; turn: number; donkeys: number; phase: Phase; log: string[]; msg: string; emptyTurns: number; reveal?: { id: number; c: number; d: number; animal: number; qty: number; cn: number; dn: number; winner: number; accepted: boolean; tie?: boolean; paidC?: number; paidD?: number }; lastA?: { a: number; winner: number; loser: number; paidW: number; paidL: number; amt: number }; bluff?: { p: number; turns: number; until: number } };
 export type Action =
@@ -40,7 +40,6 @@ export type Action =
     | { type: 'challenge'; d: number; animal: number; offer: number[] }
     | { type: 'accept' }
     | { type: 'counter'; offer: number[] }
-    | { type: 'rebid'; offer: number[] };
 
 export const MAX_RAISES = 3;
 export const sum = (m: number[]) => m.reduce((a, b) => a + b, 0);
@@ -404,13 +403,6 @@ export function reduce(prev: S, act: Action): S {
                 resolveTrade(s, ph, act.offer);
             }
             break;
-        case 'rebid':
-            if (ph.t === 'trade' && ph.stage === 'rebid') {
-                if (!owns(s.players[ph.c].money, act.offer)) break;
-                ph.offer = act.offer;
-                ph.stage = 'defend';
-            }
-            break;
     }
     return s;
 }
@@ -493,10 +485,6 @@ export function aiAct(s: S, p: number): Action {
     }
     if (ph.t === 'trade') {
         const v = ANIMALS[ph.animal].v;
-        if (ph.stage === 'rebid') {
-            const target = Math.min(mt * 0.7, v * (0.5 + rnd() * 0.8));
-            return { type: 'rebid', offer: mt > 0 ? chooseCards(pl.money, Math.round(target / 10) * 10, true) : [] };
-        }
         const desire = pl.animals[ph.animal] >= 2;
         if (mt === 0 || (!desire && rnd() < 0.3)) return { type: 'accept' };
         const guess = ph.offer.length * 45 * (0.7 + rnd() * 0.6);
@@ -532,7 +520,7 @@ export function legal(s: S, seat: number, a: Action): boolean {
     if (a.type === 'buyerRaise') return ph.t === 'buyerChoice' && Number.isFinite(a.amt) && a.amt > ph.amt && a.amt <= sum(s.players[seat].money);
     if (a.type === 'auction') return ph.t === 'turn' && s.deck.length > 0;
     if (a.type === 'challenge') return ph.t === 'turn' && validTrades(s, seat).some(x => x.d === a.d && x.animal === a.animal) && owns(s.players[seat].money, a.offer);
-    if (a.type === 'counter' || a.type === 'rebid') return owns(s.players[seat].money, a.offer);
+    if (a.type === 'counter') return owns(s.players[seat].money, a.offer);
     return true;
 }
 // viewer = the seat this copy is for: only that seat keeps its own banknote values,

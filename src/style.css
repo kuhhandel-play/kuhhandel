@@ -227,7 +227,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 .k-btn { min-height: 40px; padding: 5px 12px; }
 .k-panel { gap: 6px; }
 .k-toast { top: 96px; }
-.k-toast { top: 210px; padding: 6px 14px; font-size: 14px; }
+.k-toast { padding: 6px 14px; font-size: 14px; }
 .k-sticker { font-size: 30px; }
 
 .k-val { text-decoration: none; display: inline-block; margin-top: 1px; padding: 0 6px; border-radius: 999px; background: linear-gradient(180deg, #f6dc8e, #dcae42); border: 1px solid #b9902f; color: #2b1f05; font-weight: 800; font-size: 11px; line-height: 1.5; }
