@@ -99,7 +99,26 @@ function EntryGate() {
     </div>;
 }
 
-createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><PortraitGate /><EntryGate /><ScreenKick /><App /></OrientationHost></></FileRouter>);
+
+function ScaleBox({ children }: { children: React.ReactNode }) {
+    const [z, setZ] = React.useState(1);
+    React.useEffect(() => {
+        const fit = () => {
+            const w = window.innerWidth, h = window.innerHeight;
+            const z2 = Math.min(w / 784, h / 358);
+            setZ(Math.max(0.35, Math.min(2.6, Math.round(z2 * 1000) / 1000)));
+        };
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', fit);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+        return () => { window.removeEventListener('resize', fit); window.removeEventListener('orientationchange', fit); if (window.visualViewport) window.visualViewport.removeEventListener('resize', fit); };
+    }, []);
+    if (z <= 1) return <>{children}</>;
+    return <div className="k-scalebox" style={{ ['--khz' as any]: z }}>{children}</div>;
+}
+
+createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><PortraitGate /><EntryGate /><ScreenKick /><ScaleBox><App /></ScaleBox></OrientationHost></></FileRouter>);
 
 // stale-tab guard: a tab left open on an old build shows a banner when a newer build is live
 (() => {
