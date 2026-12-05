@@ -400,14 +400,8 @@ export function reduce(prev: S, act: Action): S {
         case 'counter':
             if (ph.t === 'trade' && ph.stage === 'defend') {
                 if (!owns(s.players[ph.d].money, act.offer)) break;
-                if (sum(act.offer) === sum(ph.offer)) {
-                    if (ph.round === 1) {
-                        ph.stage = 'rebid';
-                        ph.round = 2;
-                    } else {
-                        resolveTrade(s, { ...ph, offer: ph.offer }, act.offer.length ? act.offer : []);
-                    }
-                } else resolveTrade(s, ph, act.offer);
+                // a tie is decided on the spot: the challenger takes the animal, nobody's money moves
+                resolveTrade(s, ph, act.offer);
             }
             break;
         case 'rebid':
