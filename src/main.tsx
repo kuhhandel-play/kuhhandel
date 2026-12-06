@@ -72,11 +72,15 @@ function ScreenKick() {
 
 // tap-to-enter splash: a browser only grants fullscreen from a real tap, so the request hangs off this screen
 function EntryGate() {
-    const [gone, setGone] = React.useState(() => { try { return sessionStorage.getItem('kh-entered') === '1' } catch { return false } });
+    // never throw the splash over someone who is coming back to a game: it covered the home cards and ate the taps
+    const [gone, setGone] = React.useState(() => { try { return sessionStorage.getItem('kh-entered') === '1' || !!(localStorage.getItem('kh-solo-v1') || localStorage.getItem('kh-online-v1')) } catch { return false } });
     React.useEffect(() => {
         const f = () => setGone(true);
         window.addEventListener('kh-entered', f);
-        return () => window.removeEventListener('kh-entered', f);
+        window.addEventListener('kh-ingame', f);
+        // and it never sits over the table waiting for a tap: after a few seconds it is out of the way anyway
+        const t = setTimeout(f, 6000);
+        return () => { clearTimeout(t); window.removeEventListener('kh-entered', f); window.removeEventListener('kh-ingame', f); };
     }, []);
     if (gone) return null;
     const enter = () => {
@@ -118,6 +122,12 @@ function ScaleBox({ children }: { children: React.ReactNode }) {
     return <div className="k-scalebox" style={{ ['--khz' as any]: z }}>{children}</div>;
 }
 
+window.addEventListener('error', e => { try { ((window as any).__khErr = (window as any).__khErr || []).push('err|' + String(e.message) + '|' + String((e.error && e.error.stack || '').split('\n').slice(0, 3).join(' <'))); } catch { /* ignore */ } });
+window.addEventListener('unhandledrejection', e => { try { ((window as any).__khErr = (window as any).__khErr || []).push('rej|' + String((e as any).reason)); } catch { /* ignore */ } });
+document.addEventListener('pointerdown', e => {
+    const open = document.querySelector('details.k-log[open], details.k-rules[open]') as HTMLDetailsElement | null;
+    if (open && !open.contains(e.target as Node)) open.open = false;
+}, true);
 createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><PortraitGate /><EntryGate /><ScreenKick /><ScaleBox><App /></ScaleBox></OrientationHost></></FileRouter>);
 
 // self-update: a tab left open on an old build moves itself to the new build, but never mid-game

@@ -115,6 +115,18 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 .k-score li span { flex: 1; }
 .k-score small { color: rgba(255, 255, 255, .65); }
 .k-log, .k-rules { font-size: 14px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; padding: 8px 12px; background: rgba(0, 0, 0, .26); }
+/* the history never sits on top of the play buttons: it floats above its own summary, under the action row */
+.k-log, .k-rules { position: relative; }
+.k-logbtn { font: inherit; font-size: 14px; font-weight: 700; color: #f4d78b; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 8px 12px; background: rgba(0,0,0,.26); cursor: pointer; min-height: 32px; }
+.k-logbtn:hover { background: rgba(0,0,0,.4); }
+.k-logpanel { box-sizing: border-box; position: fixed; right: 8px; width: min(430px, 46vw); overflow: auto; background: #0b2b1f; border: 1px solid rgba(255,255,255,.22); border-radius: 14px; padding: 8px 14px 12px; box-shadow: 0 14px 40px rgba(0,0,0,.6); z-index: 9998; color: rgba(255,255,255,.9); font-size: 14px; }
+.k-logpanel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #f4d78b; margin-bottom: 6px; }
+.k-logclose { border: 0; background: rgba(255,255,255,.1); color: #f4d78b; border-radius: 999px; width: 26px; height: 26px; cursor: pointer; font-size: 13px; }
+.k-logpanel ol { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
+.k-log[open] ol, .k-rules[open] ul { position: absolute; bottom: calc(100% + 6px); right: 0; left: auto; width: min(470px, 68vw); max-height: 36vh; overflow: auto; margin: 0; padding: 10px 18px 10px 10px; background: #0b2b1f; border: 1px solid rgba(255, 255, 255, .2); border-radius: 12px; box-shadow: 0 12px 34px rgba(0, 0, 0, .55); z-index: 70; }
+.k-log[open] ol { overscroll-behavior: contain; }
+.kt-act, .k-side { position: relative; z-index: 90; }
+.k-down { position: relative; z-index: 60; }
 .k-log summary, .k-rules summary { cursor: pointer; font-weight: 700; min-height: 32px; color: #f4d78b; }
 .k-log ol, .k-rules ul { margin: 6px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; color: rgba(255, 255, 255, .85); }
 

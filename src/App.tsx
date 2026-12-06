@@ -3,6 +3,7 @@ import { useAcct, signIn, signUp, signOut, saveProgress, cleanName } from './acc
 import qrcode from 'qrcode-generator';
 import { say, getVoice, setVoice, type VoiceMode } from './voice';
 import React, { useEffect, useReducer, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { play, playAnimal, isMuted, setMuted, isMusicOn, setMusic, startMusic } from './sound';
 import { DISCOVER, makeCode, makePid, post, putAttachment, sendRetry, subscribe, topicFor } from './net';
 import { makeLiveCall } from './voicelive';
@@ -517,6 +518,30 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
     const saveNote = acct.user ? (acct.saveState === 'saving' ? 'بيتحفظ…' : acct.saveState === 'saved' ? 'اتحفظ على حسابك: ' + acct.user : acct.saveState === 'error' ? 'مقدرتش أحفظ الرصيد، جرب تاني' : 'حسابك: ' + acct.user) : 'إنت لاعب ضيف: الرصيد مش بيتحفظ. سجّل دخول من القايمة.';
     const [result, setResult] = useState<{ won: boolean; delta: number; before: number; after: number; pts: Prog } | null>(null);
     const sideRef = useRef<HTMLDivElement>(null);
+    // the history opens in its own panel pinned outside the board (the board is scaled, so it cannot live inside it):
+    // it is sized against the real screen so it never covers the status row or the play buttons
+    const [logOpen, setLogOpen] = useState(false);
+    const [logBox, setLogBox] = useState<{ top: number; maxHeight: number }>({ top: 8, maxHeight: 200 });
+    const openLog = () => {
+        const pick = (sel: string) => document.querySelector(sel) as HTMLElement | null;
+        // every real row at the bottom of the screen: the panel has to stay above all of them
+        const rows = ['.kt-act', '.k-bidinfo', '.k-bidbtns', '.k-bidbtn', '.k-passbtn', '.kt-bid', '.kt-res', '.kt-status', '.kt-me', '.k-me', '.k-down']
+            .map(pick).filter(Boolean) as HTMLElement[];
+        // a row can be display:contents or display:none, so take the topmost real box inside it
+        const rowTop = (el: HTMLElement) => {
+            if (!el.getClientRects().length) return Infinity;
+            const all = [el, ...Array.from(el.querySelectorAll('*'))] as HTMLElement[];
+            const tops = all.map(x => x.getBoundingClientRect()).filter(r => r.width > 2 && r.height > 2).map(r => r.top);
+            return tops.length ? Math.min.apply(null, tops) : Infinity;
+        };
+        const tops = rows.map(rowTop).filter(t => t > 30 && isFinite(t));
+        const limit = (tops.length ? Math.min.apply(null, tops) : window.innerHeight * 0.6) - 8;
+        const exit = pick('.k-exit');
+        const top = Math.max(8, (exit ? exit.getBoundingClientRect().bottom : 8) + 8);
+        const h = limit - top;
+        setLogBox(h >= 48 ? { top, maxHeight: h } : { top: Math.max(8, limit - 48), maxHeight: 48 });
+        setLogOpen(true);
+    };
     useEffect(() => { if (who === meIdx) sideRef.current?.scrollIntoView({ block: 'nearest' }); }, [who, meIdx, s.phase]);
     useEffect(() => { const t = setTimeout(() => say('welcome'), 600); return () => clearTimeout(t); }, []);
     const [toast, setToast] = useState<{ k: number; st: string; txt: string; win: boolean } | null>(null);
@@ -664,7 +689,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
             <div className="k-down kt-down">
                 {bottom}
-                <details className="k-log"><summary>اللي حصل</summary><ol>{s.log.slice(0, 6).map((l, i) => <li key={i}>{l}</li>)}</ol></details>
+                <button type="button" className="k-logbtn" onClick={openLog}>اللي حصل</button>
                 <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
             </div>
         </> : <>
@@ -688,7 +713,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
             <div className="k-down">
                 {bottom}
-                <details className="k-log"><summary>اللي حصل</summary><ol>{s.log.slice(0, 6).map((l, i) => <li key={i}>{l}</li>)}</ol></details>
+                <button type="button" className="k-logbtn" onClick={openLog}>اللي حصل</button>
                 <details className="k-rules"><summary>القواعد</summary><ul>{RULES.map(r => <li key={r}>{r}</li>)}</ul></details>
             </div>
         </>}
@@ -699,6 +724,10 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             {onVoice ? <button type="button" className={'k-voicefab' + (voiceRec === 'rec' || callOn ? ' is-rec' : '')} aria-label={voiceRec === 'rec' ? 'وقف التسجيل وابعت' : callOn ? 'اقفل المكالمة الصوتية' : 'مكالمة صوت مباشرة مع اللاعبين'} title={callOn ? 'اقفل المكالمة' : 'مكالمة صوت مباشرة'} disabled={voiceRec === 'sending'} onClick={onVoice}>{voiceRec === 'rec' ? `⏹ ${voiceSecs || 0}` : voiceRec === 'sending' ? '…' : <><PhoneIcon />{callOn && callPeers ? <b>{callPeers}</b> : null}</>}</button> : null}
             {callOn && onCallMute ? <button type="button" className={'k-mutfab' + (callMuted ? ' is-off' : '')} aria-label={callMuted ? 'شغّل المايك' : 'اكتم المايك'} title={callMuted ? 'شغّل المايك' : 'اكتم المايك'} onClick={onCallMute}>{callMuted ? '🔇' : '🎙️'}</button> : null}
         </div> : null}
+        {logOpen ? createPortal(<div className="k-logpanel" role="dialog" aria-label="اللي حصل" style={{ top: logBox.top, maxHeight: logBox.maxHeight }} onClick={e => e.stopPropagation()}>
+            <div className="k-logpanel-head"><b>اللي حصل</b><button type="button" className="k-logclose" aria-label="اقفل" onClick={() => setLogOpen(false)}>✕</button></div>
+            <ol>{s.log.slice(0, 20).map((l, i) => <li key={i}>{l}</li>)}</ol>
+        </div>, document.body) : null}
     </div>;
 }
 
@@ -718,10 +747,10 @@ const clearOnline = () => { try { localStorage.removeItem(OKEY); } catch { /* ig
 // a page that was reloaded out from under a running online game (new build, tab thrown out of memory)
 // rejoins the same room by itself: the table comes back instead of a "continue" card on the home page
 function autoOnline(): OSave | null {
-    let why = false;
-    try { if (sessionStorage.getItem('kh-auto-upd')) { sessionStorage.removeItem('kh-auto-upd'); why = true; } } catch { /* ignore */ }
-    try { const n: any = performance.getEntriesByType('navigation')[0]; if (n && n.type === 'reload') why = true; } catch { /* ignore */ }
-    return why ? loadOnline() : null;
+    try { sessionStorage.removeItem('kh-auto-upd'); } catch { /* ignore */ }
+    // any load with a room saved in the last 2 hours walks straight back into that room: a paused session, a lost
+    // connection or a reloaded tab never lands the player on the home page with a "continue" card
+    return loadOnline();
 }
 const clearSaved = () => { try { localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ } };
 // browsers only allow their own generic "leave this page?" prompt, so it is armed while a game is running
@@ -1053,7 +1082,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                     }
                 }
             } else {
-                if (m.t === 'closed') { clearOnline(); onExit0(); return; }
+                if (m.t === 'closed') { try { ((window as any).__khExit = (window as any).__khExit || []).push('closed|' + role + '|' + JSON.stringify(m).slice(0, 80)); } catch { /* ignore */ } clearOnline(); onExit0(); return; }
                 if (m.t === 'lobby' && Array.isArray(m.players)) { setLobby(m.players); lobbyRef.current = m.players; }
                 if (m.t === 'state' && typeof m.n === 'number' && (m.n > lastN.current || (m.personal && m.n >= lastN.current))) {
                     lastN.current = m.n; lastStateAt.current = Date.now();
@@ -1180,6 +1209,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     }, [role]);
 
     const leaveRoom = () => {
+        try { ((window as any).__khExit = (window as any).__khExit || []).push('leaveRoom|' + String((new Error().stack || '').split('\n').slice(1, 4).join(' <'))); } catch { /* ignore */ }
         clearOnline();
         liveRef.current?.stop();
         if (role === 'guest') { if (sRef.current) void sendRetry(topic, { t: 'leave', pid }, 3); }
@@ -1493,8 +1523,22 @@ function AppInner() {
     // a self-update reload waits for this: never pull the page out from under a running game or an open dialog
     useEffect(() => {
         (window as any).__khBusy = () => mode !== 'home' || !!nameFor || soloOpen || privOpen;
+        if (mode !== 'home') { try { window.dispatchEvent(new Event('kh-ingame')); } catch { /* ignore */ } }
         return () => { (window as any).__khBusy = null; };
     }, [mode, nameFor, soloOpen, privOpen]);
+    const modeRef = useRef(mode);
+    modeRef.current = mode;
+    useEffect(() => {
+        const back = () => {
+            if (modeRef.current !== 'home') return;
+            const o = loadOnline();
+            if (!o) return;
+            setResumeOn(o); setCode(o.code); setName(o.name); setSavedOn(null); setMode(o.role);
+        };
+        window.addEventListener('online', back);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) back(); });
+        return () => { window.removeEventListener('online', back); };
+    }, []);
     const [saved, setSaved] = useState(() => (auto ? null : loadSaved()));
     const [savedOn, setSavedOn] = useState(() => (bootOn ? null : loadOnline()));
     const [resumeOn, setResumeOn] = useState<OSave | null>(() => bootOn);
@@ -1507,7 +1551,7 @@ function AppInner() {
     const acct = useAcct();
     const nm = name.trim() || acct.user || 'لاعب';
     // coming back home always re-reads the saved online room: the card must show the room that is actually running now, not the one saved when the page opened
-    const exit = () => { setSavedOn(loadOnline()); setMode('home'); setStep('main'); };
+    const exit = () => { try { ((window as any).__khExit = (window as any).__khExit || []).push('exit|' + String((new Error().stack || '').split('\n').slice(1, 4).join(' <'))); } catch { /* ignore */ } setSavedOn(loadOnline()); setMode('home'); setStep('main'); };
     // a visitor must type a name before any online room; a logged-in player already has one
     const enter = (m: 'auto' | 'host' | 'guest') => {
         if (!acct.user && !name.trim()) { setAfter(m); setMode('name'); return; }
