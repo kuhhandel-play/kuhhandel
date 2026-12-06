@@ -522,6 +522,9 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
     // it is sized against the real screen so it never covers the status row or the play buttons
     const [logOpen, setLogOpen] = useState(false);
     const [logBox, setLogBox] = useState<{ top: number; maxHeight: number }>({ top: 8, maxHeight: 200 });
+    // the history panel is portaled to the body, so it outranks everything: never let it sit on top of the
+    // result screen - the moment the game ends it closes, and the result owns the screen
+    useEffect(() => { if (s.phase.t === 'over') setLogOpen(false); }, [s.phase.t]);
     const openLog = () => {
         const pick = (sel: string) => document.querySelector(sel) as HTMLElement | null;
         // every real row at the bottom of the screen: the panel has to stay above all of them
@@ -1541,12 +1544,14 @@ function AppInner() {
     const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick' | 'name'>(autoSaved() ? 'solo' : bootOn ? bootOn.role : 'home');
     // a game saved in the last 6 hours reopens by itself: a reload (new build, tab thrown out of memory) never costs him the game
     const [auto] = useState(() => autoSaved());
+    const [overRec, setOverRec] = useState<OverRec | null>(() => loadOver());
     // a self-update reload waits for this: never pull the page out from under a running game or an open dialog
     useEffect(() => {
-        (window as any).__khBusy = () => mode !== 'home' || !!nameFor || soloOpen || privOpen;
+        // the saved result on the home page counts as busy too: the update waits for تمام / الرئيسية
+        (window as any).__khBusy = () => mode !== 'home' || !!nameFor || soloOpen || privOpen || !!overRec;
         if (mode !== 'home') { try { window.dispatchEvent(new Event('kh-ingame')); } catch { /* ignore */ } }
         return () => { (window as any).__khBusy = null; };
-    }, [mode, nameFor, soloOpen, privOpen]);
+    }, [mode, nameFor, soloOpen, privOpen, overRec]);
     const modeRef = useRef(mode);
     modeRef.current = mode;
     useEffect(() => {
@@ -1560,7 +1565,6 @@ function AppInner() {
         document.addEventListener('visibilitychange', () => { if (!document.hidden) back(); });
         return () => { window.removeEventListener('online', back); };
     }, []);
-    const [overRec, setOverRec] = useState<OverRec | null>(() => loadOver());
     const [saved, setSaved] = useState(() => (auto ? null : loadSaved()));
     const [savedOn, setSavedOn] = useState(() => (bootOn ? null : loadOnline()));
     const [resumeOn, setResumeOn] = useState<OSave | null>(() => bootOn);
