@@ -715,6 +715,14 @@ function loadOnline(): OSave | null {
     return null;
 }
 const clearOnline = () => { try { localStorage.removeItem(OKEY); } catch { /* ignore */ } };
+// a page that was reloaded out from under a running online game (new build, tab thrown out of memory)
+// rejoins the same room by itself: the table comes back instead of a "continue" card on the home page
+function autoOnline(): OSave | null {
+    let why = false;
+    try { if (sessionStorage.getItem('kh-auto-upd')) { sessionStorage.removeItem('kh-auto-upd'); why = true; } } catch { /* ignore */ }
+    try { const n: any = performance.getEntriesByType('navigation')[0]; if (n && n.type === 'reload') why = true; } catch { /* ignore */ }
+    return why ? loadOnline() : null;
+}
 const clearSaved = () => { try { localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ } };
 // browsers only allow their own generic "leave this page?" prompt, so it is armed while a game is running
 function useLeaveGuard(active: boolean) {
@@ -1304,8 +1312,20 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         try { void sendRetry(topic, { t: 'join', pid, name }, 2); void sendRetry(topic, { t: 'hello', pid }, 2); } catch { /* ignore */ }
     };
 
+    // the room code is always in the header, and one tap copies it: the host has to be able to send it to a friend
+    const [copied, setCopied] = useState(false);
+    const copyCode = () => {
+        const ok = () => { setCopied(true); setTimeout(() => setCopied(false), 1800); };
+        const fb = () => {
+            try { const i = document.createElement('input'); i.value = code; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); ok(); } catch { /* ignore */ }
+        };
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(ok).catch(fb); else fb(); } catch { fb(); }
+    };
     const statusBar = <div className="k-room">
-        {showCode ? <span>الغرفة: <b className="k-code">{code}</b></span> : <span>لعبة أونلاين</span>}
+        <button type="button" className={'k-codecopy' + (copied ? ' is-copied' : '')} title="دوس عشان تنسخ كود الغرفة" aria-label={'كود الغرفة ' + code + ' — انسخ'} onClick={copyCode}>
+            <span>الغرفة: <b className="k-code">{code}</b></span>
+            <span className="k-copyhint">{copied ? 'اتنسخ ✓' : 'انسخ'}</span>
+        </button>
         <span className={conn ? 'k-ok' : 'k-bad'}>{conn ? 'متصل' : 'بيحاول يتصل...'}</span>
         {pending ? <span className="k-dim">بيتبعت...</span> : null}
     </div>;
@@ -1329,7 +1349,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
             </div> : <div className="k-panel">
                 {role === 'host' ? <>
                     <p className="k-hint k-lobby-x">أي حد يفتح اللعبة ويدوس «العب أونلاين» هيدخل الغرفة دي تلقائي، من غير كود.</p>
-                    {showCode ? <p className="k-codebig">{code}</p> : null}
+                    <p className="k-codebig k-codebigcopy" onClick={copyCode} title="دوس عشان تنسخ الكود" role="button" tabIndex={0}>{code}</p>
+                    <p className="k-hint">{copied ? 'اتنسخ ✓ ابعت الكود لصاحبك.' : 'دوس على الكود عشان تنسخه.'}</p>
                 </> : <p className="k-hint">{showCode ? `دخلت غرفة ${code}.` : 'دخلت الغرفة.'} مستني صاحب الغرفة يبدأ اللعبة...<br />اللعبة مش هتبدأ بأقل من 3 لاعبين، وصاحب الغرفة هو اللي يزوّد لاعبين الكمبيوتر ويدوس «ابدأ».</p>}
                 <h3>اللاعبين ({lobby.length})</h3>
                 <ul className="k-list">{lobby.map((x, ix) => <li key={x.pid}><span className="k-av">{av(ix)}</span> {x.name}{x.pid === pid ? ' (انت)' : ''}</li>)}{!lobby.length ? <li className="k-dim">لسه...</li> : null}</ul>
@@ -1465,7 +1486,8 @@ function AppInner() {
     const [privOpen, setPrivOpen] = useState(false);
     const [soloOpen, setSoloOpen] = useState(false);
     const [nameFor, setNameFor] = useState<null | 'auto' | 'priv' | 'solo'>(null);
-    const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick' | 'name'>(autoSaved() ? 'solo' : 'home');
+    const bootOn = useState(() => (autoSaved() ? null : autoOnline()))[0];
+    const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick' | 'name'>(autoSaved() ? 'solo' : bootOn ? bootOn.role : 'home');
     // a game saved in the last 6 hours reopens by itself: a reload (new build, tab thrown out of memory) never costs him the game
     const [auto] = useState(() => autoSaved());
     // a self-update reload waits for this: never pull the page out from under a running game or an open dialog
@@ -1474,13 +1496,13 @@ function AppInner() {
         return () => { (window as any).__khBusy = null; };
     }, [mode, nameFor, soloOpen, privOpen]);
     const [saved, setSaved] = useState(() => (auto ? null : loadSaved()));
-    const [savedOn, setSavedOn] = useState(() => loadOnline());
-    const [resumeOn, setResumeOn] = useState<OSave | null>(null);
+    const [savedOn, setSavedOn] = useState(() => (bootOn ? null : loadOnline()));
+    const [resumeOn, setResumeOn] = useState<OSave | null>(() => bootOn);
     const [resumeS, setResumeS] = useState<S | null>(() => (auto ? auto.s : null));
     const [soloN, setSoloN] = useState(() => (auto ? auto.n : 3));
-    const [name, setName] = useState('');
+    const [name, setName] = useState(() => (bootOn ? bootOn.name : ''));
     const [after, setAfter] = useState<'auto' | 'host' | 'guest' | 'pick'>('auto');
-    const [code, setCode] = useState('');
+    const [code, setCode] = useState(() => (bootOn ? bootOn.code : ''));
     const [step, setStep] = useState<'main' | 'join'>('main');
     const acct = useAcct();
     const nm = name.trim() || acct.user || 'لاعب';

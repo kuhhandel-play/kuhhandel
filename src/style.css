@@ -120,6 +120,12 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 
 .k-room { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 13px; background: rgba(0, 0, 0, .34); border-radius: 10px; padding: 6px 12px; }
 .k-code, .k-codebig { font-family: ui-monospace, monospace; letter-spacing: 3px; direction: ltr; unicode-bidi: isolate; }
+.k-codecopy { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(244,215,139,.45); background: rgba(0,0,0,.28); color: #f4d78b; border-radius: 999px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+.k-codecopy:hover { border-color: #f4d78b; background: rgba(0,0,0,.42); }
+.k-codecopy.is-copied { border-color: #7ee08a; }
+.k-codecopy .k-copyhint { font-size: 11px; font-weight: 700; opacity: .85; letter-spacing: 0; direction: rtl; color: #f4d78b; }
+.k-codebigcopy { cursor: pointer; }
+.k-codebigcopy:hover { color: #fff0c2; }
 .k-codebig { font-size: 40px; font-weight: 700; margin: 0; text-align: center; color: #f4d78b; }
 .k-ok { color: #8ce39a; } .k-bad { color: #ffb4ac; }
 .k-input { display: block; width: 100%; box-sizing: border-box; min-height: 46px; margin-top: 6px; padding: 8px 12px; border: 1px solid #c9b075; border-radius: 12px; font: inherit; background: #fffdf6; color: #33260c; }

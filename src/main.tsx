@@ -132,16 +132,28 @@ createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHo
         if (banner) return;
         banner = document.createElement('div');
         banner.setAttribute('dir', 'rtl');
-        banner.style.cssText = 'position:fixed;bottom:6px;left:8px;z-index:9999;background:#e8c46a;color:#1b1b1b;padding:5px 12px;border-radius:999px;font:700 12px system-ui;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)';
-        banner.textContent = 'فيه نسخة أحدث — هتتحدث لوحدها بعد اللعب';
+        banner.style.cssText = 'position:fixed;bottom:6px;left:8px;z-index:9999;background:#e8c46a;color:#1b1b1b;padding:4px 6px 4px 12px;border-radius:999px;font:700 12px system-ui;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;gap:8px';
+        const msg = document.createElement('span');
+        msg.textContent = 'فيه نسخة أحدث — هتتحدث لوحدها بعد اللعب';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'حدّث دلوقتي';
+        btn.style.cssText = 'border:0;border-radius:999px;padding:4px 10px;font:700 12px system-ui;background:#1b1b1b;color:#f5d98a;cursor:pointer';
+        btn.addEventListener('click', () => go(true));
+        banner.appendChild(msg);
+        banner.appendChild(btn);
         document.body.appendChild(banner);
     };
-    const go = () => {
+    // never navigate on the first seconds of a load (a service worker taking control, a cold start) and never
+    // while a game or a dialog is running: the player only ever moves on his own, or after the round is over
+    let armed = false;
+    setTimeout(() => { armed = true; }, 6000);
+    const go = (force?: boolean) => {
         if (!pending) return;
-        if (busy()) { showBanner(); return; }
+        if (!force && (busy() || !armed || document.readyState !== 'complete')) { showBanner(); return; }
         hideBanner();
         const key = 'kh-upd-' + pending;
-        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* ignore */ }
+        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); sessionStorage.setItem('kh-auto-upd', '1'); } catch { /* ignore */ }
         const u = new URL(location.href); u.searchParams.set('v', pending); location.replace(u.toString());
     };
     const check = () => {
