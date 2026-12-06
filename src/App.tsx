@@ -1479,7 +1479,8 @@ function AppInner() {
     const [step, setStep] = useState<'main' | 'join'>('main');
     const acct = useAcct();
     const nm = name.trim() || acct.user || 'لاعب';
-    const exit = () => { setMode('home'); setStep('main'); };
+    // coming back home always re-reads the saved online room: the card must show the room that is actually running now, not the one saved when the page opened
+    const exit = () => { setSavedOn(loadOnline()); setMode('home'); setStep('main'); };
     // a visitor must type a name before any online room; a logged-in player already has one
     const enter = (m: 'auto' | 'host' | 'guest') => {
         if (!acct.user && !name.trim()) { setAfter(m); setMode('name'); return; }
@@ -1523,7 +1524,7 @@ function AppInner() {
     const resumeCard = savedOn && !saved ? <div className="k-modalback">
         <div className="k-modal" dir="rtl" role="dialog" aria-label="عندك لعبة أونلاين شغالة">
             <h3>عندك لعبة أونلاين شغالة</h3>
-            <p className="k-hint">عايز تخرج من اللعبة ولا تكمل في نفس الدور؟ ({savedOn.role === 'host' ? 'انت صاحب الغرفة' : 'انت لاعب في الغرفة'})</p>
+            <p className="k-hint">عايز تخرج من اللعبة ولا تكمل في نفس الدور؟ ({savedOn.role === 'host' ? 'انت صاحب الغرفة' : 'انت لاعب في الغرفة'})<br />الغرفة: <b dir="ltr">{savedOn.code}</b></p>
             <button type="button" className="k-btn primary big" onClick={() => { setResumeOn(savedOn); setCode(savedOn.code); setName(savedOn.name); setSavedOn(null); setMode(savedOn.role); }}>كمّل اللعبة</button>
             <button type="button" className="k-btn big" onClick={() => { clearOnline(); setSavedOn(null); enter('auto'); }}>ابدأ لعبة جديدة</button>
             <button type="button" className="k-btn warn big" onClick={() => { clearOnline(); setSavedOn(null); }}>اخرج من اللعبة</button>
@@ -1591,7 +1592,7 @@ function AppInner() {
                 <button type="button" className="k-btn small" onClick={() => setPrivOpen(false)}>إغلاق</button>
             </div>
         </div> : null}
-        {resumeCard}
+        {!nameFor && !soloOpen && !privOpen ? resumeCard : null}
     </>;
 }
 
