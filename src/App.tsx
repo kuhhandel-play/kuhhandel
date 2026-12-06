@@ -1468,6 +1468,11 @@ function AppInner() {
     const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick' | 'name'>(autoSaved() ? 'solo' : 'home');
     // a game saved in the last 6 hours reopens by itself: a reload (new build, tab thrown out of memory) never costs him the game
     const [auto] = useState(() => autoSaved());
+    // a self-update reload waits for this: never pull the page out from under a running game or an open dialog
+    useEffect(() => {
+        (window as any).__khBusy = () => mode !== 'home' || !!nameFor || soloOpen || privOpen;
+        return () => { (window as any).__khBusy = null; };
+    }, [mode, nameFor, soloOpen, privOpen]);
     const [saved, setSaved] = useState(() => (auto ? null : loadSaved()));
     const [savedOn, setSavedOn] = useState(() => loadOnline());
     const [resumeOn, setResumeOn] = useState<OSave | null>(null);

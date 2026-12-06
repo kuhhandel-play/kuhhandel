@@ -120,25 +120,44 @@ function ScaleBox({ children }: { children: React.ReactNode }) {
 
 createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><PortraitGate /><EntryGate /><ScreenKick /><ScaleBox><App /></ScaleBox></OrientationHost></></FileRouter>);
 
-// stale-tab guard: a tab left open on an old build shows a banner when a newer build is live
+// self-update: a tab left open on an old build moves itself to the new build, but never mid-game
 (() => {
     const mine = (window as any).__KH_V as string | undefined;
     if (!mine) return;
-    let shown = false;
+    let pending = '';
+    let banner: HTMLDivElement | null = null;
+    const busy = () => { try { return !!((window as any).__khBusy && (window as any).__khBusy()); } catch { return false; } };
+    const hideBanner = () => { if (banner) { banner.remove(); banner = null; } };
+    const showBanner = () => {
+        if (banner) return;
+        banner = document.createElement('div');
+        banner.setAttribute('dir', 'rtl');
+        banner.style.cssText = 'position:fixed;bottom:6px;left:8px;z-index:9999;background:#e8c46a;color:#1b1b1b;padding:5px 12px;border-radius:999px;font:700 12px system-ui;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+        banner.textContent = 'فيه نسخة أحدث — هتتحدث لوحدها بعد اللعب';
+        document.body.appendChild(banner);
+    };
+    const go = () => {
+        if (!pending) return;
+        if (busy()) { showBanner(); return; }
+        hideBanner();
+        const key = 'kh-upd-' + pending;
+        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* ignore */ }
+        const u = new URL(location.href); u.searchParams.set('v', pending); location.replace(u.toString());
+    };
     const check = () => {
-        if (shown || document.hidden) return;
         fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
             t = (t || '').trim();
-            if (!t || t === mine || shown) return;
-            shown = true;
-            const d = document.createElement('div');
-            d.setAttribute('dir', 'rtl');
-            d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#e8c46a;color:#1b1b1b;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:center;font:700 14px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4)';
-            d.innerHTML = '<span>فيه نسخة أحدث من اللعبة</span><button type="button" style="border:0;border-radius:8px;padding:6px 12px;font:700 14px system-ui;background:#06301f;color:#fff">حدّث دلوقتي</button>';
-            d.querySelector('button')!.addEventListener('click', () => { const u = new URL(location.href); u.searchParams.set('v', t); location.replace(u.toString()); });
-            document.body.appendChild(d);
+            if (!t || t === mine) { pending = ''; hideBanner(); return; }
+            pending = t; go();
         }).catch(() => { /* offline */ });
     };
+    check();
     setInterval(check, 45000);
+    (window as any).__khUpd = { check, go, dbg: () => ({ mine, pending, busy: busy() }) };
+    setInterval(go, 4000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    window.addEventListener('focus', check);
+    if ('serviceWorker' in navigator) {
+        try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* ignore */ }); } catch { /* ignore */ }
+    }
 })();
