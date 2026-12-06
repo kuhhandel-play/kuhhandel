@@ -560,6 +560,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             const np: Prog = { pts: Math.max(0, cur.pts + delta), wins: cur.wins + (won ? 1 : 0), losses: cur.losses + (won ? 0 : 1) };
             saveProg(np); setProg(np);
             setResult({ won, delta: np.pts - cur.pts, before: levelOf(cur.pts), after: levelOf(np.pts), pts: np });
+            saveOver({ at: Date.now(), won, pts: np.pts, level: levelOf(np.pts), wins: np.wins, losses: np.losses, board: scores(s).map((x, i) => ({ name: s.players[i].name, pts: x.pts, quartets: x.quartets, me: i === meIdx })) });
             say(won ? 'win' : 'lose', true);
             return;
         }
@@ -622,11 +623,12 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         {result ? <div className={'k-result ' + (result.won ? 'is-win' : 'is-lose')} role="dialog" aria-label="نتيجة اللعبة">
             <div className="k-trophy">{result.won ? '🏆' : '🎖️'}</div>
             <h2>{result.won ? 'مبروك! أنت الفايز' : 'خسرت المرة دي'}</h2>
-            <p className="k-delta">{result.delta > 0 ? '+' + result.delta + ' نقطة مكافأة' : result.delta < 0 ? result.delta + ' نقطة' : 'رصيدك صفر، مفيش حاجة تتخصم'}</p>
-            <p>رصيدك: <b>{result.pts.pts}</b> نقطة • مستوى <b>{result.after}</b>{result.after > result.before ? ' ⬆️ طلعت مستوى!' : result.after < result.before ? ' ⬇️ نزلت مستوى' : ''}</p>
+            {s.phase.t === 'over' ? <ul className="k-result-scores" aria-label="الترتيب النهائي">{scores(s).map((x, i) => ({ ...x, i })).sort((a, b) => b.pts - a.pts).map((x, r) => <li key={x.i} className={r === 0 ? 'is-first' : ''}><span>{r === 0 ? '🏆 ' : ''}{av(x.i)} {s.players[x.i].name}</span><b>{x.pts}</b><small>{x.quartets} مجموعة</small></li>)}</ul> : null}
+            <p className="k-ruleline">النتيجة بتحسب المجموعات الكاملة بس: 4 من نفس الحيوان × قيمته. الفلوس لوحدها مش بتتحسب.</p>
+            <p className="k-delta">{result.delta > 0 ? '+' + result.delta + ' نقطة مكافأة' : result.delta < 0 ? result.delta + ' نقطة' : 'نقاط حسابك صفر، مفيش حاجة تتخصم'}</p>
+            <p>نقاط حسابك: <b>{result.pts.pts}</b> نقطة • مستوى <b>{result.after}</b>{result.after > result.before ? ' ⬆️ طلعت مستوى!' : result.after < result.before ? ' ⬇️ نزلت مستوى' : ''}</p>
             <small>{result.pts.wins} فوز • {result.pts.losses} خسارة </small>
             <small>{saveNote}</small>
-            {s.phase.t === 'over' ? <ul className="k-result-scores" aria-label="الترتيب النهائي">{scores(s).map((x, i) => ({ ...x, i })).sort((a, b) => b.pts - a.pts).map((x, r) => <li key={x.i} className={r === 0 ? 'is-first' : ''}><span>{r === 0 ? '🏆 ' : ''}{av(x.i)} {s.players[x.i].name}</span><b>{x.pts}</b><small>{x.quartets} مجموعة</small></li>)}</ul> : null}
             <button type="button" className="k-btn primary" onClick={() => setResult(null)}>تمام</button>
         </div> : null}
         {rv ? <div className="kt-reveal" role="dialog" aria-label="نتيجة الكوهاندل" onClick={() => setRv(null)}>
@@ -639,8 +641,9 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <div className={'kt-rv-side' + (rv.winner === rv.d ? ' win' : '')}><b>{s.players[rv.d].name}</b><small>المتحدَّى</small><i>{rv.accepted ? 'قبل العرض' : <><span className="kt-rv-cnt">حط {arNotes(rv.dn)}</span> <CardBacks n={rv.dn} /></>}</i></div>
                 </div>
                 {typeof rv.paidC === 'number' ? (rv.accepted ? <div className="kt-rv-paid">دفع {s.players[rv.c].name}: <b>{rv.paidC}</b> • دفع {s.players[rv.d].name}: <b>{rv.paidD || 0}</b></div>
-                    : <div className="kt-rv-paid">{s.players[rv.c].name} حط <b>{rv.paidC}</b> • {s.players[rv.d].name} حط <b>{rv.paidD || 0}</b> • {rv.tie ? 'تعادل: كل واحد خد فلوسه' : 'اتبدلوا الفلوس'}</div>) : null}
+                    : <div className="kt-rv-paid">{s.players[rv.c].name} حط <b>{rv.paidC}</b> • {s.players[rv.d].name} حط <b>{rv.paidD || 0}</b>{rv.tie ? null : ' • اتبدلوا الفلوس'}</div>) : null}
                 <div className="kt-rv-win">🏆 {s.players[rv.winner].name} كسب {arAnimal(ANIMALS[rv.animal].n, rv.qty)}</div>
+                {rv.tie ? <div className="kt-rv-tie">تعادل: المتحدّي بياخد الحيوان ومفيش فلوس اتحركت</div> : null}
                 <small className="kt-rv-hint">دوس عشان تكمل</small>
             </div>
         </div> : null}
@@ -678,7 +681,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
             <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-mecard">
-                    <div className="kt-menm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}</div>
+                    <div className="kt-menm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === meIdx && Date.now() < bl.until) || (((s.phase as any).noOver || []) as number[]).includes(meIdx); return eye ? <span className="kt-eye" title="فلوسك مكشوفة للكل">👁 {sum(me.money)}</span> : null })()}</div>
                     <Badges animals={me.animals} big />
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b> جنيه</span>
                 </div>
@@ -731,6 +734,12 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
     </div>;
 }
 
+// the finished game survives a reload: the result screen comes back instead of the home page
+const OVER_KEY = 'kh-over-v1';
+type OverRec = { at: number; won: boolean; pts: number; level: number; wins: number; losses: number; board: { name: string; pts: number; quartets: number; me: boolean }[] };
+function saveOver(r: OverRec) { try { localStorage.setItem(OVER_KEY, JSON.stringify(r)); } catch { /* ignore */ } }
+function loadOver(): OverRec | null { try { const x = JSON.parse(localStorage.getItem(OVER_KEY) || 'null'); if (x && x.at && Array.isArray(x.board) && Date.now() - x.at < 6 * 3600 * 1000) return x; } catch { /* ignore */ } return null; }
+function clearOver() { try { localStorage.removeItem(OVER_KEY); } catch { /* ignore */ } }
 const SAVE_KEY = 'kh-solo-v1';
 function loadSaved(): { s: S; n: number } | null {
     try { const x = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (x && x.s && x.s.players && x.s.phase && x.s.phase.t !== 'over') return x; } catch { /* ignore */ }
@@ -776,10 +785,11 @@ function plainMove(s: S, w: number): any {
 
 function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resume?: S }) {
     const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? newGame(a.names) : reduce(st, a), undefined, () => resume || newGame(['أنت', ...pickBots(n)]));
+    useEffect(() => { clearOver(); }, []);
     const namesRef = useRef<string[]>(s.players.map(p => p.name));
     const [sure, setSure] = useState(false);
     
-    const startFresh = () => { setSure(false); const nn = ['أنت', ...pickBots(n)]; namesRef.current = nn; dispatch0({ type: 'reset', names: nn } as any); };
+    const startFresh = () => { setSure(false); clearOver(); const nn = ['أنت', ...pickBots(n)]; namesRef.current = nn; dispatch0({ type: 'reset', names: nn } as any); };
     const newRound = () => { if (s.phase.t !== 'over') { setSure(true); return; } startFresh(); };
     const dispatch = dispatch0 as (a: any) => void;
     useLeaveGuard(s.phase.t !== 'over');
@@ -923,10 +933,17 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const lastAd = useRef(0);
     const [conn, setConn] = useState(false);
     const [stuck, setStuck] = useState(false);
+    useEffect(() => { clearOver(); }, []);
     const [lobby, setLobby] = useState<Lobby>(role === 'host' ? [{ pid, name }] : []);
     const [bots, setBots] = useState(0);
     const [s, setS] = useState<S | null>(resumed);
     const [roster, setRoster] = useState<string[]>(resumed && resume ? resume.roster || [] : []);
+    const meSeat = roster.indexOf(pid);
+    // a guest who just walked in: no table until the server's own snapshot and my seat in it, so no wrong money on screen
+    const [seatLate, setSeatLate] = useState(false);
+    useEffect(() => { if (meSeat >= 0) { setSeatLate(false); return; } const t = setTimeout(() => setSeatLate(true), 4000); return () => clearTimeout(t); }, [meSeat]);
+    const [tblReady, setTblReady] = useState(false);
+    useEffect(() => { if (!s || meSeat < 0) { setTblReady(false); return; } const t = setTimeout(() => setTblReady(true), 700); return () => clearTimeout(t); }, [!!s, meSeat]);
     const [pending, setPending] = useState(false);
     const sRef = useRef<S | null>(resumed);
     const rosterRef = useRef<string[]>(resumed && resume ? resume.roster || [] : []);
@@ -1401,10 +1418,14 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
             others={lobby.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name }))} />
         </>;
     }
-    const meSeat = roster.indexOf(pid);
-    if (meSeat < 0) return <div className="k-app" dir="rtl"><div className="k-panel"><p>اللعبة بدأت من غير ما تدخل.</p>
-        {onFail ? <button type="button" className="k-btn primary" onClick={onFail}>دوّر على غرفة تانية</button> : null}
-        <button type="button" className="k-btn" onClick={onExit}>رجوع</button></div></div>;
+    if (meSeat < 0 || !tblReady) return <div className="k-app k-lobby k-waitapp" dir="rtl" lang="ar"><header className="k-head"><h1>غرفة أونلاين</h1></header>
+        <div className="k-panel k-waitpanel">
+            {!(meSeat < 0 && seatLate) ? <div className="k-waitdots" aria-hidden="true"><i /><i /><i /></div> : null}
+            <h3>{meSeat < 0 && seatLate ? 'اللعبة بدأت من غير ما تدخل' : 'بندخل الطاولة…'}</h3>
+            <p className="k-hint">{meSeat < 0 && seatLate ? 'مقدرناش نلاقي مكانك في الطاولة.' : 'بنستنى أول تحديث من السيرفر قبل ما نعرض أي أرقام.'}</p>
+            {meSeat < 0 && seatLate && onFail ? <button type="button" className="k-btn primary" onClick={onFail}>دوّر على غرفة تانية</button> : null}
+            <button type="button" className="k-btn" onClick={onExit}>رجوع</button>
+        </div></div>;
     const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
     const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
     return <>
@@ -1539,6 +1560,7 @@ function AppInner() {
         document.addEventListener('visibilitychange', () => { if (!document.hidden) back(); });
         return () => { window.removeEventListener('online', back); };
     }, []);
+    const [overRec, setOverRec] = useState<OverRec | null>(() => loadOver());
     const [saved, setSaved] = useState(() => (auto ? null : loadSaved()));
     const [savedOn, setSavedOn] = useState(() => (bootOn ? null : loadOnline()));
     const [resumeOn, setResumeOn] = useState<OSave | null>(() => bootOn);
@@ -1551,7 +1573,7 @@ function AppInner() {
     const acct = useAcct();
     const nm = name.trim() || acct.user || 'لاعب';
     // coming back home always re-reads the saved online room: the card must show the room that is actually running now, not the one saved when the page opened
-    const exit = () => { try { ((window as any).__khExit = (window as any).__khExit || []).push('exit|' + String((new Error().stack || '').split('\n').slice(1, 4).join(' <'))); } catch { /* ignore */ } setSavedOn(loadOnline()); setMode('home'); setStep('main'); };
+    const exit = () => { try { ((window as any).__khExit = (window as any).__khExit || []).push('exit|' + String((new Error().stack || '').split('\n').slice(1, 4).join(' <'))); } catch { /* ignore */ } clearOver(); setOverRec(null); setSavedOn(loadOnline()); setMode('home'); setStep('main'); };
     // a visitor must type a name before any online room; a logged-in player already has one
     const enter = (m: 'auto' | 'host' | 'guest') => {
         if (!acct.user && !name.trim()) { setAfter(m); setMode('name'); return; }
@@ -1636,6 +1658,13 @@ function AppInner() {
             <RulesBtn />
         </div>
             </div>
+        {overRec ? <div className="k-modalback"><div className="k-modal k-overmodal" dir="rtl" role="dialog" aria-label="نتيجة آخر لعبة">
+            <h3>{overRec.won ? 'مبروك! أنت الفايز' : 'خسرت المرة دي'}</h3>
+            <ul className="k-result-scores" aria-label="الترتيب النهائي">{overRec.board.slice().sort((a, b) => b.pts - a.pts).map((x, i) => <li key={i} className={i === 0 ? 'is-first' : ''}><span>{i === 0 ? '🏆 ' : ''}{x.name}{x.me ? ' (أنت)' : ''}</span><b>{x.pts}</b><small>{x.quartets} مجموعة</small></li>)}</ul>
+            <p className="k-ruleline">النتيجة بتحسب المجموعات الكاملة بس: 4 من نفس الحيوان × قيمته. الفلوس لوحدها مش بتتحسب.</p>
+            <p className="k-hint">نقاط حسابك: <b>{overRec.pts}</b> نقطة • مستوى {overRec.level} • {overRec.wins} فوز • {overRec.losses} خسارة</p>
+            <div className="k-row"><button type="button" className="k-btn primary" onClick={() => { clearOver(); setOverRec(null); }}>تمام</button><button type="button" className="k-btn" onClick={() => { clearOver(); setOverRec(null); }}>الرئيسية</button></div>
+        </div></div> : null}
         {nameFor ? <div className="k-modalback" onClick={() => setNameFor(null)}>
             <div className="k-modal k-privroom" dir="rtl" role="dialog" aria-label="اسم اللاعب" onClick={e => e.stopPropagation()}>
                 <h3>اكتب اسمك في اللعبة</h3>

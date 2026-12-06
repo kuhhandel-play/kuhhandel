@@ -372,7 +372,7 @@ export function reduce(prev: S, act: Action): S {
             if (ph.t === 'sellerChoice') {
                 if (sum(s.players[ph.buyer].money) < ph.amt) {
                     // bluff: bid above his money. the sale does not happen and his money is shown to everyone for 2 turns or 30s
-                    s.bluff = { p: ph.buyer, turns: 3, until: Date.now() + 30000 };
+                    s.bluff = { p: ph.buyer, turns: 2 * s.players.length, until: Date.now() + 30000 };
                     say(s, `${nm(ph.buyer)} هندل بـ ${ph.amt} وفلوسه مش مكفية. البيع ما تمش، وفلوس ${nm(ph.buyer)} مكشوفة للكل.`);
                     // the card goes back to the seller and is auctioned again right away (محمد's rule)
                     reAuction(s, ph.animal, ph.seller);

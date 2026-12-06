@@ -114,6 +114,10 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 .k-score li { display: flex; gap: 10px; align-items: baseline; }
 .k-score li span { flex: 1; }
 .k-score small { color: rgba(255, 255, 255, .65); }
+.k-ruleline { color: #f4d78b; font-weight: 800; font-size: 14px; line-height: 1.35; margin: 2px 0 4px; }
+.kt-rv-tie { color: #f4d78b; font-weight: 800; font-size: 13px; text-align: center; margin-top: 2px; }
+.k-overmodal { max-width: min(460px, 92vw); }
+.k-overmodal .k-result-scores { margin: 4px 0 6px; }
 .k-log, .k-rules { font-size: 14px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; padding: 8px 12px; background: rgba(0, 0, 0, .26); }
 /* the history never sits on top of the play buttons: it floats above its own summary, under the action row */
 .k-log, .k-rules { position: relative; }
@@ -207,7 +211,7 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 @media (prefers-reduced-motion: reduce) { .k-toast, .k-sticker { animation: none; } }
 
 .k-lv { background: rgba(0,0,0,.3); border: 1px solid #e8c46a; border-radius: 999px; padding: 1px 8px; color: #f4d78b; }
-.k-result { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; text-align: center; background: rgba(8, 40, 22, .94); color: #fff8e6; animation: k-fade .3s both; }
+.k-result { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; text-align: center; background: #08281a; color: #fff8e6; animation: k-fade .3s both; }
 .k-result h2 { margin: 0; font-size: 26px; color: #f4d78b; }
 .k-result p { margin: 0; font-size: 16px; }
 .k-result small { color: rgba(255,255,255,.7); margin-bottom: 8px; }
@@ -4285,3 +4289,18 @@ html.kh-portrait .k-farm-home { display: none !important; }
 :where(.k-scalebox) .k-result-scores li { padding: 1px 7px; border-radius: 6px; font-size: 11px; gap: 6px; }
 :where(.k-scalebox) .k-result-scores li b { font-size: 11px; }
 :where(.k-scalebox) .k-result-scores li small { font-size: 9px; }
+
+/* guest waiting for the first server snapshot: a small pulsing trio, gold on green */
+.k-waitdots { display: flex; gap: 10px; justify-content: center; align-items: center; margin: 6px 0 14px; }
+.k-waitdots i { width: 14px; height: 14px; border-radius: 50%; background: #e8c26a; box-shadow: 0 0 10px rgba(232,194,106,.45); animation: k-waitdot 1.1s ease-in-out infinite; }
+.k-waitdots i:nth-child(2) { animation-delay: .18s; }
+.k-waitdots i:nth-child(3) { animation-delay: .36s; }
+@keyframes k-waitdot { 0%, 100% { transform: translateY(0) scale(.85); opacity: .45; } 40% { transform: translateY(-6px) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .k-waitdots i { animation: none; opacity: .8; } }
+
+/* guest waiting for the first server snapshot: one centred column, not the lobby's two-column grid */
+:where(.k-scalebox) .k-app.k-lobby.k-waitapp { justify-content: flex-start; align-items: stretch; gap: 10px; }
+:where(.k-scalebox) .k-app.k-lobby.k-waitapp .k-head { flex: 0 0 auto; }
+:where(.k-scalebox) .k-lobby .k-panel.k-waitpanel { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 26px 20px; width: min(520px, 92%); margin: 0 auto; flex: 1 1 auto; box-sizing: border-box; }
+:where(.k-scalebox) .k-lobby .k-panel.k-waitpanel h3 { font-size: 20px; line-height: 1.35; }
+:where(.k-scalebox) .k-lobby .k-panel.k-waitpanel .k-hint { font-size: 13px; }
