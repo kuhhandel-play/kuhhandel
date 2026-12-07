@@ -5,7 +5,23 @@ import { FileRouter } from './shim';
 import { App, PortraitGate, SplashFan } from './App';
 import './style.css';
 import { unlockAudio } from './sound';
+import { installDiag, diagReport, guardTap } from './diag';
 for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, () => unlockAudio(), { passive: true });
+
+// the diagnostic overlay goes up before anything else, so an error thrown while the app is being built still shows
+installDiag();
+
+class Boundary extends React.Component<{ children: React.ReactNode }, { err: any }> {
+    state = { err: null as any };
+    static getDerivedStateFromError(err: any) { return { err }; }
+    componentDidCatch(err: any) {
+        diagReport('render: ' + String((err && err.message) || err) + ' | ' + String((err && err.stack) || '').split('\n').slice(0, 3).join(' < '));
+    }
+    render() {
+        if (this.state.err) return <div dir="rtl" style={{ padding: 18, color: '#fff', font: '700 14px system-ui', textAlign: 'center' }}>حصل خطأ في العرض. دوس 🛠 تحت وشوف التفاصيل.</div>;
+        return this.props.children;
+    }
+}
 
 
 // the game is landscape only. Upright, the app is never drawn or turned: the rotate screen covers everything
@@ -83,7 +99,9 @@ function EntryGate() {
         return () => { clearTimeout(t); window.removeEventListener('kh-entered', f); window.removeEventListener('kh-ingame', f); };
     }, []);
     if (gone) return null;
-    const enter = () => {
+    const enter = (ev?: any) => {
+        const px = ev && typeof ev.clientX === 'number' ? ev.clientX : null;
+        const py = ev && typeof ev.clientY === 'number' ? ev.clientY : null;
         try {
             const el: any = document.documentElement;
             const req = el.requestFullscreen || el.webkitRequestFullscreen;
@@ -92,9 +110,22 @@ function EntryGate() {
             if (so && so.lock) { const q = so.lock('landscape'); if (q && q.catch) q.catch(() => { }); }
         } catch { /* refused: the rotate screen takes over */ }
         try { sessionStorage.setItem('kh-entered', '1') } catch { /* ignore */ }
+        // the splash leaves the way of this same gesture instead of vanishing from under it: a tap that removes
+        // its own target never turns into a click, so the first tap on a tile used to do nothing at all
+        const box = document.querySelector('.k-enter') as HTMLElement | null;
+        if (box) { box.style.pointerEvents = 'none'; box.style.opacity = '0'; }
         setGone(true);
+        if (px != null && py != null) {
+            setTimeout(() => {
+                try {
+                    const under = document.elementFromPoint(px, py) as HTMLElement | null;
+                    const btn = under && (under.closest('button') as HTMLElement | null);
+                    if (btn) guardTap('splash->' + (btn.textContent || '').trim().slice(0, 12), () => btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })));
+                } catch (e) { diagReport('splash tap: ' + String(e)); }
+            }, 70);
+        }
     };
-    return <div className="k-enter" dir="rtl" onPointerDown={enter} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') enter() }} aria-label="ابدأ اللعب">
+    return <div className="k-enter" dir="rtl" onPointerDown={e => enter(e)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') enter() }} aria-label="ابدأ اللعب">
         <SplashFan />
         <svg className="k-enter-ic" viewBox="0 0 48 60" aria-hidden="true"><rect x="3" y="3" width="42" height="54" rx="7" fill="none" stroke="#e8c46a" strokeWidth="3.2" /><rect x="9" y="9" width="30" height="42" rx="4" fill="rgba(232,196,106,.14)" /><path d="M14 24h20M14 32h14M14 40h20" stroke="#e8c46a" strokeWidth="2.6" strokeLinecap="round" opacity=".8" /></svg>
         <b>كوهاندل</b>
@@ -131,9 +162,11 @@ function ScaleBox({ children }: { children: React.ReactNode }) {
             if (window.visualViewport) { window.visualViewport.removeEventListener('resize', fit); window.visualViewport.removeEventListener('scroll', fit); }
         };
     }, []);
-    // while the on-screen keyboard is up the box stays on, so the whole screen (field and its button) fits the strip above it
-    if (z <= 1 && !kb) return <>{children}</>;
-    return <div className="k-scalebox" style={{ ['--khz' as any]: z, ['--khty' as any]: ty + 'px' }}>{children}</div>;
+    // while the on-screen keyboard is up the box stays on, so the whole screen (field and its button) fits the strip above it.
+    // the wrapper element itself is always there: swapping between a fragment and a div changes the tree under App,
+    // which remounts the whole app and threw the player back to the home screen the moment the keyboard changed the height
+    const on = !(z <= 1 && !kb);
+    return <div className={on ? 'k-scalebox' : 'k-scalebox-flat'} style={{ ['--khz' as any]: z, ['--khty' as any]: ty + 'px' }}>{children}</div>;
 }
 
 window.addEventListener('error', e => { try { ((window as any).__khErr = (window as any).__khErr || []).push('err|' + String(e.message) + '|' + String((e.error && e.error.stack || '').split('\n').slice(0, 3).join(' <'))); } catch { /* ignore */ } });
@@ -142,7 +175,7 @@ document.addEventListener('pointerdown', e => {
     const open = document.querySelector('details.k-log[open], details.k-rules[open]') as HTMLDetailsElement | null;
     if (open && !open.contains(e.target as Node)) open.open = false;
 }, true);
-createRoot(document.getElementById('root')!).render(<FileRouter><><OrientationHost><PortraitGate /><EntryGate /><ScreenKick /><ScaleBox><App /></ScaleBox></OrientationHost></></FileRouter>);
+createRoot(document.getElementById('root')!).render(<FileRouter><Boundary><OrientationHost><PortraitGate /><EntryGate /><ScreenKick /><ScaleBox><App /></ScaleBox></OrientationHost></Boundary></FileRouter>);
 
 // self-update: a tab left open on an old build moves itself to the new build, but never mid-game
 (() => {

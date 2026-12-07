@@ -5,6 +5,7 @@ import { say, getVoice, setVoice, type VoiceMode } from './voice';
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { play, playAnimal, isMuted, setMuted, isMusicOn, setMusic, startMusic } from './sound';
+import { guardTap } from './diag';
 import { DISCOVER, makeCode, makePid, post, putAttachment, sendRetry, subscribe, topicFor } from './net';
 import { makeLiveCall } from './voicelive';
 import an_rooster from './an/rooster.jpg';
@@ -1596,6 +1597,23 @@ function AppInner() {
     // a visitor without a name goes to the name screen itself, never a dialog: the on-screen keyboard used to cover
     // its button, and a tap outside it closed it silently and dumped him back on the home screen
     const askName = (k: 'auto' | 'priv' | 'solo') => { if (acct.user) goTile(k); else { setAfter(k); setMode('name'); } };
+    // a home tile answers on release, not on a synthesized click: on a phone the click can be dropped (a splash
+    // going away under the finger, a long press, a re-layout mid-gesture) and the screen then looks dead
+    const lastTap = useRef(0);
+    const downAt = useRef<{ k: string; x: number; y: number } | null>(null);
+    const tapTile = (k: 'auto' | 'priv' | 'solo') => {
+        const now = Date.now();
+        if (now - lastTap.current < 600) return;
+        lastTap.current = now;
+        guardTap('tile ' + k, () => askName(k));
+    };
+    const tileDown = (k: 'auto' | 'priv' | 'solo') => (e: React.PointerEvent) => { downAt.current = { k, x: e.clientX, y: e.clientY }; };
+    const tileUp = (k: 'auto' | 'priv' | 'solo') => (e: React.PointerEvent) => {
+        const d = downAt.current;
+        if (!d || d.k !== k) return;
+        if (Math.abs(e.clientX - d.x) > 16 || Math.abs(e.clientY - d.y) > 16) return;
+        tapTile(k);
+    };
     const finishName = () => {
         const v = name.trim();
         if (v.length < 2) return;
@@ -1667,16 +1685,16 @@ function AppInner() {
         <div className="k-tiles">
             <h3 className="k-tiles-h">اللعب كزائر</h3>
             <div className="k-tiles-row">
-            <button type="button" className="k-tile gold" onClick={() => askName('auto')}><span className="k-tile-ic">🌍</span><b>غرفة عامة</b><small>بنلاقي ناس</small></button>
-            <button type="button" className="k-tile" onClick={() => askName('priv')}><span className="k-tile-ic">🔑</span><b>غرفة بكود</b><small>كود من صاحبك</small></button>
-            <button type="button" className="k-tile" onClick={() => askName('solo')}><span className="k-tile-ic">🤖</span><b>العب لوحدك</b><small>ضد الكمبيوتر</small></button>
+            <button type="button" className="k-tile gold" onPointerDown={tileDown('auto')} onPointerUp={tileUp('auto')} onClick={() => tapTile('auto')}><span className="k-tile-ic">🌍</span><b>غرفة عامة</b><small>بنلاقي ناس</small></button>
+            <button type="button" className="k-tile" onPointerDown={tileDown('priv')} onPointerUp={tileUp('priv')} onClick={() => tapTile('priv')}><span className="k-tile-ic">🔑</span><b>غرفة بكود</b><small>كود من صاحبك</small></button>
+            <button type="button" className="k-tile" onPointerDown={tileDown('solo')} onPointerUp={tileUp('solo')} onClick={() => tapTile('solo')}><span className="k-tile-ic">🤖</span><b>العب لوحدك</b><small>ضد الكمبيوتر</small></button>
             </div>
         </div>
 <div className="k-hero">
             <div className="k-fan">
                 {[0, 4, 9, 8, 3].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
             </div>
-            <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
+            <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين<span className="k-build" dir="ltr">v{String((window as any).__KH_V || "?")}</span></p>
             <RulesBtn />
         </div>
             </div>
