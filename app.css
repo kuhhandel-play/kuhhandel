@@ -4490,3 +4490,28 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-app.kt .kt-table.has-bid .kt-felt.kt-felt,
 .k-scalebox .k-app.kt .kt-table.kt-table .kt-felt.kt-felt,
 .k-app.kt .kt-table.kt-table .kt-felt.kt-felt { top: 0 !important; bottom: 0 !important; height: auto !important; }
+
+/* the reactions are one block of squares on the left, under the bid buttons, with the me bar on the right */
+.k-app.kt .kt-me .kt-moneylow { justify-content: space-between !important; gap: 10px !important; }
+.k-app.kt .kt-me .k-reactrow { flex: 0 0 auto !important; justify-content: flex-start !important; gap: 6px !important; padding: 3px 5px !important; }
+.k-app.kt .kt-me .k-reactrow button { width: 36px !important; height: 36px !important; min-height: 36px !important; font-size: 20px !important; }
+
+/* one more step up for the rest of the bottom band */
+.k-app.kt .kt-down .k-btn { min-height: 34px !important; font-size: 13px !important; padding: 0 14px !important; }
+.k-app.kt .kt-down .k-log summary, .k-app.kt .kt-down .k-rules summary { min-height: 34px !important; font-size: 13px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi b { font-size: 17px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.money b, .k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.lead b { font-size: 20px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bidbtn.k-bidbtn.k-bidbtn { min-height: 38px !important; }
+.k-app.kt .kt-me .kt-menm b { font-size: 14px !important; }
+
+@media (orientation: landscape) and (max-height: 430px) {
+    .k-app.kt .kt-me .k-reactrow button { width: 32px !important; height: 32px !important; min-height: 32px !important; font-size: 17px !important; }
+    .k-app.kt .kt-down .k-btn { min-height: 30px !important; font-size: 12px !important; padding: 0 11px !important; }
+    .k-app.kt .kt-down .k-log summary, .k-app.kt .kt-down .k-rules summary { min-height: 30px !important; font-size: 12px !important; }
+    .k-app.kt .kt-act .k-bidpanel .k-bidbtn.k-bidbtn.k-bidbtn { min-height: 34px !important; }
+    .k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.money b, .k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.lead b { font-size: 17px !important; }
+}
+
+/* reactions: one hugging block of squares at the screen's left edge, lined up under the bid buttons */
+.k-app.kt .kt-me .kt-moneylow { justify-content: flex-end !important; }
+.k-app.kt .kt-me .k-reactrow { flex: 0 0 auto !important; width: max-content !important; max-width: 100% !important; justify-content: flex-end !important; }
