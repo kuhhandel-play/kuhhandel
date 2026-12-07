@@ -2662,8 +2662,8 @@ html.kh-portrait .k-farm-home { display: none !important; }
     .k-app.k-home > .k-animals .k-animal:nth-child(2) { transform: rotate(-7deg) translateY(3.1px) !important; }
     .k-app.k-home > .k-animals .k-animal:nth-child(3) { transform: rotate(-5deg) translateY(2.2px) !important; }
     .k-app.k-home > .k-animals .k-animal:nth-child(4) { transform: rotate(-3deg) translateY(1.4px) !important; }
-    .k-app.k-home > .k-animals .k-animal:nth-child(5) { transform: rotate(-1deg) translateY(0.5px) !important; }
-    .k-app.k-home > .k-animals .k-animal:nth-child(6) { transform: rotate(1deg) translateY(0.5px) !important; }
+    .k-app.k-home > .k-animals .k-animal:nth-child(5) { transform: rotate(-1deg) !important; }
+    .k-app.k-home > .k-animals .k-animal:nth-child(6) { transform: rotate(1deg) !important; }
     .k-app.k-home > .k-animals .k-animal:nth-child(7) { transform: rotate(3deg) translateY(1.4px) !important; }
     .k-app.k-home > .k-animals .k-animal:nth-child(8) { transform: rotate(5deg) translateY(2.2px) !important; }
     .k-app.k-home > .k-animals .k-animal:nth-child(9) { transform: rotate(7deg) translateY(3.1px) !important; }
@@ -4057,8 +4057,8 @@ html.kh-portrait .k-farm-home { display: none !important; }
 :where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(2) { transform: rotate(-7deg) translateY(3.1px) !important; }
 :where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(3) { transform: rotate(-5deg) translateY(2.2px) !important; }
 :where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(4) { transform: rotate(-3deg) translateY(1.4px) !important; }
-:where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(5) { transform: rotate(-1deg) translateY(0.5px) !important; }
-:where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(6) { transform: rotate(1deg) translateY(0.5px) !important; }
+:where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(5) { transform: rotate(-1deg) !important; }
+:where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(6) { transform: rotate(1deg) !important; }
 :where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(7) { transform: rotate(3deg) translateY(1.4px) !important; }
 :where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(8) { transform: rotate(5deg) translateY(2.2px) !important; }
 :where(.k-scalebox) .k-app.k-home > .k-animals .k-animal:nth-child(9) { transform: rotate(7deg) translateY(3.1px) !important; }
@@ -4474,3 +4474,19 @@ html.kh-portrait .k-farm-home { display: none !important; }
 
 /* without the floating buttons there is no reason to keep their 44px strip reserved: that space belongs to the table */
 .k-app.kt:not(.has-fabs) { padding-bottom: 4px !important; }
+
+/* on the short boards the card is capped so it never crosses the rail (1170x532 is untouched: it already fits) */
+@media (orientation: landscape) and (max-height: 430px) {
+    .k-scalebox .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard,
+    .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard,
+    .k-scalebox .k-app.kt .kt-table .kt-felt .k-lotcard.k-lotcard,
+    .k-app.kt .kt-table .kt-felt .k-lotcard.k-lotcard {
+        max-height: calc(100% - 8px) !important;
+    }
+}
+
+/* a bid on the table must not shrink it: the felt keeps the full row height in every state */
+.k-scalebox .k-app.kt .kt-table.has-bid .kt-felt.kt-felt,
+.k-app.kt .kt-table.has-bid .kt-felt.kt-felt,
+.k-scalebox .k-app.kt .kt-table.kt-table .kt-felt.kt-felt,
+.k-app.kt .kt-table.kt-table .kt-felt.kt-felt { top: 0 !important; bottom: 0 !important; height: auto !important; }
