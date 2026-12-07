@@ -106,20 +106,34 @@ function EntryGate() {
 
 function ScaleBox({ children }: { children: React.ReactNode }) {
     const [z, setZ] = React.useState(1);
+    const [ty, setTy] = React.useState(0);
+    const [kb, setKb] = React.useState(false);
     React.useEffect(() => {
+        // the box is fixed-size, so it has to follow the *visible* viewport: when the on-screen keyboard opens,
+        // visualViewport shrinks and the box re-centres and re-fits inside what is left, keeping a field and its
+        // button above the keyboard instead of behind it
         const fit = () => {
-            const w = window.innerWidth, h = window.innerHeight;
+            const vv = window.visualViewport;
+            const w = window.innerWidth;
+            const h = vv ? vv.height : window.innerHeight;
+            const top = vv ? vv.offsetTop : 0;
             const z2 = Math.min(w / 784, h / 358);
             setZ(Math.max(0.35, Math.min(2.6, Math.round(z2 * 1000) / 1000)));
+            setTy(Math.round((top + h / 2) - window.innerHeight / 2));
+            setKb(!!vv && window.innerHeight - h > 120);
         };
         fit();
         window.addEventListener('resize', fit);
         window.addEventListener('orientationchange', fit);
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
-        return () => { window.removeEventListener('resize', fit); window.removeEventListener('orientationchange', fit); if (window.visualViewport) window.visualViewport.removeEventListener('resize', fit); };
+        if (window.visualViewport) { window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); }
+        return () => {
+            window.removeEventListener('resize', fit); window.removeEventListener('orientationchange', fit);
+            if (window.visualViewport) { window.visualViewport.removeEventListener('resize', fit); window.visualViewport.removeEventListener('scroll', fit); }
+        };
     }, []);
-    if (z <= 1) return <>{children}</>;
-    return <div className="k-scalebox" style={{ ['--khz' as any]: z }}>{children}</div>;
+    // while the on-screen keyboard is up the box stays on, so the whole screen (field and its button) fits the strip above it
+    if (z <= 1 && !kb) return <>{children}</>;
+    return <div className="k-scalebox" style={{ ['--khz' as any]: z, ['--khty' as any]: ty + 'px' }}>{children}</div>;
 }
 
 window.addEventListener('error', e => { try { ((window as any).__khErr = (window as any).__khErr || []).push('err|' + String(e.message) + '|' + String((e.error && e.error.stack || '').split('\n').slice(0, 3).join(' <'))); } catch { /* ignore */ } });

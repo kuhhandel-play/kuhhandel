@@ -1354,7 +1354,12 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const [notFound, setNotFound] = useState(false);
     useEffect(() => {
         if (role !== 'guest' || !(typed || showCode === false) || s || lobby.length) { setNotFound(false); return; }
-        const t = setTimeout(() => { if (!sRef.current && lobbyRef.current.length === 0) setNotFound(true); }, 9000);
+        const t = setTimeout(() => {
+            if (sRef.current || lobbyRef.current.length) return;
+            setNotFound(true);
+            // a saved room nobody answers is a dead room: drop it so the next load starts at home instead of hanging here
+            clearOnline();
+        }, 5000);
         return () => clearTimeout(t);
     }, [role, showCode, typed, !!s, lobby.length]);
     const retryConnect = () => {
@@ -1387,8 +1392,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
             <header className="k-head"><h1>غرفة أونلاين</h1></header>
             {statusBar}
             {notFound ? <div className="k-panel">
-                <h3>مفيش غرفة بالكود ده</h3>
-                <p className="k-hint">اتأكد من الكود تاني. لو الكود صح ولسه صاحب الغرفة ما فتحش، جرّب بعد شوية.</p>
+                <h3>الغرفة دي مش موجودة</h3>
+                <p className="k-hint">الغرفة اللي كنت فيها خلصت أو صاحبها قفلها. اتأكد من الكود لو كتبته بنفسك، أو ارجع للرئيسية وابدأ غرفة جديدة.</p>
                 <button type="button" className="k-btn primary big" onClick={() => { setNotFound(false); retryConnect(); }}>جرّب تاني</button>
                 <button type="button" className="k-btn big" onClick={onExit}>ارجع للصفحة الرئيسية</button>
             </div> : stuck ? <div className="k-panel">
@@ -1410,6 +1415,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                     </div>
                     <p className="k-hint k-lobby-x">الإجمالي {total} (اللعبة من 3 لـ 5 لاعبين).</p>
                     <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={() => start()}>ابدأ اللعبة</button>
+                    {total < 3 ? <p className="k-starthint">زوّد كمبيوتر عشان تبدأ — اللعبة من 3 لـ 5 لاعبين.</p> : null}
                 </> : null}
                 {role === 'guest' && onFail ? <button type="button" className="k-btn small" onClick={onFail}>دوّر على غرفة تانية</button> : null}
                 <button type="button" className="k-btn small" onClick={() => { clearOnline(); onExit(); }}>خروج</button>
@@ -1539,7 +1545,6 @@ function AccountPanel({ onGuest }: { onGuest?: () => void }) {
 function AppInner() {
     const [privOpen, setPrivOpen] = useState(false);
     const [soloOpen, setSoloOpen] = useState(false);
-    const [nameFor, setNameFor] = useState<null | 'auto' | 'priv' | 'solo'>(null);
     const bootOn = useState(() => (autoSaved() ? null : autoOnline()))[0];
     const [mode, setMode] = useState<'home' | 'solo' | 'host' | 'guest' | 'auto' | 'pick' | 'name'>(autoSaved() ? 'solo' : bootOn ? bootOn.role : 'home');
     // a game saved in the last 6 hours reopens by itself: a reload (new build, tab thrown out of memory) never costs him the game
@@ -1548,10 +1553,10 @@ function AppInner() {
     // a self-update reload waits for this: never pull the page out from under a running game or an open dialog
     useEffect(() => {
         // the saved result on the home page counts as busy too: the update waits for تمام / الرئيسية
-        (window as any).__khBusy = () => mode !== 'home' || !!nameFor || soloOpen || privOpen || !!overRec;
+        (window as any).__khBusy = () => mode !== 'home' || soloOpen || privOpen || !!overRec;
         if (mode !== 'home') { try { window.dispatchEvent(new Event('kh-ingame')); } catch { /* ignore */ } }
         return () => { (window as any).__khBusy = null; };
-    }, [mode, nameFor, soloOpen, privOpen, overRec]);
+    }, [mode, soloOpen, privOpen, overRec]);
     const modeRef = useRef(mode);
     modeRef.current = mode;
     useEffect(() => {
@@ -1571,7 +1576,7 @@ function AppInner() {
     const [resumeS, setResumeS] = useState<S | null>(() => (auto ? auto.s : null));
     const [soloN, setSoloN] = useState(() => (auto ? auto.n : 3));
     const [name, setName] = useState(() => (bootOn ? bootOn.name : ''));
-    const [after, setAfter] = useState<'auto' | 'host' | 'guest' | 'pick'>('auto');
+    const [after, setAfter] = useState<'auto' | 'host' | 'guest' | 'pick' | 'priv' | 'solo'>('auto');
     const [code, setCode] = useState(() => (bootOn ? bootOn.code : ''));
     const [step, setStep] = useState<'main' | 'join'>('main');
     const acct = useAcct();
@@ -1588,23 +1593,36 @@ function AppInner() {
         else if (k === 'priv') { setStep('main'); setPrivOpen(true); }
         else setSoloOpen(true);
     };
-    const askName = (k: 'auto' | 'priv' | 'solo') => { if (acct.user) goTile(k); else setNameFor(k); };
+    // a visitor without a name goes to the name screen itself, never a dialog: the on-screen keyboard used to cover
+    // its button, and a tap outside it closed it silently and dumped him back on the home screen
+    const askName = (k: 'auto' | 'priv' | 'solo') => { if (acct.user) goTile(k); else { setAfter(k); setMode('name'); } };
+    const finishName = () => {
+        const v = name.trim();
+        if (v.length < 2) return;
+        setName(v);
+        const a = after;
+        if (a === 'priv') { setMode('home'); setStep('main'); setPrivOpen(true); }
+        else if (a === 'solo') { setMode('home'); setSoloOpen(true); }
+        else setMode(a);
+    };
     // guest: the name comes first, then he chooses online or against the computer
     const guestStart = () => {
         if (!acct.user && !name.trim()) { setAfter('pick'); setMode('name'); return; }
         setMode('pick');
     };
-    if (mode === 'name') return <div className="k-app" dir="rtl" lang="ar">
+    if (mode === 'name') return <div className="k-app k-namescreen" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <div className="k-panel">
             <h3>اكتب اسمك الأول</h3>
             <p className="k-hint">اكتب اسمك الأول، وبعدها تختار تلعب أونلاين ولا مع الكمبيوتر. الاسم ده هو اللي هيظهر للاعبين التانيين على الطاولة.</p>
             <label className="k-label">اسمك في اللعبة<input className="k-input" value={name} maxLength={14} placeholder="مثلا: محمد" autoFocus onChange={e => setName(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && name.trim().length >= 2) { setName(name.trim()); setMode(after); } }} /></label>
+                onFocus={e => { const el = e.currentTarget; setTimeout(() => { try { el.scrollIntoView({ block: 'center' }); } catch { /* ignore */ } }, 250); }}
+                onKeyDown={e => { if (e.key === 'Enter') finishName(); }} /></label>
             <div className="k-row">
-                <button type="button" className="k-btn primary big" disabled={name.trim().length < 2} onClick={() => { setName(name.trim()); setMode(after); }}>يلا نلعب</button>
+                <button type="button" className="k-btn primary big" disabled={name.trim().length < 2} onClick={finishName}>يلا نلعب</button>
                 <button type="button" className="k-btn small" onClick={exit}>رجوع</button>
             </div>
+            {name.trim().length < 2 ? <p className="k-namehint">اكتب اسمك الأول (حرفين على الأقل) عشان «يلا نلعب» تشتغل.</p> : null}
         </div>
     </div>;
     if (mode === 'pick') return <div className="k-app" dir="rtl" lang="ar">
@@ -1649,8 +1667,8 @@ function AppInner() {
         <div className="k-tiles">
             <h3 className="k-tiles-h">اللعب كزائر</h3>
             <div className="k-tiles-row">
-            <button type="button" className="k-tile gold" onClick={() => askName('auto')}><span className="k-tile-ic">🌍</span><b>العب أونلاين</b><small>غرفة عامة</small></button>
-            <button type="button" className="k-tile" onClick={() => askName('priv')}><span className="k-tile-ic">🔑</span><b>العب أونلاين</b><small>غرفة خاصة</small></button>
+            <button type="button" className="k-tile gold" onClick={() => askName('auto')}><span className="k-tile-ic">🌍</span><b>غرفة عامة</b><small>بنلاقي ناس</small></button>
+            <button type="button" className="k-tile" onClick={() => askName('priv')}><span className="k-tile-ic">🔑</span><b>غرفة بكود</b><small>كود من صاحبك</small></button>
             <button type="button" className="k-tile" onClick={() => askName('solo')}><span className="k-tile-ic">🤖</span><b>العب لوحدك</b><small>ضد الكمبيوتر</small></button>
             </div>
         </div>
@@ -1669,15 +1687,6 @@ function AppInner() {
             <p className="k-hint">نقاط حسابك: <b>{overRec.pts}</b> نقطة • مستوى {overRec.level} • {overRec.wins} فوز • {overRec.losses} خسارة</p>
             <div className="k-row"><button type="button" className="k-btn primary" onClick={() => { clearOver(); setOverRec(null); }}>تمام</button><button type="button" className="k-btn" onClick={() => { clearOver(); setOverRec(null); }}>الرئيسية</button></div>
         </div></div> : null}
-        {nameFor ? <div className="k-modalback" onClick={() => setNameFor(null)}>
-            <div className="k-modal k-privroom" dir="rtl" role="dialog" aria-label="اسم اللاعب" onClick={e => e.stopPropagation()}>
-                <h3>اكتب اسمك في اللعبة</h3>
-                <input className="k-input" value={name} maxLength={14} placeholder="مثلا: محمد" autoFocus onChange={e => setName(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter' && name.trim().length >= 2) { const k = nameFor; setName(name.trim()); setNameFor(null); goTile(k); } }} />
-                <button type="button" className="k-btn primary big" disabled={name.trim().length < 2} onClick={() => { const k = nameFor; setName(name.trim()); setNameFor(null); goTile(k); }}>يلا نلعب</button>
-                <button type="button" className="k-btn small" onClick={() => setNameFor(null)}>إغلاق</button>
-            </div>
-        </div> : null}
         {soloOpen ? <div className="k-modalback" onClick={() => setSoloOpen(false)}>
             <div className="k-modal k-privroom" dir="rtl" role="dialog" aria-label="العب لوحدك" onClick={e => e.stopPropagation()}>
                 <h3>العب لوحدك</h3>
@@ -1696,7 +1705,7 @@ function AppInner() {
                 <button type="button" className="k-btn small" onClick={() => setPrivOpen(false)}>إغلاق</button>
             </div>
         </div> : null}
-        {!nameFor && !soloOpen && !privOpen ? resumeCard : null}
+        {!soloOpen && !privOpen ? resumeCard : null}
     </>;
 }
 

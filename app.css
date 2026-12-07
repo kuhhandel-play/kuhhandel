@@ -3070,7 +3070,7 @@ html.kh-portrait .k-farm-home { display: none !important; }
 
 /* design-box scaler: above the 784x358 design size the whole UI is scaled up to fill the screen;
    at or below it nothing changes (the compact layout stays exactly as it is). */
-.k-scalebox { position: fixed; left: 50%; top: 50%; width: 784px; height: 358px; margin: -179px 0 0 -392px; transform: scale(var(--khz, 1)); transform-origin: 50% 50%; }
+.k-scalebox { position: fixed; left: 50%; top: 50%; width: 784px; height: 358px; margin: -179px 0 0 -392px; transform: translateY(var(--khty, 0px)) scale(var(--khz, 1)); transform-origin: 50% 50%; }
 .k-scalebox > *:not(button) { height: 100%; box-sizing: border-box; }
 .k-scalebox .k-app.kt { height: 100% !important; max-height: 100% !important; min-height: 0 !important; }
 
@@ -4304,3 +4304,22 @@ html.kh-portrait .k-farm-home { display: none !important; }
 :where(.k-scalebox) .k-lobby .k-panel.k-waitpanel { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 26px 20px; width: min(520px, 92%); margin: 0 auto; flex: 1 1 auto; box-sizing: border-box; }
 :where(.k-scalebox) .k-lobby .k-panel.k-waitpanel h3 { font-size: 20px; line-height: 1.35; }
 :where(.k-scalebox) .k-lobby .k-panel.k-waitpanel .k-hint { font-size: 13px; }
+
+/* these two hints carry a decision, so they stay on even where the layout drops ordinary hints:
+   the name screen says why its button is off, and the lobby says why «ابدأ اللعبة» is off */
+.k-namehint { margin: 0; color: #f4d78b; font-weight: 700; font-size: 14px; }
+.k-starthint { margin: 0; color: #f4d78b; font-weight: 700; font-size: 13px; }
+@media (orientation: landscape) and (max-height: 520px) {
+    .k-app .k-namehint { display: block !important; font-size: 11px; line-height: 1.3; }
+    .k-app .k-starthint { display: block !important; font-size: 11px; line-height: 1.3; }
+    .k-lobby .k-starthint { grid-column: 1 / -1; }
+}
+:where(.k-scalebox) .k-app .k-namehint { display: block !important; }
+:where(.k-scalebox) .k-app .k-starthint { display: block !important; }
+:where(.k-scalebox) .k-lobby .k-starthint { grid-column: 1 / -1; }
+
+/* the name screen is a small centred card, not a top-heavy panel */
+.k-namescreen { justify-content: center; }
+.k-namescreen .k-head { flex: 0 0 auto; }
+.k-namescreen .k-panel { width: min(560px, 100%); margin: 0 auto; }
+.k-namescreen .k-panel .k-input { font-size: 18px; }
