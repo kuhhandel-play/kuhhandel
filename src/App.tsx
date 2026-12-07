@@ -389,7 +389,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 <p className="k-hint">تقدر تزوّد السعر تاني، أو تقبل وتاخد الفلوس.</p>
                 <Timer id={key} secs={60} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
                 <div className="k-row wrap">
-                    {inPlay(s).map(st => <button key={st} type="button" className="k-btn k-bidbtn" aria-label={'زوّد ' + st + ' جنيه — يبقى ' + (ph.amt + st) + ' جنيه'} disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })} style={{ minHeight: 36, minWidth: 66, padding: '0 9px' }}><b style={{ fontSize: 18, lineHeight: 1.12 }}>+{st}</b><i style={{ fontSize: 11 }}>جنيه</i></button>)}
+                    {inPlay(s).map(st => <button key={st} type="button" className="k-btn k-bidbtn" aria-label={'زوّد ' + st + ' جنيه — يبقى ' + (ph.amt + st) + ' جنيه'} disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })} style={{ minHeight: 36, minWidth: 66, padding: '0 9px' }}><b style={{ fontSize: 18, lineHeight: 1.12 }}>+{st}</b><i style={{ fontSize: 11 }}>{ph.amt + st}</i></button>)}
                 </div>
                 <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'buyerAccept' })}>اقبل وخد {ph.amt} جنيه</button>
             </div>;
@@ -1861,6 +1861,7 @@ function mockState(n: number, v?: string): S {
     ];
     const players = names.map((name, i) => ({ name, human: i === 0, money: money[i], animals: animals[i] }));
     const phase: any = v === 'seller' ? { t: 'sellerChoice', animal: 4, seller: 0, buyer: 2, amt: 80, raises: 0 }
+        : v === 'buy' ? { t: 'buyerChoice', animal: 4, seller: 1, buyer: 0, amt: 80, raises: 0 }
         : v === 'sealed' ? { t: 'auction', animal: 4, seller: 1, order: [0, 2], i: 0, high: null, pass: 0, limits: {}, sealed: {}, mode: 'sealed' }
         : v === 'turn' ? { t: 'turn' }
         : v === 'over' ? { t: 'over' }
