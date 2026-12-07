@@ -4526,3 +4526,6 @@ html.kh-portrait .k-farm-home { display: none !important; }
 
 /* every raise label reads "+10", never "10+", whatever direction the panel sits in */
 .k-app .k-amtpick .k-amtbtn.k-amtnum, .k-amtpick .k-amtbtn.k-amtnum { direction: ltr !important; unicode-bidi: isolate !important; }
+
+/* the room screens keep their explanation at every size: a player who cannot get in needs to read why */
+.k-app.k-lobby .k-panel.k-waitpanel .k-hint { display: block !important; font-size: 13px !important; line-height: 1.55 !important; margin: 0 !important; max-width: 44ch; }

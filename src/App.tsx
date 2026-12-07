@@ -488,7 +488,7 @@ function LotCenter({ s }: { s: S }) {
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
 
-function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
+function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute, drive = true }: { s: S; meIdx: number; drive?: boolean; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
     const who = actor(s);
     const me = s.players[meIdx];
     const nP = s.players.length;
@@ -813,7 +813,7 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     useEffect(() => { if (sig === sigRef.current) return; sigRef.current = sig; idleAt.current = Date.now(); kicks.current = 0; }, [sig]);
     useEffect(() => { if (!hold) return; const t = setTimeout(() => setHold(false), 9000); return () => clearTimeout(t); }, [hold]);
     useEffect(() => {
-        if (who === null || who === 0 || hold) return;
+        if (who === null || who === meIdx || !drive || hold) return;
         const ms = s.phase.t === 'trade' ? 2600 : 1600;
         const t = setTimeout(() => { try { dispatch({ ...aiAct(s, who) }); } catch (e) { console.log('[watchdog] bot act threw', e); } }, ms);
         const iv = setInterval(() => {
@@ -946,6 +946,10 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const meSeat = roster.indexOf(pid);
     // a guest who just walked in: no table until the server's own snapshot and my seat in it, so no wrong money on screen
     const [seatLate, setSeatLate] = useState(false);
+    // the room finished or has no seat for this player: say it in plain words instead of hanging on a dead table
+    const [roomOver, setRoomOver] = useState(false);
+    const overRef = useRef(false);
+    const [noSeat, setNoSeat] = useState(false);
     useEffect(() => { if (meSeat >= 0) { setSeatLate(false); return; } const t = setTimeout(() => setSeatLate(true), 4000); return () => clearTimeout(t); }, [meSeat]);
     const [tblReady, setTblReady] = useState(false);
     useEffect(() => { if (!s || meSeat < 0) { setTblReady(false); return; } const t = setTimeout(() => setTblReady(true), 700); return () => clearTimeout(t); }, [!!s, meSeat]);
@@ -1078,12 +1082,17 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
             }
             if (role === 'host') {
                 if (typeof m.pid === 'string' && m.pid) markSeen(m.pid);
-                if (m.t === 'join' && !startedRef.current && typeof m.pid === 'string') {
-                    if (!lobbyRef.current.some(x => x.pid === m.pid) && lobbyRef.current.length < 5) {
-                        lobbyRef.current = [...lobbyRef.current, { pid: m.pid, name: String(m.name || 'لاعب').slice(0, 14) }];
-                        setLobby(lobbyRef.current);
+                if (m.t === 'join' && typeof m.pid === 'string') {
+                    if (!startedRef.current) {
+                        if (!lobbyRef.current.some(x => x.pid === m.pid) && lobbyRef.current.length < 5) {
+                            lobbyRef.current = [...lobbyRef.current, { pid: m.pid, name: String(m.name || 'لاعب').slice(0, 14) }];
+                            setLobby(lobbyRef.current);
+                        }
+                        publishLobby();
+                    } else {
+                        // the game is running: a player walking back to his seat gets the board, a stranger is told the room is taken
+                        rejoin(m.pid, String(m.name || 'لاعب').slice(0, 14));
                     }
-                    publishLobby();
                 } else if (m.t === 'act' && startedRef.current) {
                     const key = m.pid + ':' + m.cid;
                     if (seen.current.has(key)) return;
@@ -1093,20 +1102,22 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 } else if (m.t === 'here' && typeof m.pid === 'string') {
                     // heartbeat: the seat is alive (nothing else to do)
                 } else if (m.t === 'hello') {
-                    if (startedRef.current) pubRef.current?.(); else publishLobby();
+                    if (startedRef.current) { if (typeof m.pid === 'string') rejoin(m.pid, String(m.name || '')); else pubRef.current?.(); } else publishLobby();
                 } else if (m.t === 'leave' && typeof m.pid === 'string') {
                     if (!startedRef.current) {
                         const keep = lobbyRef.current.filter(x => x.pid !== m.pid);
                         if (keep.length !== lobbyRef.current.length) { lobbyRef.current = keep; setLobby(keep); publishLobby(); }
                     } else {
                         const seat = rosterRef.current.indexOf(m.pid);
-                        if (seat >= 0 && sRef.current && sRef.current.players[seat].human) botify(seat);
+                        if (seat >= 0 && sRef.current && sRef.current.players[seat].human) park(seat, sRef.current.players[seat].name + ' خرج من الغرفة، الكمبيوتر بيلعب بدله لحد ما يرجع.');
                     }
                 }
             } else {
+                if (m.t === 'over') { overRef.current = true; setRoomOver(true); clearOnline(); return; }
+                if (m.t === 'nosed') { setNoSeat(true); return; }
                 if (m.t === 'closed') { try { ((window as any).__khExit = (window as any).__khExit || []).push('closed|' + role + '|' + JSON.stringify(m).slice(0, 80)); } catch { /* ignore */ } clearOnline(); onExit0(); return; }
                 if (m.t === 'lobby' && Array.isArray(m.players)) { setLobby(m.players); lobbyRef.current = m.players; }
-                if (m.t === 'state' && typeof m.n === 'number' && (m.n > lastN.current || (m.personal && m.n >= lastN.current))) {
+                if (m.t === 'state' && !overRef.current && typeof m.n === 'number' && (m.n > lastN.current || (m.personal && m.n >= lastN.current))) {
                     lastN.current = m.n; lastStateAt.current = Date.now();
                     const st = unslim(m.s);
                     sRef.current = st; rosterRef.current = m.roster;
@@ -1209,6 +1220,46 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         setRoster(rosterRef.current);
         const nx = settle(c); sRef.current = nx; setS(nx); pubRef.current?.();
     };
+    // a player who walks away keeps his seat: the computer plays his hand until he comes back,
+    // and his pid stays in the roster so the same phone lands on the same seat again
+    const park = (seat: number, why = '') => {
+        const prev = sRef.current; if (!prev) return;
+        if (!prev.players[seat].human) return;
+        const c = JSON.parse(JSON.stringify(prev)) as S;
+        if (why) { c.log = [why, ...(c.log || [])].slice(0, 40); c.msg = why; }
+        c.players[seat].human = false;
+        const nx = settle(c); sRef.current = nx; setS(nx); pubRef.current?.();
+    };
+    // a running room answers a player walking back in: same pid, or the same name on a seat the computer holds.
+    // a seat a human is holding right now is never taken, and a finished room says so instead of handing out a dead table
+    const rejoin = (jp: string, jn: string) => {
+        const st = sRef.current;
+        if (!st) return;
+        if (st.phase.t === 'over') { overRef.current = true; void sendRetry(topic + ':' + jp, { t: 'over' }, 2); return; }
+        let seat = rosterRef.current.indexOf(jp);
+        if (seat < 0) {
+            const norm = (x: string) => String(x || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            const want = norm(jn);
+            // a seat the computer holds is free, and so is a seat whose player went quiet for two heartbeats
+            if (want) seat = st.players.findIndex((p, i) => {
+                if (norm(p.name) !== want) return false;
+                const rp = rosterRef.current[i];
+                if (rp === jp) return false;
+                return !p.human || (!!rp && Date.now() - (seenAt.current.get(rp) || 0) > 10000);
+            });
+        }
+        if (seat < 0) { void sendRetry(topic + ':' + jp, { t: 'nosed' }, 2); return; }
+        markSeen(jp);
+        if (rosterRef.current[seat] !== jp) { rosterRef.current = rosterRef.current.map((x, i) => (i === seat ? jp : x)); setRoster(rosterRef.current); }
+        const cur = sRef.current;
+        if (cur && !cur.players[seat].human) {
+            const c = JSON.parse(JSON.stringify(cur)) as S;
+            c.players[seat].human = true;
+            c.log = [c.players[seat].name + ' رجع لمقعده', ...(c.log || [])].slice(0, 40);
+            const nx = settle(c); sRef.current = nx; setS(nx);
+        }
+        pubRef.current?.();
+    };
     // host housekeeping: forget lobby entries that stopped checking in, and hand a silent seat to the computer
     useEffect(() => {
         if (role !== 'host') return;
@@ -1225,7 +1276,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
             if (w === null || !st.players[w].human) return;
             const rp = rosterRef.current[w];
             if (!rp || rp === pid) return;
-            if (now - (seenAt.current.get(rp) || 0) > 90000) botify(w, `${st.players[w].name} مبقاش موجود، الكمبيوتر بيلعب بدله.`);
+            if (now - (seenAt.current.get(rp) || 0) > 90000) park(w, `${st.players[w].name} مبقاش موجود، الكمبيوتر بيلعب بدله. لو رجع بنفس الاسم هيرجع لمقعده.`);
         }, 5000);
         return () => clearInterval(iv);
     }, [role]);
@@ -1387,18 +1438,25 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         {pending ? <span className="k-dim">بيتبعت...</span> : null}
     </div>;
 
+    if (roomOver) return <div className="k-app k-lobby" dir="rtl" lang="ar"><header className="k-head"><h1>غرفة أونلاين</h1></header>
+        <div className="k-panel k-waitpanel">
+            <h3>اللعبة دي خلصت</h3>
+            <p className="k-hint">الغرفة {code} خلصت والنتيجة اتسجلت، فمش هينفع ترجع لنفس الطاولة. تقدر تبدأ لعبة جديدة أو تدخل غرفة شغالة بكود تاني.</p>
+            <button type="button" className="k-btn primary big" onClick={onExit0}>ارجع للصفحة الرئيسية</button>
+        </div>
+    </div>;
     if (!s) {
         const total = lobby.length + (role === 'host' ? Math.min(bots, Math.max(0, 5 - lobby.length)) : 0);
         return <>
         <div className="k-app k-lobby" dir="rtl" lang="ar">
             <header className="k-head"><h1>غرفة أونلاين</h1></header>
             {statusBar}
-            {notFound ? <div className="k-panel">
+            {notFound ? <div className="k-panel k-waitpanel">
                 <h3>الغرفة دي مش موجودة</h3>
                 <p className="k-hint">الغرفة اللي كنت فيها خلصت أو صاحبها قفلها. اتأكد من الكود لو كتبته بنفسك، أو ارجع للرئيسية وابدأ غرفة جديدة.</p>
                 <button type="button" className="k-btn primary big" onClick={() => { setNotFound(false); retryConnect(); }}>جرّب تاني</button>
                 <button type="button" className="k-btn big" onClick={onExit}>ارجع للصفحة الرئيسية</button>
-            </div> : stuck ? <div className="k-panel">
+            </div> : stuck ? <div className="k-panel k-waitpanel">
                 <h3>مش لاقي اللعبة دي</h3>
                 <p className="k-hint">الغرفة قفلت أو صاحبها خرج من غير ما اللعبة تكمل. جرّب تاني، أو ارجع للصفحة الرئيسية وابدأ لعبة جديدة.</p>
                 <button type="button" className="k-btn primary big" onClick={retryConnect}>جرّب تاني</button>
@@ -1431,19 +1489,19 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     }
     if (meSeat < 0 || !tblReady) return <div className="k-app k-lobby k-waitapp" dir="rtl" lang="ar"><header className="k-head"><h1>غرفة أونلاين</h1></header>
         <div className="k-panel k-waitpanel">
-            {!(meSeat < 0 && seatLate) ? <div className="k-waitdots" aria-hidden="true"><i /><i /><i /></div> : null}
-            <h3>{meSeat < 0 && seatLate ? 'اللعبة بدأت من غير ما تدخل' : 'بندخل الطاولة…'}</h3>
-            <p className="k-hint">{meSeat < 0 && seatLate ? 'مقدرناش نلاقي مكانك في الطاولة.' : 'بنستنى أول تحديث من السيرفر قبل ما نعرض أي أرقام.'}</p>
-            {meSeat < 0 && seatLate && onFail ? <button type="button" className="k-btn primary" onClick={onFail}>دوّر على غرفة تانية</button> : null}
+            {!(meSeat < 0 && (seatLate || noSeat)) ? <div className="k-waitdots" aria-hidden="true"><i /><i /><i /></div> : null}
+            <h3>{meSeat < 0 && (seatLate || noSeat) ? 'اللعبة بدأت من غير ما تدخل' : 'بندخل الطاولة…'}</h3>
+            <p className="k-hint">{meSeat < 0 && (seatLate || noSeat) ? 'مقدرناش نلاقي مقعدك في الطاولة دي. لو كنت لاعب فيها، اكتب نفس الاسم اللي لعبت بيه بالظبط وارجع بنفس الكود.' : 'بنستنى أول تحديث من السيرفر قبل ما نعرض أي أرقام.'}</p>
+            {meSeat < 0 && (seatLate || noSeat) && onFail ? <button type="button" className="k-btn primary" onClick={onFail}>دوّر على غرفة تانية</button> : null}
             <button type="button" className="k-btn" onClick={onExit}>رجوع</button>
         </div></div>;
     const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
     const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
     return <>
-    <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { setChatOn(v => !v); setUnread(0); chatOpen.current = true; }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
+    <Game s={s} meIdx={meSeat} drive={role === 'host'} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { setChatOn(v => !v); setUnread(0); chatOpen.current = true; }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
         {away.length ? <details className="k-rules"><summary>لو حد فصل أو وقّف اللعبة</summary>
             <div className="k-col">{away.map(({ p, i }) => <button type="button" key={i} className="k-btn small" onClick={() => botify(i)}>خلّي الكمبيوتر يلعب بدل {p.name}</button>)}</div></details> : null}
-        <button type="button" className="k-btn small" onClick={onExit}>خروج من الغرفة</button>
+        <button type="button" className="k-btn small" onClick={leaveRoom}>خروج من الغرفة</button>
     </>} />
     <ChatPanel open={chatOn} onOpen={() => { setChatOn(true); setUnread(0); chatOpen.current = true; }}
         onClose={() => { setChatOn(false); chatOpen.current = false; }} msgs={msgs} me={pid}
