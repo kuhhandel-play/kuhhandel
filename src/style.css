@@ -4458,3 +4458,19 @@ html.kh-portrait .k-farm-home { display: none !important; }
 
 /* the lot card lies flat on the felt: the 3d tilt inflated its box past the rail, and the card itself keeps its size */
 .k-app.kt .kt-felt .k-auc .k-lotcard, .k-app.kt .kt-felt .k-lotcard { transform: none !important; animation: none !important; }
+
+/* the table takes the space around it (tighter row gaps, no inset of its own) and the card lies at a gentler
+   tilt, so its drawn edge stays inside the gold rail with the same margin above and below */
+.k-app.kt { row-gap: 2px !important; }
+.k-scalebox .k-app.kt .kt-table .kt-felt.kt-felt,
+.k-app.kt .kt-table .kt-felt.kt-felt { top: 0 !important; bottom: 0 !important; }
+.k-scalebox .k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard,
+.k-app.kt .kt-table .kt-felt .k-auc .k-lotcard.k-lotcard,
+.k-scalebox .k-app.kt .kt-table .kt-felt .k-lotcard.k-lotcard,
+.k-app.kt .kt-table .kt-felt .k-lotcard.k-lotcard {
+    transform: perspective(700px) rotateX(8deg) rotateY(-6deg) !important;
+    animation: none !important;
+}
+
+/* without the floating buttons there is no reason to keep their 44px strip reserved: that space belongs to the table */
+.k-app.kt:not(.has-fabs) { padding-bottom: 4px !important; }
