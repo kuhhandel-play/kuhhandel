@@ -4523,3 +4523,6 @@ html.kh-portrait .k-farm-home { display: none !important; }
     font-size: 9.5px; font-weight: 900; line-height: 1; padding: 2px 5px; border-radius: 7px; white-space: nowrap;
     background: #d8543f; color: #fff8e6; box-shadow: 0 1px 3px rgba(0,0,0,.45); pointer-events: none;
 }
+
+/* every raise label reads "+10", never "10+", whatever direction the panel sits in */
+.k-app .k-amtpick .k-amtbtn.k-amtnum, .k-amtpick .k-amtbtn.k-amtnum { direction: ltr !important; unicode-bidi: isolate !important; }

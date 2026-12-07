@@ -233,7 +233,7 @@ function Picker({ money, onSubmit, onCancel, submitLabel, hint, extra }: { money
         {hint ? <p className={"k-hint" + (submitLabel === "ابعت هندلتي" ? " k-bidhint" : "")}>{hint}</p> : null}
         <div className="k-amtrow">
             <span className="k-amtval"><b>{amt}</b> جنيه</span>
-            {steps.map(v => <button key={v} type="button" className="k-btn k-amtbtn" disabled={amt + v > have} onClick={() => setAmt(Math.min(have, amt + v))}>+{v}</button>)}
+            {steps.map(v => <button key={v} type="button" className="k-btn k-amtbtn k-amtnum" disabled={amt + v > have} onClick={() => setAmt(Math.min(have, amt + v))}>+{v}</button>)}
             <button type="button" className="k-btn k-amtbtn" disabled={amt <= 0} onClick={() => setAmt(0)}>صفر</button>
         </div>
         <div className="k-row">
@@ -1862,6 +1862,7 @@ function mockState(n: number, v?: string): S {
     const players = names.map((name, i) => ({ name, human: i === 0, money: money[i], animals: animals[i] }));
     const phase: any = v === 'seller' ? { t: 'sellerChoice', animal: 4, seller: 0, buyer: 2, amt: 80, raises: 0 }
         : v === 'buy' ? { t: 'buyerChoice', animal: 4, seller: 1, buyer: 0, amt: 80, raises: 0 }
+        : v === 'trade' ? { t: 'trade', animal: 4, c: 2, d: 0, qty: 1, offer: [10, 10], round: 1, stage: 'defend' }
         : v === 'sealed' ? { t: 'auction', animal: 4, seller: 1, order: [0, 2], i: 0, high: null, pass: 0, limits: {}, sealed: {}, mode: 'sealed' }
         : v === 'turn' ? { t: 'turn' }
         : v === 'over' ? { t: 'over' }
