@@ -233,6 +233,7 @@ function Picker({ money, onSubmit, onCancel, submitLabel, hint, extra }: { money
         {hint ? <p className={"k-hint" + (submitLabel === "ابعت هندلتي" ? " k-bidhint" : "")}>{hint}</p> : null}
         <div className="k-amtrow">
             <span className="k-amtval"><b>{amt}</b> جنيه</span>
+            {have <= 0 ? <span className="k-amtval k-amtnone">مفيش فلوس في إيدك دلوقتي، فأقل عرض هو صفر</span> : null}
             {steps.map(v => <button key={v} type="button" className="k-btn k-amtbtn k-amtnum" disabled={amt + v > have} onClick={() => setAmt(Math.min(have, amt + v))}>+{v}</button>)}
             <button type="button" className="k-btn k-amtbtn" disabled={amt <= 0} onClick={() => setAmt(0)}>صفر</button>
         </div>
@@ -488,7 +489,7 @@ function LotCenter({ s }: { s: S }) {
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
 
-function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute, drive = true }: { s: S; meIdx: number; drive?: boolean; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
+function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
     const who = actor(s);
     const me = s.players[meIdx];
     const nP = s.players.length;
@@ -813,7 +814,7 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     useEffect(() => { if (sig === sigRef.current) return; sigRef.current = sig; idleAt.current = Date.now(); kicks.current = 0; }, [sig]);
     useEffect(() => { if (!hold) return; const t = setTimeout(() => setHold(false), 9000); return () => clearTimeout(t); }, [hold]);
     useEffect(() => {
-        if (who === null || who === meIdx || !drive || hold) return;
+        if (who === null || who === 0 || hold) return;
         const ms = s.phase.t === 'trade' ? 2600 : 1600;
         const t = setTimeout(() => { try { dispatch({ ...aiAct(s, who) }); } catch (e) { console.log('[watchdog] bot act threw', e); } }, ms);
         const iv = setInterval(() => {
@@ -1056,8 +1057,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 if (!st) return;
                 const n = ++nRef.current;
                 const roster = rosterRef.current;
-                void post(topic, { t: 'state', n, roster, s: slim(st) });
                 roster.forEach((p, seat) => { if (p && p !== pid && st.players[seat] && st.players[seat].human) void post(topic + ':' + p, { t: 'state', n, roster, personal: true, s: slim(st, seat) }); });
+                void post(topic, { t: 'state', n, roster, s: slim(st) });
             }) as any;
         }
         const onMsg = (m: any, ev?: any) => {
@@ -1117,6 +1118,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 if (m.t === 'nosed') { setNoSeat(true); return; }
                 if (m.t === 'closed') { try { ((window as any).__khExit = (window as any).__khExit || []).push('closed|' + role + '|' + JSON.stringify(m).slice(0, 80)); } catch { /* ignore */ } clearOnline(); onExit0(); return; }
                 if (m.t === 'lobby' && Array.isArray(m.players)) { setLobby(m.players); lobbyRef.current = m.players; }
+                if (m.t === 'state' && !m.personal && rosterRef.current.indexOf(pid) >= 0) return;
                 if (m.t === 'state' && !overRef.current && typeof m.n === 'number' && (m.n > lastN.current || (m.personal && m.n >= lastN.current))) {
                     lastN.current = m.n; lastStateAt.current = Date.now();
                     const st = unslim(m.s);
@@ -1498,7 +1500,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
     const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
     return <>
-    <Game s={s} meIdx={meSeat} drive={role === 'host'} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { setChatOn(v => !v); setUnread(0); chatOpen.current = true; }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
+    <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { setChatOn(v => !v); setUnread(0); chatOpen.current = true; }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
         {away.length ? <details className="k-rules"><summary>لو حد فصل أو وقّف اللعبة</summary>
             <div className="k-col">{away.map(({ p, i }) => <button type="button" key={i} className="k-btn small" onClick={() => botify(i)}>خلّي الكمبيوتر يلعب بدل {p.name}</button>)}</div></details> : null}
         <button type="button" className="k-btn small" onClick={leaveRoom}>خروج من الغرفة</button>
