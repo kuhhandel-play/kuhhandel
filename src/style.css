@@ -591,10 +591,12 @@ body { background: #06301f; font-family: 'Cairo', "Segoe UI", system-ui, -apple-
 @media (orientation: landscape) and (max-height: 520px) { .kt-status { padding: 4px 10px; } .kt-status small { font-size: 11px; } .kt-status b { font-size: 16px; } }
 .k-taphint { font-size: 15px; font-weight: 800; color: #ffe9a8; background: rgba(244,215,139,.12); border: 1px solid rgba(244,215,139,.35); border-radius: 12px; padding: 8px 10px; text-align: center; }
 .kt-tap { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 800; color: #2b1f05; background: linear-gradient(180deg, #f6dc8e, #dcae42); border: 1px solid #fff3c4; border-radius: 999px; padding: 3px 12px; z-index: 3; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
-.kt-felt { position: absolute; inset: 22px 76px 8px 76px; border-radius: 46% / 50%; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at 50% 42%, #23a06c 0%, #137a4b 55%, #0b5233 100%);
+.kt-felt { position: absolute; inset: 24px 90px 8px 90px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    background:
+        radial-gradient(ellipse at 50% 46%, rgba(255,255,255,.10), rgba(0,0,0,0) 62%),
+        linear-gradient(180deg, #1d8f5f 0%, #137a4b 58%, #0b5233 100%);
     border: 6px solid #7a4f1f; box-shadow: 0 0 0 3px #e8c46a, inset 0 0 26px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.45); }
-.kt-felt::after { content: ''; position: absolute; inset: 8px; border-radius: 46% / 50%; border: 1px dashed rgba(244, 215, 139, .4); pointer-events: none; }
+.kt-felt::after { content: ''; position: absolute; inset: 8px; border-radius: 12px; border: 1px dashed rgba(244, 215, 139, .4); pointer-events: none; }
 .kt-felt .k-lotcard { width: 118px; height: 156px; margin: 0; z-index: 1; }
 .kt-felt .k-lotcard .k-pic { width: 94px; height: 94px; }
 .kt-felt .k-lotcard b { font-size: 16px; }
@@ -4334,3 +4336,125 @@ html.kh-portrait .k-farm-home { display: none !important; }
 
 /* the scale box stays in the tree at every size; flat is the same as not being there, so a resize never remounts the app */
 .k-scalebox-flat { display: contents; }
+
+/* the strip a player reads while bidding is the money and the top bid: those two get the size, the bid buttons
+   get a thumb-sized height, and the seller and the card count stay as small context next to them */
+.k-app.kt .kt-bidpanel .k-bidinfo { gap: 5px !important; align-items: stretch !important; }
+.k-app.kt .kt-bidpanel .k-bi { display: inline-flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 0 !important; padding: 2px 12px !important; border-radius: 12px !important; background: rgba(0, 0, 0, .34) !important; border: 1px solid rgba(232, 196, 106, .3) !important; }
+.k-app.kt .kt-bidpanel .k-bi s { font-size: 10px !important; opacity: .8 !important; }
+.k-app.kt .kt-bidpanel .k-bi b { font-size: 15px !important; }
+.k-app.kt .kt-bidpanel .k-bi.money, .k-app.kt .kt-bidpanel .k-bi.lead { background: linear-gradient(180deg, rgba(246, 220, 142, .26), rgba(220, 174, 66, .12)) !important; border-color: rgba(232, 196, 106, .8) !important; }
+.k-app.kt .kt-bidpanel .k-bi.money b { font-size: 19px !important; color: #ffe9a8 !important; }
+.k-app.kt .kt-bidpanel .k-bi.lead b { font-size: 19px !important; color: #fff !important; }
+.k-app.kt .kt-bidpanel .k-bi.state b { font-size: 13px !important; }
+.k-app.kt .kt-bidpanel .k-bi.sub { background: rgba(0, 0, 0, .18) !important; border-color: rgba(232, 196, 106, .16) !important; padding: 1px 9px !important; }
+.k-app.kt .kt-bidpanel .k-bi.sub s { font-size: 9px !important; opacity: .65 !important; }
+.k-app.kt .kt-bidpanel .k-bi.sub b { font-size: 12px !important; opacity: .85 !important; }
+.k-app.kt .kt-bidpanel .k-bidbtn { min-height: 40px !important; min-width: 68px !important; padding: 0 10px !important; border-radius: 12px !important; }
+.k-app.kt .kt-bidpanel .k-bidbtn b { font-size: 19px !important; }
+.k-app.kt .kt-bidpanel .k-bidbtn i { font-size: 10px !important; }
+.k-app.kt .kt-bidpanel .k-passbtn { min-height: 40px !important; font-size: 13px !important; padding: 0 12px !important; border-radius: 12px !important; }
+.k-app.kt .kt-bidpanel .k-bidlab { font-size: 12px !important; }
+.k-app.kt .kt-bidpanel .k-timer-n { font-size: 15px !important; min-width: 46px !important; }
+.k-app.kt .kt-bidpanel .k-timer-bar { height: 8px !important; }
+
+/* reactions: equal squares in one evenly spaced row, not a line of strips */
+.k-app.kt .k-reactrow { justify-content: space-evenly !important; gap: 5px !important; padding: 4px 6px !important; border-radius: 14px !important; }
+.k-app.kt .k-reactrow button { flex: 0 0 auto !important; width: 38px !important; height: 38px !important; min-height: 38px !important; border-radius: 10px !important; background: rgba(255, 255, 255, .07) !important; border: 1px solid rgba(232, 196, 106, .28) !important; font-size: 21px !important; }
+
+/* the rest of the bottom band grows with them */
+.k-app.kt .kt-me { padding: 7px 9px !important; }
+.k-app.kt .kt-me .kt-menm b { font-size: 15px !important; }
+.k-app.kt .kt-down .k-btn { min-height: 34px !important; font-size: 13px !important; padding: 0 14px !important; }
+.k-app.kt .kt-down .k-log summary, .k-app.kt .kt-down .k-rules summary { min-height: 34px !important; font-size: 13px !important; }
+
+@media (orientation: landscape) and (max-height: 420px) {
+    .k-app.kt .kt-bidpanel .k-bi { padding: 1px 9px !important; }
+    .k-app.kt .kt-bidpanel .k-bi b { font-size: 13px !important; }
+    .k-app.kt .kt-bidpanel .k-bi.money b, .k-app.kt .kt-bidpanel .k-bi.lead b { font-size: 16px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn { min-height: 34px !important; min-width: 58px !important; }
+    .k-app.kt .kt-bidpanel .k-bidbtn b { font-size: 16px !important; }
+    .k-app.kt .kt-bidpanel .k-passbtn { min-height: 34px !important; font-size: 12px !important; }
+    .k-app.kt .k-reactrow button { width: 32px !important; height: 32px !important; min-height: 32px !important; font-size: 18px !important; }
+    .k-app.kt .kt-down .k-btn { min-height: 30px !important; font-size: 12px !important; padding: 0 11px !important; }
+    .k-app.kt .kt-down .k-log summary, .k-app.kt .kt-down .k-rules summary { min-height: 30px !important; font-size: 12px !important; }
+}
+
+/* the table itself: one clear rectangle in the middle of the screen, wood rail and a gold edge so it reads as a
+   table and not as the background, the lot card sitting dead centre at exactly the size it already had */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) {
+    .k-app.kt .kt-table .kt-felt.kt-felt {
+        width: calc(100% - 380px) !important;
+        height: calc(100% - 14px) !important;
+        top: 50% !important; bottom: auto !important; left: 50% !important; right: auto !important;
+        margin: 0 !important;
+        transform: translate(-50%, -50%) !important;
+        border-radius: 16px !important;
+        border: 6px solid #6b4318 !important;
+        background:
+            radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, .14), rgba(0, 0, 0, 0) 58%),
+            linear-gradient(180deg, #1b8f60 0%, #0f6a42 62%, #093d26 100%) !important;
+        box-shadow: 0 0 0 3px #e8c46a, inset 0 0 40px rgba(0, 0, 0, .5), 0 10px 24px rgba(0, 0, 0, .5) !important;
+        padding: 0 !important;
+    }
+    .k-app.kt .kt-table .kt-felt.kt-felt::after { border-radius: 10px !important; inset: 6px !important; border-color: rgba(244, 215, 139, .5) !important; }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 420px) {
+    .k-app.kt .kt-table .kt-felt.kt-felt { width: calc(100% - 230px) !important; border-width: 5px !important; }
+}
+
+/* FINAL: the table is one clear rectangle between the seats with the lot card dead centre at its existing size,
+   and the bid strip is read at a glance: money and top bid big, buttons thumb height */
+.k-scalebox .k-app.kt .kt-table .kt-felt.kt-felt,
+.k-app.kt .kt-table .kt-felt.kt-felt {
+    top: 6px !important; bottom: 6px !important; left: 50% !important; right: auto !important;
+    width: calc(100% - 300px) !important; height: auto !important;
+    margin: 0 !important;
+    transform: translateX(-50%) !important;
+    border-radius: 16px !important;
+    border: 6px solid #6b4318 !important;
+    background:
+        radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, .13), rgba(0, 0, 0, 0) 60%),
+        linear-gradient(180deg, #1b8f60 0%, #0f6a42 62%, #093d26 100%) !important;
+    box-shadow: 0 0 0 3px #e8c46a, inset 0 0 40px rgba(0, 0, 0, .5), 0 10px 24px rgba(0, 0, 0, .5) !important;
+    padding: 0 !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+}
+.k-scalebox .k-app.kt .kt-table .kt-felt.kt-felt::after,
+.k-app.kt .kt-table .kt-felt.kt-felt::after { border-radius: 10px !important; inset: 6px !important; border-color: rgba(244, 215, 139, .5) !important; }
+.k-scalebox .k-app.kt .kt-table.n3 .kt-felt.kt-felt,
+.k-scalebox .k-app.kt .kt-table.n4 .kt-felt.kt-felt,
+.k-app.kt .kt-table.n3 .kt-felt.kt-felt,
+.k-app.kt .kt-table.n4 .kt-felt.kt-felt { top: 92px !important; }
+
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi { padding: 2px 12px !important; border-radius: 12px !important; background: rgba(0, 0, 0, .36) !important; border: 1px solid rgba(232, 196, 106, .32) !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi s { font-size: 11px !important; opacity: .85 !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi b { font-size: 15px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.money, .k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.lead { background: linear-gradient(180deg, rgba(246, 220, 142, .28), rgba(220, 174, 66, .12)) !important; border-color: rgba(232, 196, 106, .85) !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.money b, .k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.lead b { font-size: 20px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.money b { color: #ffe9a8 !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.state b { font-size: 14px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.sub { background: rgba(0, 0, 0, .2) !important; border-color: rgba(232, 196, 106, .16) !important; padding: 1px 9px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.sub s { font-size: 10px !important; opacity: .7 !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bi.k-bi.k-bi.sub b { font-size: 12px !important; opacity: .85 !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bidbtn.k-bidbtn.k-bidbtn { min-height: 42px !important; min-width: 76px !important; padding: 0 10px !important; border-radius: 12px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bidbtn.k-bidbtn.k-bidbtn b { font-size: 20px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bidbtn.k-bidbtn.k-bidbtn i { font-size: 11px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-passbtn.k-passbtn.k-passbtn { min-height: 42px !important; font-size: 14px !important; padding: 0 13px !important; border-radius: 12px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bidlab.k-bidlab.k-bidlab { font-size: 13px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-timer-n.k-timer-n.k-timer-n { font-size: 16px !important; min-width: 48px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-timer-bar.k-timer-bar.k-timer-bar { height: 9px !important; }
+
+/* keep the table tall enough for the card: the bottom band gives back the pixels the bid strip took */
+.k-app.kt .k-reactrow button { width: 34px !important; height: 34px !important; min-height: 34px !important; font-size: 19px !important; }
+.k-app.kt .kt-down .k-btn { min-height: 30px !important; font-size: 12px !important; }
+.k-app.kt .kt-down .k-log summary, .k-app.kt .kt-down .k-rules summary { min-height: 30px !important; font-size: 12px !important; }
+
+/* the table keeps its full height even with a bid on it: the card must never cross the rail */
+.k-scalebox .k-app.kt .kt-table.has-bid .kt-felt.kt-felt,
+.k-app.kt .kt-table.has-bid .kt-felt.kt-felt { bottom: 6px !important; top: 6px !important; height: auto !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bidbtn.k-bidbtn.k-bidbtn { min-height: 36px !important; min-width: 66px !important; }
+.k-app.kt .kt-act .k-bidpanel .k-bidbtn.k-bidbtn.k-bidbtn b { font-size: 18px !important; }
+
+/* the lot card lies flat on the felt: the 3d tilt inflated its box past the rail, and the card itself keeps its size */
+.k-app.kt .kt-felt .k-auc .k-lotcard, .k-app.kt .kt-felt .k-lotcard { transform: none !important; animation: none !important; }

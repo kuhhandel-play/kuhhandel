@@ -329,17 +329,17 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         const myState = ph.seller === meIdx ? 'انت اللي بتبيع' : canBid ? (mine ? 'دورك تهندل' : 'تقدر تهندل') : 'بتتفرج';
         return <div className="k-panel k-bidpanel">
             <div className="k-bidinfo">
-                <span className="k-bi"><s>البايع</s><b>{s.players[ph.seller].name}</b></span>
-                <span className="k-bi"><s>أعلى هندلة</s><b>{ph.high ? h + ' جنيه' : 'لسه محدش'}</b></span>
-                <span className="k-bi"><s>فلوسك</s><b>{myMoney} جنيه</b></span>
-                <span className="k-bi"><s>كروتك</s><b>{myCards}</b></span>
-                <span className="k-bi"><s>حالتك</s><b>{myState}</b></span>
+                <span className="k-bi money"><s>فلوسك</s><b>{myMoney} جنيه</b></span>
+                <span className="k-bi lead"><s>أعلى هندلة</s><b>{ph.high ? h + ' جنيه' : 'لسه محدش'}</b></span>
+                <span className="k-bi state"><s>حالتك</s><b>{myState}</b></span>
+                <span className="k-bi sub"><s>كروتك</s><b>{myCards}</b></span>
+                <span className="k-bi sub"><s>البايع</s><b>{s.players[ph.seller].name}</b></span>
             </div>
             {canBid ? <>
                 {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
                 <div className="k-row wrap k-bidbtns">
                     <span className="k-bidlab">هندل بـ</span>
-                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'زوّد ' + inc + ' جنيه — يبقى ' + (h + inc) + ' جنيه'} disabled={meExposed && h + inc > myMoney} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>+{inc}</b><i>جنيه</i></button>)}
+                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'زوّد ' + inc + ' جنيه — يبقى ' + (h + inc) + ' جنيه'} disabled={meExposed && h + inc > myMoney} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })} style={{ minHeight: 36, minWidth: 66, padding: '0 9px' }}><b style={{ fontSize: 18, lineHeight: 1.12 }}>+{inc}</b><i style={{ fontSize: 11 }}>جنيه</i></button>)}
                     {mine ? <button type="button" className="k-btn warn k-passbtn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
                 </div>
                 {meExposed ? <p className="k-hint">فلوسك مكشوفة للكل، فمش هتقدر تهندل بأكتر من اللي معاك المرة دي.</p> : h + 10 > myMoney ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
@@ -388,7 +388,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 <p className="k-hint">تقدر تزوّد السعر تاني، أو تقبل وتاخد الفلوس.</p>
                 <Timer id={key} secs={60} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
                 <div className="k-row wrap">
-                    {inPlay(s).map(st => <button key={st} type="button" className="k-btn k-bidbtn" aria-label={'زوّد ' + st + ' جنيه — يبقى ' + (ph.amt + st) + ' جنيه'} disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}><b>+{st}</b><i>جنيه</i></button>)}
+                    {inPlay(s).map(st => <button key={st} type="button" className="k-btn k-bidbtn" aria-label={'زوّد ' + st + ' جنيه — يبقى ' + (ph.amt + st) + ' جنيه'} disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })} style={{ minHeight: 36, minWidth: 66, padding: '0 9px' }}><b style={{ fontSize: 18, lineHeight: 1.12 }}>+{st}</b><i style={{ fontSize: 11 }}>جنيه</i></button>)}
                 </div>
                 <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'buyerAccept' })}>اقبل وخد {ph.amt} جنيه</button>
             </div>;
