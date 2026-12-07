@@ -4324,12 +4324,8 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-namescreen .k-panel { width: min(560px, 100%); margin: 0 auto; }
 .k-namescreen .k-panel .k-input { font-size: 18px; }
 
-/* the build stamp on the home: any screenshot then says which build is actually on the screen */
-.k-build { display: inline-block; margin-right: 7px; font: 700 10.5px system-ui, sans-serif; color: #e8c46a; opacity: .82; letter-spacing: .2px; vertical-align: 1px; }
 
-/* diagnostic build only: a red bar that prints any JS error, and what really sits over the home tiles */
-.k-diag-t { position: fixed; left: 4px; bottom: 4px; z-index: 100000; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(232,196,106,.6); background: rgba(6,48,31,.85); color: #e8c46a; font-size: 13px; line-height: 1; padding: 0; cursor: pointer; opacity: .55; }
-.k-diag-t:active { opacity: 1; }
+/* a red bar that prints any JS error instead of letting it look like a dead button */
 .k-diag { position: fixed; left: 0; right: 0; top: 0; z-index: 100001; background: rgba(148,18,18,.97); color: #fff; font: 12px/1.45 system-ui, sans-serif; padding: 6px 8px 8px; max-height: 64vh; overflow: auto; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
 .k-diag-h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .k-diag-h b { flex: 1; font-size: 12.5px; }

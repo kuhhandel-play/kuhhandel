@@ -339,7 +339,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
                 <div className="k-row wrap k-bidbtns">
                     <span className="k-bidlab">هندل بـ</span>
-                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'هندل ' + (h + inc) + ' جنيه'} disabled={meExposed && h + inc > myMoney} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>{h + inc}</b><i>جنيه</i></button>)}
+                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'زوّد ' + inc + ' جنيه — يبقى ' + (h + inc) + ' جنيه'} disabled={meExposed && h + inc > myMoney} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })}><b>+{inc}</b><i>جنيه</i></button>)}
                     {mine ? <button type="button" className="k-btn warn k-passbtn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
                 </div>
                 {meExposed ? <p className="k-hint">فلوسك مكشوفة للكل، فمش هتقدر تهندل بأكتر من اللي معاك المرة دي.</p> : h + 10 > myMoney ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}
@@ -388,7 +388,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 <p className="k-hint">تقدر تزوّد السعر تاني، أو تقبل وتاخد الفلوس.</p>
                 <Timer id={key} secs={60} label="وقتك ترد، ولو خلص هتقبل وتاخد الفلوس" onExpire={() => { if (stillOpen('buyerChoice', key)) dispatch({ type: 'buyerAccept' }); }} />
                 <div className="k-row wrap">
-                    {inPlay(s).map(st => <button key={st} type="button" className="k-btn k-bidbtn" disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}><b>{ph.amt + st}</b><i>زوّد {st}</i></button>)}
+                    {inPlay(s).map(st => <button key={st} type="button" className="k-btn k-bidbtn" aria-label={'زوّد ' + st + ' جنيه — يبقى ' + (ph.amt + st) + ' جنيه'} disabled={!canRaise || myMoney < ph.amt + st} onClick={() => dispatch({ type: 'buyerRaise', amt: ph.amt + st })}><b>+{st}</b><i>جنيه</i></button>)}
                 </div>
                 <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'buyerAccept' })}>اقبل وخد {ph.amt} جنيه</button>
             </div>;
@@ -1694,7 +1694,7 @@ function AppInner() {
             <div className="k-fan">
                 {[0, 4, 9, 8, 3].map(a => <span key={a} className="k-herocard"><Pic a={a} /><b>{ANIMALS[a].n}</b><s className="k-val">{ANIMALS[a].v}</s></span>)}
             </div>
-            <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين<span className="k-build" dir="ltr">v{String((window as any).__KH_V || "?")}</span></p>
+            <p className="k-tagline">لعبة كوتشينة الحيوانات • من 3 لـ 5 لاعبين</p>
             <RulesBtn />
         </div>
             </div>
