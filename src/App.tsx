@@ -211,7 +211,8 @@ function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
 }
 
 // raise steps = the real notes that exist in the game right now: 10 and 50 from the start, then 100, 200, 500 as each donkey pays them out
-function inPlay(s: S): number[] { return [10, 50, ...DONKEY_PAY.slice(1, Math.min(s.donkeys, 4))].filter((v, i, a) => a.indexOf(v) === i); }
+// the three small raises are always on the table, whatever the donkeys did; the big ones open up as donkeys are revealed
+function inPlay(s: S): number[] { return [10, 50, 100, ...DONKEY_PAY.slice(2, Math.min(s.donkeys, 4))].filter((v, i, a) => a.indexOf(v) === i); }
 
 function Note({ v, n, big }: { v: number; n?: number; big?: boolean }) {
     return <span className={'k-note n' + v + (big ? ' big' : '')}>{v}<i>جنيه</i>{n && n > 1 ? <b>×{n}</b> : null}</span>;
@@ -339,7 +340,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 {mine ? <Timer id={'bid-' + ph.i + '-' + h + '-' + ph.pass} secs={120} label="وقتك للهندلة (120 ثانية)، ولو خلص هتعدّي لوحدك" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i + '-' + h + '-' + ph.pass)) dispatch({ type: 'pass' }); }} /> : null}
                 <div className="k-row wrap k-bidbtns">
                     <span className="k-bidlab">هندل بـ</span>
-                    {inPlay(s).map(inc => <button type="button" key={inc} className="k-btn k-bidbtn" aria-label={'زوّد ' + inc + ' جنيه — يبقى ' + (h + inc) + ' جنيه'} disabled={meExposed && h + inc > myMoney} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })} style={{ minHeight: 36, minWidth: 66, padding: '0 9px' }}><b style={{ fontSize: 18, lineHeight: 1.12 }}>+{inc}</b><i style={{ fontSize: 11 }}>جنيه</i></button>)}
+                    {inPlay(s).map(inc => <button type="button" key={inc} aria-label={'زوّد ' + inc + ' جنيه — يبقى ' + (h + inc) + ' جنيه'} disabled={meExposed && h + inc > myMoney} onClick={() => dispatch({ type: 'bid', amt: h + inc, by: meIdx })} style={{ minHeight: 36, minWidth: 66, padding: '0 9px' }} className={'k-btn k-bidbtn' + (h + inc > myMoney && !meExposed ? ' is-bluff' : '')}><b style={{ fontSize: 18, lineHeight: 1.12 }}>+{inc}</b><i style={{ fontSize: 11 }}>{h + inc}</i>{h + inc > myMoney && !meExposed ? <s className="k-bluff">بلوف</s> : null}</button>)}
                     {mine ? <button type="button" className="k-btn warn k-passbtn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button> : null}
                 </div>
                 {meExposed ? <p className="k-hint">فلوسك مكشوفة للكل، فمش هتقدر تهندل بأكتر من اللي معاك المرة دي.</p> : h + 10 > myMoney ? <p className="k-hint">هندل بأكتر من فلوسك بلوف: لو البايع باعلك، البيع ما يتمش وفلوسك تتكشف للكل دورين.</p> : null}

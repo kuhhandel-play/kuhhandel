@@ -4515,3 +4515,11 @@ html.kh-portrait .k-farm-home { display: none !important; }
 /* reactions: one hugging block of squares at the screen's left edge, lined up under the bid buttons */
 .k-app.kt .kt-me .kt-moneylow { justify-content: flex-end !important; }
 .k-app.kt .kt-me .k-reactrow { flex: 0 0 auto !important; width: max-content !important; max-width: 100% !important; justify-content: flex-end !important; }
+
+/* a raise that goes past the money in hand is a bluff, not a disabled button: it stays playable and says so */
+.k-app.kt .k-bidpanel .k-bidbtn.is-bluff, .k-bidbtn.is-bluff { position: relative !important; }
+.k-app.kt .k-bidpanel .k-bidbtn.is-bluff .k-bluff, .k-bidbtn.is-bluff .k-bluff {
+    position: absolute; top: -7px; left: 50%; transform: translateX(-50%); font-style: normal; text-decoration: none;
+    font-size: 9.5px; font-weight: 900; line-height: 1; padding: 2px 5px; border-radius: 7px; white-space: nowrap;
+    background: #d8543f; color: #fff8e6; box-shadow: 0 1px 3px rgba(0,0,0,.45); pointer-events: none;
+}
