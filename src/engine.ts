@@ -169,12 +169,8 @@ function startAuction(s: S) {
     const order = all;
     const limits: Record<number, number> = {};
     order.forEach(p => {
-        const pl = s.players[p];
-        if (pl.human) return;
-        let base = ANIMALS[card].v * (0.45 + rnd() * 0.6);
-        if (pl.animals[card] >= 2) base *= 1.7;
-        base = Math.max(base, 10 + rnd() * 30);
-        limits[p] = Math.round(Math.min(base, sum(pl.money) * 0.85) / 10) * 10;
+        if (s.players[p].human) return;
+        limits[p] = botCap(s, p, card);
     });
     s.sold[seller]++;
     s.phase = { t: 'auction', animal: card, seller, order, i: 0, high: null, pass: 0, limits, sealed: {}, mode };
@@ -190,12 +186,8 @@ function reAuction(s: S, card: number, seller: number) {
     const mode: 'open' | 'sealed' = s.sold.every(x => x >= SEALED_AFTER) ? 'sealed' : 'open';
     const limits: Record<number, number> = {};
     order.forEach(p => {
-        const pl = s.players[p];
-        if (pl.human) return;
-        let base = ANIMALS[card].v * (0.45 + rnd() * 0.6);
-        if (pl.animals[card] >= 2) base *= 1.7;
-        base = Math.max(base, 10 + rnd() * 30);
-        limits[p] = Math.round(Math.min(base, sum(pl.money) * 0.85) / 10) * 10;
+        if (s.players[p].human) return;
+        limits[p] = botCap(s, p, card);
     });
     // the exposed player cannot bluff again in this auction: everyone knows his money now
     const noOver = s.bluff ? [s.bluff.p] : [];
@@ -437,6 +429,22 @@ function chooseCards(money: number[], target: number, bluff: boolean): number[] 
     return out;
 }
 
+// what one more card of this animal is worth to this bot right now: how much it needs it, how close it
+// is to a quartet, whether taking it blocks an opponent, and how much of its money it may risk on it.
+// the fourth card is the one that pays, so it is allowed almost everything; a first card is bought cheap.
+function botCap(s: S, p: number, card: number): number {
+    const pl = s.players[p];
+    const mt = sum(pl.money);
+    const held = pl.animals[card];
+    const v = ANIMALS[card].v;
+    const need = [0.6, 0.9, 1.5, 2.6][Math.min(held, 3)];
+    const deny = s.players.some((o, i) => i !== p && o.animals[card] >= 3) ? 0.8 : 0;
+    const late = 1 - s.deck.length / 40;
+    const worth = v * (need + deny) * (1 + 0.25 * late);
+    const share = [0.5, 0.6, 0.8, 1.0][Math.min(held, 3)];
+    return Math.max(10, Math.round(Math.min(worth, mt * share) / 10) * 10);
+}
+
 export function aiAct(s: S, p: number): Action {
     const pl = s.players[p];
     const ph = s.phase;
@@ -456,41 +464,36 @@ export function aiAct(s: S, p: number): Action {
         return { type: 'auction' };
     }
     if (ph.t === 'auction') {
-        const limit = ph.limits[p] ?? 0;
+        const cap = ph.limits[p] ?? 0;
+        const v = ANIMALS[ph.animal].v;
         if (ph.mode === 'sealed') {
-            const bid = Math.floor(Math.min(limit * (0.75 + rnd() * 0.25), mt) / 10) * 10;
+            const bid = Math.min(Math.round((cap * 0.9) / 10) * 10, Math.floor(mt / 10) * 10);
             return bid >= 10 ? { type: 'bid', amt: bid } : { type: 'pass' };
         }
         const h = ph.high ? ph.high.amt : 0;
-        if (limit >= h + 10 && mt >= h + 10) {
-            let bid = h + 10 * (1 + Math.floor(rnd() * 3));
-            if (!ph.high) bid = 10 * (1 + Math.floor(rnd() * 4));
-            bid = Math.min(bid, limit, Math.floor(mt / 10) * 10);
-            if (bid > h) return { type: 'bid', amt: bid };
-        }
-        return { type: 'pass' };
+        // name a real price on the first word, one decisive raise up to the cap after that, then stay out
+        const want = h === 0 ? Math.max(10, Math.round(Math.min(cap, v * 0.5) / 10) * 10) : cap;
+        return want > h && want <= mt ? { type: 'bid', amt: want } : { type: 'pass' };
     }
     if (ph.t === 'sellerChoice') {
-        const v = ANIMALS[ph.animal].v * ph.qty;
-        const want = pl.animals[ph.animal] >= 2 ? 1.6 : 0.9;
-        return mt >= ph.amt && ph.amt <= v * want ? { type: 'sellerBuy' } : { type: 'sellerTake' };
+        // match the top bid and keep the card when it is worth the bot's cap, otherwise take the money
+        const cap = botCap(s, p, ph.animal);
+        return mt >= ph.amt && ph.amt <= cap ? { type: 'sellerBuy' } : { type: 'sellerTake' };
     }
     if (ph.t === 'buyerChoice') {
-        const v = ANIMALS[ph.animal].v;
-        if (mt >= ph.amt + 10 && ph.amt + 10 <= v * 0.9 && rnd() < 0.5) {
-            const amt = Math.min(Math.floor(mt / 10) * 10, ph.amt + 10 * (1 + Math.floor(rnd() * 3)));
-            if (amt > ph.amt) return { type: 'buyerRaise', amt };
-        }
-        return { type: 'buyerAccept' };
+        const cap = botCap(s, p, ph.animal);
+        const want = Math.min(cap, ph.amt + 30);
+        return want > ph.amt && mt >= want ? { type: 'buyerRaise', amt: want } : { type: 'buyerAccept' };
     }
     if (ph.t === 'trade') {
-        const v = ANIMALS[ph.animal].v;
+        const v = ANIMALS[ph.animal].v * ph.qty;
         const desire = pl.animals[ph.animal] >= 2;
-        if (mt === 0 || (!desire && rnd() < 0.3)) return { type: 'accept' };
-        const guess = ph.offer.length * 45 * (0.7 + rnd() * 0.6);
-        let target = Math.max(10, guess * (desire ? 1.4 : 1.1));
-        target = Math.min(target, mt * 0.75);
-        return { type: 'counter', offer: chooseCards(pl.money, Math.round(target / 10) * 10, true) };
+        // only the number of notes in the hidden offer is public, never the amount: take the money only
+        // when the note count says the offer is worth a real share of the animals at stake
+        if (mt < 40 || (!desire && ph.offer.length * 60 >= v * 0.6)) return { type: 'accept' };
+        const target = Math.round(Math.min(v * (desire ? 1.5 : 1.0), mt * 0.6) / 10) * 10;
+        const off = chooseCards(pl.money, target, true);
+        return sum(off) > 0 ? { type: 'counter', offer: off } : { type: 'accept' };
     }
     return { type: 'pass' };
 }
