@@ -210,6 +210,19 @@ function Badges({ animals, big }: { animals: number[]; big?: boolean }) {
     ))}</span>;
 }
 
+// my hand on the me row: own class names so the compact-table overrides never touch it
+function MyHand({ animals }: { animals: number[] }) {
+    const items = animals.map((n, a) => ({ n, a })).filter(x => x.n > 0);
+    if (!items.length) return null;
+    return <span className="kt-hand">{items.map(({ n, a }) => (
+        <span key={a} className="kt-hc" title={ANIMALS[a].n}>
+            <img className="kt-hc-pic" src={IMGS[a]} alt={ANIMALS[a].n} draggable={false} />
+            <s className="kt-hc-val">{ANIMALS[a].v}</s>
+            {n > 1 ? <i>×{n}</i> : null}
+        </span>
+    ))}</span>;
+}
+
 // raise steps = the real notes that exist in the game right now: 10 and 50 from the start, then 100, 200, 500 as each donkey pays them out
 // the three small raises are always on the table, whatever the donkeys did; the big ones open up as donkeys are revealed
 function inPlay(s: S): number[] { return [10, 50, 100, ...DONKEY_PAY.slice(2, Math.min(s.donkeys, 4))].filter((v, i, a) => a.indexOf(v) === i); }
@@ -666,7 +679,8 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 {opps.map(({ p, i }, idx) => { const bl0 = (s as any).bluff; const eye0 = !!(bl0 && bl0.p === i && Date.now() < bl0.until); return <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '') + (eye0 ? ' is-blown' : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
-                    <div className="kt-smeta">{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === i && Date.now() < bl.until); return eye ? '👁 💵 ' + sum(p.money) + ' جنيه' : '' })()}{online && !p.human ? ' • 🤖' : ''}</div>
+                    <div className="kt-smeta">{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === i && Date.now() < bl.until); return eye ? '👁 💵 ' + sum(p.money) + ' جنيه' : '' })()}{online && !p.human ? (p.animals.some(n => n > 0) ? ' • 🤖' : '🤖') : ''}</div>
+                    <div className="kt-count"><b>{p.animals.reduce((x, y) => x + y, 0)}</b> كارت</div>
                     <Badges animals={p.animals} />
                 </div> })}
             </div> : null}
@@ -688,8 +702,9 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-mecard">
                     <div className="kt-menm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === meIdx && Date.now() < bl.until) || (((s.phase as any).noOver || []) as number[]).includes(meIdx); return eye ? <span className="kt-eye" title="فلوسك مكشوفة للكل">👁 {sum(me.money)}</span> : null })()}</div>
-                    <Badges animals={me.animals} big />
+                    <MyHand animals={me.animals} />
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b> جنيه</span>
+                    <span className="kt-mecount">معاك <b>{me.animals.reduce((x, y) => x + y, 0)}</b> كارت</span>
                 </div>
                 <div className="kt-moneylow">
                     <Chips money={me.money} />
