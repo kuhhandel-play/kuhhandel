@@ -4310,3 +4310,10 @@ html.kh-portrait .k-farm-home { display: none !important; }
 }
 .k-app.kt .kt-felt .k-lotcard .k-e { font-size: 16px !important; }
 .k-app.kt .kt-felt .k-lotcard .k-qty { grid-area: 1 / 1 / 2 / 2 !important; justify-self: end !important; align-self: start !important; }
+
+/* time is up: say it, and keep the note readable */
+.k-timer.is-out .k-timer-n, .k-timer.is-out small { color: #b3261e !important; font-weight: 700 !important; }
+.k-timer.is-out .k-timer-bar i { background: #b3261e !important; }
+.k-panel .k-picknote { color: #7a4b00; font-weight: 700; }
+/* the "time is up" note must actually be seen in the table panel */
+.k-app.kt .kt-act .k-hint.k-picknote { display: inline-block !important; background: #fff4d6 !important; color: #7a4b00 !important; border: 1px solid #d9ab45 !important; border-radius: 999px !important; font-weight: 700 !important; font-size: 11px !important; line-height: 16px !important; padding: 0 9px !important; margin: 0 10px 0 0 !important; white-space: nowrap !important; }

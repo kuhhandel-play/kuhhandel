@@ -276,15 +276,16 @@ function Timer({ id, secs, label, onExpire }: { id: string; secs: number; label:
         }, 250);
         return () => clearInterval(iv);
     }, [id, secs]);
-    return <div className={'k-timer' + (left <= 5 ? ' is-low' : '')} role="timer" aria-label={label}>
+    return <div className={'k-timer' + (left <= 5 ? ' is-low' : '') + (left === 0 ? ' is-out' : '')} role="timer" aria-label={label}>
         <span className="k-timer-n">⏱ {left}</span>
         <span className="k-timer-bar"><i style={{ width: (left / secs) * 100 + '%' }} /></span>
-        <small>{label}</small>
+        <small>{left === 0 ? 'الوقت خلص' : label}</small>
     </div>;
 }
 
 function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => void; meIdx: number; online: boolean }) {
     const [picking, setPicking] = useState<{ d: number; animal: number } | null>(null);
+    const [pickNote, setPickNote] = useState('');
     const [counter, setCounter] = useState(false);
     const ph = s.phase;
     const me = s.players[meIdx];
@@ -300,7 +301,23 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         if (p.t !== kind || actor(c) !== meIdx) return false;
         return kind === 'auction' ? (p.mode === 'sealed' ? 'bid-' + p.i : 'bid-' + p.i + '-' + (p.high ? p.high.amt : 0) + '-' + p.pass) === key : (kind === 'buyerChoice' ? 'buy-' : 'sell-') + p.animal + '-' + p.amt + '-' + (p.raises || 0) === key;
     };
-    useEffect(() => { setPicking(null); setCounter(false); }, [s.phase.t, s.turn, who, (s.phase as any).stage, (s.phase as any).round]);
+    // time ran out: send the empty offer, retry once if the board did not move, and never leave the panel hanging.
+    // a lost relay message or a pending action must not freeze the turn.
+    const expirePick = () => {
+        const p = picking;
+        if (!p) return;
+        const send = () => {
+            if (stillOpen('turn', 'pick-' + latest.current.turn)) dispatch({ type: 'challenge', d: p.d, animal: p.animal, offer: [] });
+        };
+        send();
+        setTimeout(send, 1300);
+        setTimeout(() => {
+            if (!stillOpen('turn', 'pick-' + latest.current.turn)) return;
+            setPicking(null);
+            setPickNote('الوقت خلص، والعرض الفاضي ماتبعتش. دورك لسه معاك، اختار تاني.');
+        }, 3400);
+    };
+    useEffect(() => { setPicking(null); setPickNote(''); setCounter(false); }, [s.phase.t, s.turn, who, (s.phase as any).stage, (s.phase as any).round]);
 
     if (ph.t === 'over') {
         const sc = scores(s);
@@ -316,7 +333,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
             const A = ANIMALS[picking.animal];
             return <div className="k-panel">
                 <h3>تحدّي {s.players[picking.d].name} على {A.e} {A.n}</h3>
-                <Timer id={'pick-' + s.turn + '-' + picking.d + '-' + picking.animal} secs={60} label="عندك 60 ثانية تحط عرضك، ولو خلصت هيتبعت عرض فاضي" onExpire={() => { if (stillOpen('turn', 'pick-' + latest.current.turn)) dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer: [] }); }} />
+                <Timer id={'pick-' + s.turn + '-' + picking.d + '-' + picking.animal} secs={60} label="عندك 60 ثانية تحط عرضك، ولو خلصت هيتبعت عرض فاضي" onExpire={expirePick} />
                 <Picker money={me.money} submitLabel="ابعت العرض" onCancel={() => setPicking(null)}
                     hint="اختار فلوس بتحطها مخفية. ممكن تلف بأوراق الصفر أو من غير ورق خالص (خدعة)."
                     onSubmit={offer => dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer })} />
@@ -324,13 +341,14 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         }
         return <div className={'k-panel' + (trades.length ? '' : ' is-bare')}>
             <h3>دورك. اختار:</h3>
+            {pickNote ? <p className="k-hint k-picknote">{pickNote}</p> : null}
             {s.deck.length ? null : <p className="k-hint">مفيش كروت باقية في السوق.</p>}
             {trades.length ? <><p className="k-hint">أو كوهاندل مع لاعب عنده نفس الحيوان:</p>
                 <div className="k-col k-tgt-col">{Array.from(new Set(trades.map(t => t.animal))).map(an => { const owners = trades.filter(t => t.animal === an); return <div key={an} className="k-tradegrp">
                     <span className="k-tc-pic"><Pic a={an} /><s className="k-val">{ANIMALS[an].v}</s></span>
                     <div className="k-col"><b>{ANIMALS[an].n}{owners[0].qty > 1 ? ' (الاتنين)' : ''}</b>
                         <small className="k-hint">{owners.length > 1 ? 'اختار تتحدى مين:' : 'تتحدى:'}</small>
-                        <div className="k-row wrap">{owners.map(t => <button type="button" key={t.d} className="k-btn small" onClick={() => setPicking({ d: t.d, animal: t.animal })}>{av(t.d)} {s.players[t.d].name}{t.qty > 1 ? ' ×2' : ''} <span className="k-tgt-an">{ANIMALS[t.animal].e} {ANIMALS[t.animal].n}</span></button>)}</div></div>
+                        <div className="k-row wrap">{owners.map(t => <button type="button" key={t.d} className="k-btn small" onClick={() => { setPickNote(''); setPicking({ d: t.d, animal: t.animal }); }}>{av(t.d)} {s.players[t.d].name}{t.qty > 1 ? ' ×2' : ''} <span className="k-tgt-an">{ANIMALS[t.animal].e} {ANIMALS[t.animal].n}</span></button>)}</div></div>
                 </div>; })}</div></> : <p className="k-hint">{s.sold.every(x => x >= 3) ? 'مفيش كوهاندل متاح دلوقتي، محدش عنده نفس حيواناتك.' : 'الكوهاندل بيفتح لما كل لاعب يبيع 3 حيوانات على الأقل.'}</p>}
         </div>;
     }
