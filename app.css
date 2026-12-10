@@ -4317,3 +4317,5 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-panel .k-picknote { color: #7a4b00; font-weight: 700; }
 /* the "time is up" note must actually be seen in the table panel */
 .k-app.kt .kt-act .k-hint.k-picknote { display: inline-block !important; background: #fff4d6 !important; color: #7a4b00 !important; border: 1px solid #d9ab45 !important; border-radius: 999px !important; font-weight: 700 !important; font-size: 11px !important; line-height: 16px !important; padding: 0 9px !important; margin: 0 10px 0 0 !important; white-space: nowrap !important; }
+/* the result screen outranks everything else on the page */
+.k-app .k-result, .k-result { z-index: 9999 !important; }

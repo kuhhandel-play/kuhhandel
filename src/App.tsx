@@ -573,10 +573,15 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         };
         const tops = rows.map(rowTop).filter(t => t > 30 && isFinite(t));
         const limit = (tops.length ? Math.min.apply(null, tops) : window.innerHeight * 0.6) - 8;
+        // the sheet starts under the room header (never over the exit button or the counters) and gets a
+        // readable height: a 48px strip with a 764px log was useless.
         const exit = pick('.k-exit');
-        const top = Math.max(8, (exit ? exit.getBoundingClientRect().bottom : 8) + 8);
-        const h = limit - top;
-        setLogBox(h >= 48 ? { top, maxHeight: h } : { top: Math.max(8, limit - 48), maxHeight: 48 });
+        const head = pick('.k-head');
+        const headBottom = Math.max(exit ? exit.getBoundingClientRect().bottom : 0, head ? head.getBoundingClientRect().bottom : 0);
+        const top = Math.max(6, Math.round(headBottom) + 6);
+        const room = window.innerHeight - top - 10;
+        const maxHeight = Math.max(180, Math.min(room, Math.round(window.innerHeight * 0.8)));
+        setLogBox({ top, maxHeight });
         setLogOpen(true);
     };
     useEffect(() => { if (who === meIdx) sideRef.current?.scrollIntoView({ block: 'nearest' }); }, [who, meIdx, s.phase]);
@@ -730,7 +735,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 </div>
                 <div className="kt-moneylow">
                     <Chips money={me.money} />
-                    {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
+                    {onReact && !overResult ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
                 </div>
             </div>
             <div className="k-down kt-down">
@@ -753,7 +758,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 <section className={'k-me' + (who === meIdx ? ' is-turn' : '')}>
                     <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{s.turn === meIdx ? <em>دورك</em> : null}</div>
                     <Badges animals={me.animals} big />
-                    {onReact ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
+                    {onReact && !overResult ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
                     <div className="k-money k-mine"><span>فلوسك: <b>{sum(me.money)}</b> جنيه</span><Chips money={me.money} /></div>
                 </section>
             </div>
@@ -764,7 +769,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
         </>}
         </div>
-        {(onChat || onVoice) ? <div className={'k-dock' + (callOn ? ' has-call' : '')}>
+        {!overResult && (onChat || onVoice) ? <div className={'k-dock' + (callOn ? ' has-call' : '')}>
             <div className="k-dock-money"><span>فلوسك: <b>{sum(me.money)}</b> جنيه</span><Chips money={me.money} /></div>
             {onChat ? <button type="button" className="k-chatfab" aria-label="افتح الشات" title="الشات" onClick={onChat}><ChatIcon />{unreadChat ? <b>{unreadChat}</b> : null}</button> : null}
             {onVoice ? <button type="button" className={'k-voicefab' + (voiceRec === 'rec' || callOn ? ' is-rec' : '')} aria-label={voiceRec === 'rec' ? 'وقف التسجيل وابعت' : callOn ? 'اقفل المكالمة الصوتية' : 'مكالمة صوت مباشرة مع اللاعبين'} title={callOn ? 'اقفل المكالمة' : 'مكالمة صوت مباشرة'} disabled={voiceRec === 'sending'} onClick={onVoice}>{voiceRec === 'rec' ? `⏹ ${voiceSecs || 0}` : voiceRec === 'sending' ? '…' : <><PhoneIcon />{callOn && callPeers ? <b>{callPeers}</b> : null}</>}</button> : null}
