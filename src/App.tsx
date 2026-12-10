@@ -582,6 +582,10 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
     useEffect(() => { if (who === meIdx) sideRef.current?.scrollIntoView({ block: 'nearest' }); }, [who, meIdx, s.phase]);
     useEffect(() => { const t = setTimeout(() => say('welcome'), 600); return () => clearTimeout(t); }, []);
     const [toast, setToast] = useState<{ k: number; st: string; txt: string; win: boolean } | null>(null);
+    // one panel only at the end: the result panel owns the screen, so the act panel, the log sheet and
+    // the duel reveal step aside instead of drawing over each other.
+    const overResult = !!(result && s.phase.t === 'over');
+    useEffect(() => { if (s.phase.t === 'over') { setLogOpen(false); setRv(null); } }, [s.phase.t]);
     useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t); }, [toast]);
     useEffect(() => {
         const p = prev.current;
@@ -715,7 +719,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <b>الفايز: {s.players[la.winner].name} دفع {la.paidW}</b>
                     <b>{la.loser < 0 ? 'محدش دفع حاجة' : 'الخاسر: ' + s.players[la.loser].name + ' دفع ' + la.paidL + (la.paidW > 0 ? ' واستلم ' + la.paidW : '')}</b>
                 </div>; })()}
-            <div className="kt-act"><Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></div>
+            <div className="kt-act">{overResult ? null : <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />}</div>
             </div>
             <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-mecard">
@@ -745,7 +749,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </section>
             <div className="k-side" ref={sideRef}>
                 <p className="k-msg" role="status">{s.msg}</p>
-                <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />
+                {overResult ? null : <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />}
                 <section className={'k-me' + (who === meIdx ? ' is-turn' : '')}>
                     <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{s.turn === meIdx ? <em>دورك</em> : null}</div>
                     <Badges animals={me.animals} big />
