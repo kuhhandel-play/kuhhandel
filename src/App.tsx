@@ -522,6 +522,7 @@ function LotCenter({ s }: { s: S }) {
 
 function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute, onAskLeave }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; onAskLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
     const who = actor(s);
+    const turnSeat = s.phase.t === 'over' ? null : s.turn;
     const me = s.players[meIdx];
     const nP = s.players.length;
     const roleOf = (i: number): { t: string; c: string } | null => {
@@ -704,7 +705,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 </div>
                     {s.phase.t === 'turn' && s.deck.length > 0 ? <div className={'kt-status' + (s.turn === meIdx ? ' is-tap' : '')} role="status" onClick={s.turn === meIdx ? () => dispatch({ type: 'auction' }) : undefined}><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على ' + s.players[s.turn].name}</small><b>{s.turn === meIdx ? 'دوس على الكارت عشان تبيع' : 'بيكشف كارت'}</b></div> : null}
                 {opps.map(({ p, i }, idx) => { const bl0 = (s as any).bluff; const eye0 = !!(bl0 && bl0.p === i && Date.now() < bl0.until); return <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '') + (eye0 ? ' is-blown' : '')}>
-                    <div className="kt-snm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && s.turn === i ? <em>دوره</em> : null}</div>
+                    <div className="kt-snm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && turnSeat === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
                     <div className="kt-smeta">{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === i && Date.now() < bl.until); return eye ? '👁 💵 ' + sum(p.money) + ' جنيه' : '' })()}{online && !p.human ? (p.animals.some(n => n > 0) ? ' • 🤖' : '🤖') : ''}</div>
                     <div className="kt-count"><b>{p.animals.reduce((x, y) => x + y, 0)}</b> كارت</div>
@@ -728,7 +729,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </div>
             <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-mecard">
-                    <div className="kt-menm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : s.turn === meIdx ? <em>دورك</em> : null}{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === meIdx && Date.now() < bl.until) || (((s.phase as any).noOver || []) as number[]).includes(meIdx); return eye ? <span className="kt-eye" title="فلوسك مكشوفة للكل">👁 {sum(me.money)}</span> : null })()}</div>
+                    <div className="kt-menm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{me.name}</b>{roleOf(meIdx) ? <em className={'kt-role r-' + roleOf(meIdx)!.c}>{roleOf(meIdx)!.t}</em> : turnSeat === meIdx ? <em>دورك</em> : null}{(() => { const bl = (s as any).bluff; const eye = !!(bl && bl.p === meIdx && Date.now() < bl.until) || (((s.phase as any).noOver || []) as number[]).includes(meIdx); return eye ? <span className="kt-eye" title="فلوسك مكشوفة للكل">👁 {sum(me.money)}</span> : null })()}</div>
                     <MyHand animals={me.animals} />
                     <span className="kt-money">فلوسك: <b>{sum(me.money)}</b> جنيه</span>
                     <span className="kt-mecount">معاك <b>{me.animals.reduce((x, y) => x + y, 0)}</b> كارت</span>
@@ -747,7 +748,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <section className={'k-table n' + opps.length}>
                 <div className="k-felt"><LotCenter s={s} /></div>
                 {opps.map(({ p, i }, idx) => <div key={i} className={'k-opp k-seat seat' + opps.length + '-' + idx + (who === i ? ' is-turn' : '')}>
-                    <div className="k-name"><span className="k-av">{av(i)}</span>{p.name}{s.turn === i ? <em>دوره</em> : null}</div>
+                    <div className="k-name"><span className="k-av">{av(i)}</span>{p.name}{turnSeat === i ? <em>دوره</em> : null}</div>
                     <div className="k-dim">{online && !p.human ? 'كمبيوتر' : ''}</div>
                     <Badges animals={p.animals} />
                 </div>)}
@@ -756,7 +757,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                 <p className="k-msg" role="status">{s.msg}</p>
                 {overResult ? null : <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />}
                 <section className={'k-me' + (who === meIdx ? ' is-turn' : '')}>
-                    <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{s.turn === meIdx ? <em>دورك</em> : null}</div>
+                    <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{turnSeat === meIdx ? <em>دورك</em> : null}</div>
                     <Badges animals={me.animals} big />
                     {onReact && !overResult ? <div className="k-reactrow" role="group" aria-label="إيموشن">{REACTS.map(e => <button key={e} type="button" aria-label={'ابعت ' + e} onClick={() => onReact(e)}>{e}</button>)}</div> : null}
                     <div className="k-money k-mine"><span>فلوسك: <b>{sum(me.money)}</b> جنيه</span><Chips money={me.money} /></div>
