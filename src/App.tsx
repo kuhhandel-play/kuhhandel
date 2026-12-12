@@ -520,7 +520,7 @@ function LotCenter({ s }: { s: S }) {
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
 
-function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
+function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute, onAskLeave }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; onAskLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
     const who = actor(s);
     const me = s.players[meIdx];
     const nP = s.players.length;
@@ -657,7 +657,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
         <div className="k-scroll">
         <header className="k-head">
             <div className="k-head-right">
-                {onLeave ? <button type="button" className="k-exit k-exitgame" aria-label="خروج من اللعبة" onClick={() => { if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕</button> : null}
+                {onLeave ? <button type="button" className="k-exit k-exitgame" aria-label="خروج من اللعبة" onClick={() => { if (onAskLeave) { onAskLeave(); return; } if (window.confirm('تخرج من اللعبة وترجع للصفحة الرئيسية؟ مش هتكمل دورك.')) onLeave(); }}>✕</button> : null}
             </div>
             <h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1>
             <div className="k-meta"><span>الكروت الباقية: <b>{s.deck.length}</b></span><span>حمير اتكشفت: <b>{s.donkeys}/4</b></span><span className="k-lv">⭐ مستوى <b>{levelOf(prog.pts)}</b> • {prog.pts} نقطة</span>
@@ -1325,6 +1325,9 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         return () => clearInterval(iv);
     }, [role]);
 
+    // every way out of the room asks first: the ✕ in the header, the end-screen button and the bottom bar
+    const [leaveAsk, setLeaveAsk] = useState(false);
+    const askLeave = () => setLeaveAsk(true);
     const leaveRoom = () => {
         try { ((window as any).__khExit = (window as any).__khExit || []).push('leaveRoom|' + String((new Error().stack || '').split('\n').slice(1, 4).join(' <'))); } catch { /* ignore */ }
         clearOnline();
@@ -1432,7 +1435,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         } catch { /* ignore */ }
     }, [s]);
     const dispatch = (a: any) => {
-        if (a.type === 'reset') return onExit();
+        if (a.type === 'reset') return askLeave();
         const meSeat = roster.indexOf(pid);
         if (role === 'host') return apply(meSeat, a);
         if (pending) return;
@@ -1542,11 +1545,18 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const away = role === 'host' ? s.players.map((p, i) => ({ p, i })).filter(x => x.p.human && x.i !== meSeat) : [];
     const chatOthers = roster.map((p, i) => ({ pid: p, name: s.players[i] ? s.players[i].name : 'لاعب' })).filter(x => x.pid && x.pid !== pid);
     return <>
-    <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { setChatOn(v => !v); setUnread(0); chatOpen.current = true; }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
+    <Game s={s} meIdx={meSeat} dispatch={dispatch} online onLeave={leaveRoom} onAskLeave={askLeave} top={statusBar} reacts={bubs} onReact={sendReact} unreadChat={unread} onChat={() => { setChatOn(v => !v); setUnread(0); chatOpen.current = true; }} onVoice={() => { void toggleCall(); }} voiceRec={rec} voiceSecs={recSecs} callOn={live} callPeers={livePeers} callMuted={liveMuted} onCallMute={toggleMute} bottom={<>
         {away.length ? <details className="k-rules"><summary>لو حد فصل أو وقّف اللعبة</summary>
             <div className="k-col">{away.map(({ p, i }) => <button type="button" key={i} className="k-btn small" onClick={() => botify(i)}>خلّي الكمبيوتر يلعب بدل {p.name}</button>)}</div></details> : null}
-        <button type="button" className="k-btn small" onClick={leaveRoom}>خروج من الغرفة</button>
+        <button type="button" className="k-btn small" onClick={askLeave}>خروج من الغرفة</button>
     </>} />
+    {leaveAsk ? <div className="k-modalback" role="dialog" aria-modal="true" aria-label="تأكيد الخروج">
+        <div className="k-modal k-leavemodal" dir="rtl">
+            <h3>متأكد إنك عايز تخرج؟</h3>
+            <p>الجولة هتتقفل عليك، ومش هتقدر ترجع لنفس الغرفة.</p>
+            <div className="k-row"><button type="button" className="k-btn primary" onClick={() => { setLeaveAsk(false); leaveRoom(); }}>متأكد، اخرج</button><button type="button" className="k-btn" onClick={() => setLeaveAsk(false)}>إلغاء</button></div>
+        </div>
+    </div> : null}
     <ChatPanel open={chatOn} onOpen={() => { setChatOn(true); setUnread(0); chatOpen.current = true; }}
         onClose={() => { setChatOn(false); chatOpen.current = false; }} msgs={msgs} me={pid}
         onText={sendText} onVoice={() => (rec === 'rec' ? stopRec() : void startRec())} rec={rec} secs={recSecs} note={chatNote}
