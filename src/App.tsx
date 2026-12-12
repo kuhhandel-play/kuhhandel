@@ -1553,7 +1553,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     {leaveAsk ? <div className="k-modalback" role="dialog" aria-modal="true" aria-label="تأكيد الخروج">
         <div className="k-modal k-leavemodal" dir="rtl">
             <h3>متأكد إنك عايز تخرج؟</h3>
-            <p>الجولة هتتقفل عليك، ومش هتقدر ترجع لنفس الغرفة.</p>
+            <p>{role === 'host' ? 'إنت صاحب الغرفة، فلو خرجت الجولة هتتقفل على كل اللي فيها ومش هتقدر ترجع لنفس الغرفة.' : 'هتخرج من الجولة، وتقدر ترجع بنفس الكود واسمك طالما الغرفة لسه مفتوحة.'}</p>
             <div className="k-row"><button type="button" className="k-btn primary" onClick={() => { setLeaveAsk(false); leaveRoom(); }}>متأكد، اخرج</button><button type="button" className="k-btn" onClick={() => setLeaveAsk(false)}>إلغاء</button></div>
         </div>
     </div> : null}
