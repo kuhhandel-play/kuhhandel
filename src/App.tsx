@@ -1008,6 +1008,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     const lastN = useRef(0);
     const lastStateAt = useRef(Date.now());
     const cid = useRef(0);
+    // one id per page session, so a reload cannot make the host read new moves as repeats of the old ones
+    const sess = useRef(Math.random().toString(36).slice(2, 10)).current;
     const pubRef = useRef<null | (() => void)>(null);
     const pubLobbyRef = useRef<null | (() => void)>(null);
     // last time each player was heard from: a seat whose phone is gone must never freeze the table
@@ -1140,7 +1142,9 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                         rejoin(m.pid, String(m.name || 'لاعب').slice(0, 14));
                     }
                 } else if (m.t === 'act' && startedRef.current) {
-                    const key = m.pid + ':' + m.cid;
+                    // the cid counts up inside one page session, so the session has to be part of the key:
+                    // a player who reloads starts again from cid 1 and his next moves must not be taken for repeats
+                    const key = m.pid + ':' + (typeof m.sess === 'string' ? m.sess : '') + ':' + m.cid;
                     if (seen.current.has(key)) return;
                     seen.current.add(key);
                     const seat = rosterRef.current.indexOf(m.pid);
@@ -1437,14 +1441,28 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
             localStorage.setItem(OKEY, JSON.stringify(role === 'host' ? { ...base, s: sRef.current, roster: rosterRef.current, n: nRef.current } : base));
         } catch { /* ignore */ }
     }, [s]);
+    const phaseSig = () => {
+        const c = sRef.current;
+        if (!c) return '';
+        const p: any = c.phase;
+        return [p.t, c.turn, p.stage, p.round, p.c, p.d, p.animal, p.i, p.mode].join('|');
+    };
     const dispatch = (a: any) => {
         if (a.type === 'reset') return askLeave();
         const meSeat = roster.indexOf(pid);
         if (role === 'host') return apply(meSeat, a);
         if (pending) return;
         setPending(true);
-        cid.current++;
-        void sendRetry(topic, { t: 'act', pid, cid: cid.current, a }).then(ok => { if (!ok) setPending(false); });
+        const myCid = ++cid.current;
+        // the board keeps being resent every few seconds, so compare the position itself, not the message count
+        const at = phaseSig();
+        const fire = () => { void sendRetry(topic, { t: 'act', pid, sess, cid: myCid, a }).then(ok => { if (!ok) setPending(false); }); };
+        fire();
+        // a move lost on the way must not leave the button doing nothing: send the same move again
+        // (the host drops repeats of the same session and cid, so a retry can never play twice)
+        const again = () => { if (phaseSig() === at && cid.current === myCid) fire(); };
+        setTimeout(again, 2500);
+        setTimeout(again, 6000);
         setTimeout(() => setPending(false), 9000);
     };
 
