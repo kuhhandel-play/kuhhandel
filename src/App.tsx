@@ -703,7 +703,9 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     aria-label={s.phase.t === 'turn' && s.turn === meIdx && s.deck.length > 0 ? 'دوس على الكارت عشان تبيعه' : undefined}>
                     <LotCenter s={s} />
                 </div>
-                    {s.phase.t === 'turn' && s.deck.length > 0 ? <div className={'kt-status' + (s.turn === meIdx ? ' is-tap' : '')} role="status" onClick={s.turn === meIdx ? () => dispatch({ type: 'auction' }) : undefined}><small>{s.turn === meIdx ? 'الدور عليك' : 'الدور على ' + s.players[s.turn].name}</small><b>{s.turn === meIdx ? 'دوس على الكارت عشان تبيع' : 'بيكشف كارت'}</b></div> : null}
+                    {s.phase.t === 'turn' && s.deck.length > 0 ? s.turn === meIdx
+                        ? <button type="button" className="kt-status is-tap kt-drawbtn" onClick={() => dispatch({ type: 'auction' })}><small>الدور عليك</small><b>اسحب كارت للبيع</b></button>
+                        : <div className="kt-status" role="status"><small>الدور على {s.players[s.turn].name}</small><b>بيكشف كارت</b></div> : null}
                 {opps.map(({ p, i }, idx) => { const bl0 = (s as any).bluff; const eye0 = !!(bl0 && bl0.p === i && Date.now() < bl0.until); return <div key={i} className={'kt-seat t' + opps.length + '-' + idx + (who === i ? ' is-turn' : '') + (roleOf(i) ? ' is-' + roleOf(i)!.c : '') + (eye0 ? ' is-blown' : '')}>
                     <div className="kt-snm"><span className="kt-av" aria-hidden="true"><PersonIcon /></span><b>{p.name}</b>{eye0 ? <span className="kt-eye" title="فلوسه مكشوفة للكل">👁 {sum(p.money)}</span> : null}{!roleOf(i) && turnSeat === i ? <em>دوره</em> : null}</div>
                     {roleOf(i) ? <div className={'kt-role r-' + roleOf(i)!.c}>{roleOf(i)!.t}</div> : null}
