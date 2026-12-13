@@ -314,7 +314,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         setTimeout(() => {
             if (!stillOpen('turn', 'pick-' + latest.current.turn)) return;
             setPicking(null);
-            setPickNote('الوقت خلص، والعرض الفاضي ماتبعتش. دورك لسه معاك، اختار تاني.');
+            setPickNote('الوقت خلص ومفيش تأكيد إن العرض الفاضي وصل. لو لسه دورك، اختار تاني.');
         }, 3400);
     };
     useEffect(() => { setPicking(null); setPickNote(''); setCounter(false); }, [s.phase.t, s.turn, who, (s.phase as any).stage, (s.phase as any).round]);
@@ -333,7 +333,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
             const A = ANIMALS[picking.animal];
             return <div className="k-panel">
                 <h3>تحدّي {s.players[picking.d].name} على {A.e} {A.n}</h3>
-                <Timer id={'pick-' + s.turn + '-' + picking.d + '-' + picking.animal} secs={60} label="عندك 60 ثانية تحط عرضك، ولو خلصت هيتبعت عرض فاضي" onExpire={expirePick} />
+                <Timer id={'pick-' + s.turn + '-' + picking.d + '-' + picking.animal} secs={60} label="عندك 60 ثانية. بعدها اللعبة بتحاول تبعت عرض فاضي." onExpire={expirePick} />
                 <Picker money={me.money} submitLabel="ابعت العرض" onCancel={() => setPicking(null)}
                     hint="اختار فلوس بتحطها مخفية. ممكن تلف بأوراق الصفر أو من غير ورق خالص (خدعة)."
                     onSubmit={offer => dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer })} />
