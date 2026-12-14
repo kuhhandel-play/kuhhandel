@@ -1011,6 +1011,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
     // one id per page session, so a reload cannot make the host read new moves as repeats of the old ones
     const sess = useRef(Math.random().toString(36).slice(2, 10)).current;
     const pubRef = useRef<null | (() => void)>(null);
+    // the last move that has not been confirmed by the board yet, so a rebuilt link can send it again
+    const resendRef = useRef<null | (() => void)>(null);
     const pubLobbyRef = useRef<null | (() => void)>(null);
     // last time each player was heard from: a seat whose phone is gone must never freeze the table
     const seenAt = useRef(new Map<string, number>());
@@ -1176,7 +1178,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                 }
             }
         };
-        const stop = subscribe(topic, onMsg, setConn);
+        const stop = subscribe(topic, onMsg, ok => { setConn(ok); if (ok) resendRef.current?.(); });
         const stopMe = role === 'guest' ? subscribe(topic + ':' + pid, onMsg, () => {}) : () => {};
         let iv: any;
         if (role === 'guest') {
@@ -1461,8 +1463,9 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
         // a move lost on the way must not leave the button doing nothing: send the same move again
         // (the host drops repeats of the same session and cid, so a retry can never play twice)
         const again = () => { if (phaseSig() === at && cid.current === myCid) fire(); };
-        setTimeout(again, 2500);
-        setTimeout(again, 6000);
+        resendRef.current = again;
+        // keep trying for a while: the room's phone may be asleep, and the move must land when it wakes
+        for (const ms of [2500, 6000, 12000, 22000, 36000]) setTimeout(again, ms);
         setTimeout(() => setPending(false), 9000);
     };
 

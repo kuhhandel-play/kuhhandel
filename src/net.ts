@@ -14,6 +14,33 @@ let wsOpen = false;
 let connecting = false;
 let hb: any = null;
 let rc = 0;
+let lastIn = Date.now();
+let lastBeat = 0;
+// a phone that slept or changed network can leave the socket half-open: no close event ever comes,
+// so everything the player sends disappears and the room still says "connected". Watch for silence
+// (the relay answers a heartbeat every 25s, so 35 quiet seconds mean the link is gone) and rebuild it.
+const SILENT_MS = 24000;
+// tear the socket down locally as well: a dead socket often never fires its own close event
+function rebuild() {
+    const s = ws;
+    ws = null; wsOpen = false; connecting = false;
+    if (hb) { clearInterval(hb); hb = null; }
+    chans.forEach(c => { c.joined = false; c.subs.forEach(x => x.onStatus(false)); });
+    rc = 0;
+    try { s?.close(); } catch { /* ignore */ }
+    setTimeout(connect, 400);
+}
+function kickIfSilent() {
+    if (!ws || !wsOpen) return;
+    if (Date.now() - lastIn < SILENT_MS) return;
+    rebuild();
+}
+if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (Date.now() - lastIn > 8000) rebuild();
+    });
+}
 let ref = 0;
 const nextRef = () => String(++ref);
 const raw = (o: unknown) => { try { ws?.send(JSON.stringify(o)); } catch { /* ignore */ } };
@@ -31,11 +58,15 @@ function connect() {
     try { s = new WebSocket(WS_URL); } catch { connecting = false; setTimeout(connect, 3000); return; }
     ws = s;
     s.onopen = () => {
-        connecting = false; wsOpen = true; rc = 0;
+        connecting = false; wsOpen = true; rc = 0; lastIn = Date.now();
         chans.forEach((c, n) => { c.joined = false; join(n, c); });
-        hb = setInterval(() => raw({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: nextRef() }), 25000);
+        hb = setInterval(() => {
+            if (Date.now() - lastBeat > 8000) { lastBeat = Date.now(); raw({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: nextRef() }); }
+            kickIfSilent();
+        }, 3000);
     };
     s.onmessage = e => {
+        lastIn = Date.now();
         let m: any; try { m = JSON.parse(String(e.data)); } catch { return; }
         const name = typeof m.topic === 'string' && m.topic.startsWith('realtime:') ? m.topic.slice(9) : '';
         const c = name ? chans.get(name) : undefined;
