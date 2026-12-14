@@ -318,6 +318,16 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
         }, 3400);
     };
     useEffect(() => { setPicking(null); setPickNote(''); setCounter(false); }, [s.phase.t, s.turn, who, (s.phase as any).stage, (s.phase as any).round]);
+    // a duel that was on offer when the panel opened can stop being allowed while the player is picking
+    // (the opponent draws or wins a fourth of that animal). The room then refuses the offer without a word,
+    // so the panel must close itself and say why instead of leaving a button that does nothing.
+    const pickGone = 'الكوهاندل ده مابقاش متاح، الحيوان اتغير. اختار تاني.';
+    useEffect(() => {
+        if (!picking) return;
+        if (validTrades(s, meIdx).some(t => t.d === picking.d && t.animal === picking.animal)) return;
+        setPicking(null);
+        setPickNote(pickGone);
+    }, [s, picking]);
 
     if (ph.t === 'over') {
         const sc = scores(s);
@@ -336,10 +346,13 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
                 <Timer id={'pick-' + s.turn + '-' + picking.d + '-' + picking.animal} secs={60} label="عندك 60 ثانية. بعدها اللعبة بتحاول تبعت عرض فاضي." onExpire={expirePick} />
                 <Picker money={me.money} submitLabel="ابعت العرض" onCancel={() => setPicking(null)}
                     hint="اختار فلوس بتحطها مخفية. ممكن تلف بأوراق الصفر أو من غير ورق خالص (خدعة)."
-                    onSubmit={offer => dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer })} />
+                    onSubmit={offer => {
+                        if (!validTrades(s, meIdx).some(t => t.d === picking.d && t.animal === picking.animal)) { setPicking(null); setPickNote(pickGone); return; }
+                        dispatch({ type: 'challenge', d: picking.d, animal: picking.animal, offer });
+                    }} />
             </div>;
         }
-        return <div className={'k-panel' + (trades.length ? '' : ' is-bare')}>
+        return <div className={'k-panel' + (trades.length || pickNote ? '' : ' is-bare')}>
             <h3>دورك. اختار:</h3>
             {pickNote ? <p className="k-hint k-picknote">{pickNote}</p> : null}
             {s.deck.length ? null : <p className="k-hint">مفيش كروت باقية في السوق.</p>}
