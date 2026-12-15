@@ -4351,3 +4351,8 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-app.kt .kt-felt .k-duel .k-lotcard .k-lotval { height: 12px !important; line-height: 12px !important; }
 .k-app.kt .kt-felt .k-duel .k-lotcard b { line-height: 12px !important; }
 .k-app.kt .kt-felt .k-duel .k-lotcard small { line-height: 10px !important; }
+
+/* Keep both hidden-card names inside the same compact duel felt. */
+.k-app.kt .kt-felt .k-duel .k-stack { gap: 2px; }
+.k-app.kt .kt-felt .k-duel .k-sbox { width: 22px; height: 24px; }
+.k-app.kt .kt-felt .k-duel .k-stack small { line-height: 11px; }
