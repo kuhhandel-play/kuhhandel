@@ -4340,3 +4340,14 @@ html.kh-portrait .k-farm-home { display: none !important; }
   min-height: 22px !important; padding-inline: 4px !important; font-size: 10px !important;
 }
 .k-app.kt:has(.kt-drawbtn) .kt-side .kt-act .k-panel:has(.k-tgt-col) { padding-block: 2px !important; }
+
+/* Fit the duel card's existing contents inside the felt on the compact table. */
+.k-app.kt .kt-felt .k-duel .k-lotcard {
+  padding-block: 1px !important;
+  max-height: 100% !important;
+  row-gap: 0 !important;
+}
+.k-app.kt .kt-felt .k-duel .k-lotcard .k-pic { width: 32px !important; height: 32px !important; }
+.k-app.kt .kt-felt .k-duel .k-lotcard .k-lotval { height: 12px !important; line-height: 12px !important; }
+.k-app.kt .kt-felt .k-duel .k-lotcard b { line-height: 12px !important; }
+.k-app.kt .kt-felt .k-duel .k-lotcard small { line-height: 10px !important; }
