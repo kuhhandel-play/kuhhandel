@@ -684,7 +684,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             <div className="k-trophy">{result.won ? '🏆' : '🎖️'}</div>
             <h2>{result.won ? 'مبروك! أنت الفايز' : 'خسرت المرة دي'}</h2>
             {s.phase.t === 'over' ? <ul className="k-result-scores" aria-label="الترتيب النهائي">{scores(s).map((x, i) => ({ ...x, i })).sort((a, b) => b.pts - a.pts).map((x, r) => <li key={x.i} className={r === 0 ? 'is-first' : ''}><span>{r === 0 ? '🏆 ' : ''}{av(x.i)} {s.players[x.i].name}</span><b>{x.pts}</b><small>{x.quartets} مجموعة</small></li>)}</ul> : null}
-            <p className="k-ruleline">النتيجة بتحسب المجموعات الكاملة بس: 4 من نفس الحيوان × قيمته. الفلوس لوحدها مش بتتحسب.</p>
+            <p className="k-ruleline">النتيجة بتحسب المجموعات الكاملة بس: مجموع قيم المجموعات الكاملة × عددها. 4 بقرات = 800، ولو معاك مجموعتين النقط × 2. الفلوس لوحدها مش بتتحسب.</p>
             <p className="k-delta">{result.delta > 0 ? '+' + result.delta + ' نقطة مكافأة' : result.delta < 0 ? result.delta + ' نقطة' : 'نقاط حسابك صفر، مفيش حاجة تتخصم'}</p>
             <p>نقاط حسابك: <b>{result.pts.pts}</b> نقطة • مستوى <b>{result.after}</b>{result.after > result.before ? ' ⬆️ طلعت مستوى!' : result.after < result.before ? ' ⬇️ نزلت مستوى' : ''}</p>
             <small>{result.pts.wins} فوز • {result.pts.losses} خسارة </small>
@@ -1851,7 +1851,7 @@ function AppInner() {
         {overRec ? <div className="k-modalback"><div className="k-modal k-overmodal" dir="rtl" role="dialog" aria-label="نتيجة آخر لعبة">
             <h3>{overRec.won ? 'مبروك! أنت الفايز' : 'خسرت المرة دي'}</h3>
             <ul className="k-result-scores" aria-label="الترتيب النهائي">{overRec.board.slice().sort((a, b) => b.pts - a.pts).map((x, i) => <li key={i} className={i === 0 ? 'is-first' : ''}><span>{i === 0 ? '🏆 ' : ''}{x.name}{x.me ? ' (أنت)' : ''}</span><b>{x.pts}</b><small>{x.quartets} مجموعة</small></li>)}</ul>
-            <p className="k-ruleline">النتيجة بتحسب المجموعات الكاملة بس: 4 من نفس الحيوان × قيمته. الفلوس لوحدها مش بتتحسب.</p>
+            <p className="k-ruleline">النتيجة بتحسب المجموعات الكاملة بس: مجموع قيم المجموعات الكاملة × عددها. 4 بقرات = 800، ولو معاك مجموعتين النقط × 2. الفلوس لوحدها مش بتتحسب.</p>
             <p className="k-hint">نقاط حسابك: <b>{overRec.pts}</b> نقطة • مستوى {overRec.level} • {overRec.wins} فوز • {overRec.losses} خسارة</p>
             <div className="k-row"><button type="button" className="k-btn primary" onClick={() => { clearOver(); setOverRec(null); }}>تمام</button><button type="button" className="k-btn" onClick={() => { clearOver(); setOverRec(null); }}>الرئيسية</button></div>
         </div></div> : null}
