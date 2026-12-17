@@ -392,25 +392,6 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
             </> : <p className="k-hint">{ph.seller === meIdx ? 'انت اللي بتبيع، مش بتهندل. بتستنى الباقيين.' : s.players[who as number].name + ' بيفكر...'}</p>}
         </div>;
     }
-    if (ph.t === 'auction') {
-        const mine = who === meIdx;
-        const done = Object.keys(ph.sealed).length;
-        return <div className="k-panel k-bidpanel">
-            <div className="k-bidinfo">
-                <span className="k-bi"><s>هندلة سرية</s><b>{done}/{ph.order.length}</b></span>
-                <span className="k-bi"><s>البايع</s><b>{s.players[ph.seller].name}</b></span>
-                <span className="k-bi"><s>الدور على</s><b>{mine ? 'انت' : s.players[who as number].name}</b></span>
-            </div>
-            <p className="k-big">هندلة سرية: كل واحد بيحط فلوسه من غير ما حد يشوف ({done}/{ph.order.length})</p>
-            {ph.seller === meIdx ? <p className="k-hint">انت اللي بتبيع، مش بتهندل. بتستنى الباقيين. الهندلات هتتكشف مرة واحدة في الآخر.</p>
-                : !ph.order.includes(meIdx) ? <p className="k-hint">انت بتتفرج على الهندلة السرية.</p>
-                : mine ? <>
-                    <Timer id={'bid-' + ph.i} secs={120} label="وقتك تحط فلوسك (120 ثانية)، ولو خلص هندلتك هتبقى صفر" onExpire={() => { if (stillOpen('auction', 'bid-' + ph.i)) dispatch({ type: 'pass' }); }} />
-                    <Picker key={'sb' + ph.i} money={me.money} submitLabel="ابعت هندلتي" hint={`حط كم فلوس عايز تهندل بيها على الحيوان. محدش هيشوفها لحد ما الكل يخلص. مفيش حاجة = تعدّي.`}
-                        onSubmit={(_o, amt) => dispatch({ type: 'bid', amt })} extra={<button type="button" className="k-btn warn" onClick={() => dispatch({ type: 'pass' })}>عدّي</button>} /></>
-                    : <p className="k-hint">{s.players[who as number].name} بيحط هندلته...</p>}
-        </div>;
-    }
     if (ph.t === 'sellerChoice') {
         const A = ANIMALS[ph.animal];
         if (ph.seller === meIdx) return <div className="k-panel">
@@ -476,8 +457,8 @@ const RULES = [
     'الفلوس بتتدفع أوتوماتيك بأقل زيادة ممكنة، ومفيش فكة.',
     'مفيش شراء بفلوس مش موجودة: اللي معاه أقل من السعر ما بياخدش الكارت.',
     'البلوف: تزايد بأكتر من كاشك مسموح، بس لو كسبت ومعاكش تدفع، الصفقة بتتلغي والكارت بيرجع للبايع والهندلة بتتعاد عليه فوراً، وفلوسك بتتكشف للكل شوية.',
-    'المكشوف ما يزايدش فوق كاشه: بعد ما فلوسك اتكشفت، أي مزايدة أو هندلة سرية منك بتتقص على قد اللي معاك.',
-    'تعادل الهندلة السرية: الكارت بيرجع للبايع وفلوس ما بتتحركش من حد.',
+    'المكشوف ما يزايدش فوق كاشه: بعد ما فلوسك اتكشفت، أي مزايدة منك بتتقص على قد اللي معاك.',
+    'كل البيع علني: كل اللاعبين شايفين كل مزايدة وهي بتحصل، من أول كارت لآخر كارت.',
     'النقط: مجموع قيم المجموعات الكاملة × عددها. 4 بقرات = 800. لو معاك مجموعتين، النقط × 2.',
 ];
 
@@ -528,7 +509,7 @@ function LotCenter({ s }: { s: S }) {
         const amt = ph.t === 'auction' ? 0 : ph.amt;
         const who = ph.t === 'auction' ? '' : s.players[ph.buyer].name;
         return <div className="k-auc"><div className="k-lotcard"><span className="k-lotval" title="قيمة الحيوان">{A.v} جنيه</span><Pic a={ph.animal} /><b>{A.n}</b><small>{ph.t === 'auction' ? 'للهندلة' : 'للبيع'}</small></div>
-            <div className="k-bidchip">{ph.t !== 'auction' ? <><span className="k-coin">🪙</span><small>{who}</small></> : <small>{ph.mode === 'open' ? 'لسه محدش هندل' : '🤫 هندلات سرية'}</small>}</div></div>;
+            <div className="k-bidchip">{ph.t !== 'auction' ? <><span className="k-coin">🪙</span><small>{who}</small></> : <small>لسه محدش هندل</small>}</div></div>;
     }
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
@@ -738,7 +719,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             {(() => { const ph = s.phase as any;
                 if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
                 const sellerName = s.players[ph.seller].name;
-                const line = ph.t === 'auction' ? (ph.mode === 'open' ? (ph.high ? 'أعلى هندلة: ' + ph.high.amt + ' جنيه من ' + s.players[ph.high.p].name : 'لسه محدش هندل') : '🤫 هندلات سرية') : 'أعلى سعر: ' + s.players[ph.buyer].name + ' • ' + ph.amt + ' جنيه';
+                const line = ph.t === 'auction' ? (ph.high ? 'أعلى هندلة: ' + ph.high.amt + ' جنيه من ' + s.players[ph.high.p].name : 'لسه محدش هندل') : 'أعلى سعر: ' + s.players[ph.buyer].name + ' • ' + ph.amt + ' جنيه';
                 return <div className="kt-bid" role="status"><small>🪙 البايع: <u>{sellerName}</u></small><b>{line}</b></div>; })()}
             {(() => { const ph = s.phase as any; const la = (s as any).lastA;
                 if (!la || ph.t === 'auction' || ph.t === 'sellerChoice' || ph.t === 'buyerChoice') return null;
@@ -2046,7 +2027,6 @@ function mockState(n: number, v?: string): S {
     const phase: any = v === 'seller' ? { t: 'sellerChoice', animal: 4, seller: 0, buyer: 2, amt: 80, raises: 0 }
         : v === 'buy' ? { t: 'buyerChoice', animal: 4, seller: 1, buyer: 0, amt: 80, raises: 0 }
         : v === 'trade' ? { t: 'trade', animal: 4, c: 2, d: 0, qty: 1, offer: [10, 10], round: 1, stage: 'defend' }
-        : v === 'sealed' ? { t: 'auction', animal: 4, seller: 1, order: [0, 2], i: 0, high: null, pass: 0, limits: {}, sealed: {}, mode: 'sealed' }
         : v === 'turn' ? { t: 'turn' }
         : v === 'over' ? { t: 'over' }
         : { t: 'auction', animal: 4, seller: 1, order: players.map((_, i) => i).filter(i => i !== 1), i: 0, high: { p: 2, amt: 90 }, pass: 0, limits: {}, sealed: {}, mode: 'open' };

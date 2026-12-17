@@ -162,10 +162,9 @@ function startAuction(s: S) {
         say(s, `اتكشف حمار! كل لاعب خد ${amt} من البنك.`);
     }
     const all = Array.from({ length: n - 1 }, (_, k) => (seller + 1 + k) % n);
-    // sealed rounds: only players who already hold this animal bid (secretly); with fewer than 2 such owners the round stays an open auction among everyone
     if (!s.sold) s.sold = s.players.map(() => 0);
-    // open auction until every player has put 3 animals up for sale; after that every auction is sealed (secret bids, everyone but the seller bids)
-    const mode: 'open' | 'sealed' = s.sold.every(x => x >= SEALED_AFTER) ? 'sealed' : 'open';
+    // every sale is an open auction: everyone sees every bid, from the first card to the last
+    const mode: 'open' = 'open';
     const order = all;
     const limits: Record<number, number> = {};
     order.forEach(p => {
@@ -183,7 +182,7 @@ function reAuction(s: S, card: number, seller: number) {
     delete s.lastA;
     const n = s.players.length;
     const order = Array.from({ length: n - 1 }, (_, k) => (seller + 1 + k) % n);
-    const mode: 'open' | 'sealed' = s.sold.every(x => x >= SEALED_AFTER) ? 'sealed' : 'open';
+    const mode: 'open' = 'open';
     const limits: Record<number, number> = {};
     order.forEach(p => {
         if (s.players[p].human) return;
@@ -195,9 +194,9 @@ function reAuction(s: S, card: number, seller: number) {
     say(s, `${ANIMALS[card].e} ${ANIMALS[card].n} رجعت لـ ${s.players[seller].name} وبيعيد الهندلة عليها.`);
 }
 
-// sealed bids: each player secretly puts an amount, then all are revealed together.
-// The highest wins. A tie for the highest is settled by a random draw among the tied players.
+// every player has put this many animals up for sale before the Kuhhandel duels open
 export const SEALED_AFTER = 3;
+// (the sealed-bid helpers below are no longer reached: every auction is open)
 function notesAr(n: number) { return n === 1 ? 'ورقة واحدة' : n === 2 ? 'ورقتين' : n >= 3 && n <= 10 ? n + ' ورقات' : n + ' ورقة'; }
 // a player whose money is exposed (bluff blown, or barred this auction) may not bid above what he has
 function exposedNoBluff(s: S, ph: Extract<Phase, { t: 'auction' }>, p: number): boolean {
