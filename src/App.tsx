@@ -217,7 +217,7 @@ function MyHand({ animals }: { animals: number[] }) {
     return <span className="kt-hand">{items.map(({ n, a }) => (
         <span key={a} className="kt-hc" title={ANIMALS[a].n}>
             <img className="kt-hc-pic" src={IMGS[a]} alt={ANIMALS[a].n} draggable={false} />
-            <s className="kt-hc-val">{ANIMALS[a].v}</s>
+            <s className={'kt-hc-val' + (ANIMALS[a].v >= 1000 ? ' is-wide' : '')}>{ANIMALS[a].v}</s>
             {n > 1 ? <i>×{n}</i> : null}
         </span>
     ))}</span>;

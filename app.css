@@ -4371,3 +4371,18 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-undo .k-undo-n { min-width: 21px; height: 21px; border-radius: 11px; background: #e8c46a; color: #17301f; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
 .k-undo .k-undo-bar { position: absolute; bottom: 0; right: 0; height: 3px; background: #ffd980; transition: width .25s linear; }
 @media (orientation: landscape) and (max-height: 620px) { .k-undo { min-height: 29px; font-size: 12px; padding: 0 9px 3px; } .k-undo .k-undo-tx s { font-size: 11px; } }
+
+/* Card numbers big and clear, and a «عدّي» you can hit without aiming */
+.k-app.kt .k-bidpanel .k-passbtn.k-passbtn.k-passbtn.k-passbtn.k-passbtn.k-passbtn { min-height: 34px !important; min-width: 72px !important; padding: 0 12px !important; font-size: 14px !important; font-weight: 900 !important; border-radius: 12px !important; }
+.k-app.kt .kt-felt .k-lotval.k-lotval.k-lotval.k-lotval.k-lotval { font-size: 16px !important; min-width: 36px !important; padding: 1px 8px !important; font-weight: 900 !important; border: 2px solid #8a6a1f !important; box-shadow: 0 2px 5px rgba(0,0,0,.4) !important; }
+.kt-seat .k-card-an .k-val.k-val.k-val.k-val.k-val.k-val.k-val.k-val, .k-opp .k-card-an .k-val.k-val.k-val.k-val.k-val.k-val.k-val.k-val, .k-app.kt .kt-mecard .k-card-an .k-val.k-val.k-val.k-val.k-val.k-val.k-val.k-val, .k-app.kt .kt-mecard .k-cards .k-val.k-val.k-val.k-val.k-val.k-val.k-val.k-val { font-size: 12px !important; line-height: 14px !important; font-weight: 900 !important; padding: 0 3px !important; border-radius: 6px !important; background: linear-gradient(180deg, #ffe9a8, #e0b34a) !important; color: #241a04 !important; border: 1px solid #8a6a1f !important; }
+/* the numbers on my own hand cards */
+.k-app.kt .kt-me .kt-hand .kt-hc .kt-hc-val.kt-hc-val.kt-hc-val.kt-hc-val { font-size: 11px !important; line-height: 12px !important; font-weight: 900 !important; color: #241a04 !important; letter-spacing: -.3px !important; background: linear-gradient(180deg, #ffe9a8, #e0b34a) !important; border-radius: 4px !important; padding: 0 1px !important; }
+@media (min-height: 480px) {
+  .k-app.kt .kt-me .kt-hand .kt-hc .kt-hc-val.kt-hc-val.kt-hc-val.kt-hc-val { font-size: 13px !important; line-height: 14px !important; }
+}
+/* a four-digit value stays inside the small hand card */
+.k-app.kt .kt-me .kt-hand .kt-hc .kt-hc-val.is-wide.is-wide.is-wide.is-wide { font-size: 10px !important; line-height: 12px !important; letter-spacing: -.7px !important; padding: 0 !important; }
+@media (min-height: 480px) {
+  .k-app.kt .kt-me .kt-hand .kt-hc .kt-hc-val.is-wide.is-wide.is-wide.is-wide { font-size: 11px !important; line-height: 13px !important; }
+}
