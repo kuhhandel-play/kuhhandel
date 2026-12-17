@@ -4356,3 +4356,8 @@ html.kh-portrait .k-farm-home { display: none !important; }
 .k-app.kt .kt-felt .k-duel .k-stack { gap: 2px; }
 .k-app.kt .kt-felt .k-duel .k-sbox { width: 22px; height: 24px; }
 .k-app.kt .kt-felt .k-duel .k-stack small { line-height: 11px; }
+
+/* a public room opened because no room had players in it: say so right above «ابدأ اللعبة», and it goes away with the lobby */
+.k-norooms { margin: 0; padding: 6px 10px; border-radius: 12px; background: rgba(232,196,106,.16); border: 1px solid rgba(232,196,106,.55); color: #ffe9b8; font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center; }
+@media (orientation: landscape) and (max-height: 620px) { .k-norooms { font-size: 11px; line-height: 1.3; padding: 4px 8px; } }
+.k-lobby .k-norooms { grid-column: 1 / -1; }

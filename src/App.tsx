@@ -852,6 +852,9 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     useEffect(() => { clearOver(); }, []);
     const namesRef = useRef<string[]>(s.players.map(p => p.name));
     const [sure, setSure] = useState(false);
+    // the ✕ asks the same question as the room's ✕: a real dialog in the page, not the browser's own confirm
+    // (some browsers and in-app views drop window.confirm without a trace, and the button then looks dead)
+    const [leaveAsk, setLeaveAsk] = useState(false);
     
     const startFresh = () => { setSure(false); clearOver(); const nn = ['أنت', ...pickBots(n)]; namesRef.current = nn; dispatch0({ type: 'reset', names: nn } as any); };
     const newRound = () => { if (s.phase.t !== 'over') { setSure(true); return; } startFresh(); };
@@ -901,7 +904,14 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     // names are fixed when a game starts: whatever happens to the state, the table keeps showing the same ones
     const sShown: S = namesRef.current.length === s.players.length ? { ...s, players: s.players.map((p, i) => (p.name === namesRef.current[i] ? p : { ...p, name: namesRef.current[i] })) } : s;
     return <>
-        <Game s={sShown} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>ابدأ لعبة جديدة</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />
+        <Game s={sShown} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} onAskLeave={() => setLeaveAsk(true)} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>ابدأ لعبة جديدة</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />
+        {leaveAsk ? <div className="k-modalback" role="dialog" aria-modal="true" aria-label="تأكيد الخروج">
+            <div className="k-modal" dir="rtl">
+                <h3>متأكد إنك عايز تخرج؟</h3>
+                <p className="k-hint">هتخرج من اللعبة وترجع للصفحة الرئيسية. مش هتكمل دورك.</p>
+                <div className="k-row"><button type="button" className="k-btn primary" onClick={() => { setLeaveAsk(false); onExit(); }}>متأكد، اخرج</button><button type="button" className="k-btn" onClick={() => setLeaveAsk(false)}>إلغاء</button></div>
+            </div>
+        </div> : null}
         {sure ? <div className="k-confirm" role="dialog" aria-label="لعبة جديدة"><div className="k-confirm-card">
             <p className="k-confirm-q">تخرج من اللعبة الحالية وتبدأ لعبة جديدة؟</p>
             <div className="k-row"><button type="button" className="k-btn primary" onClick={startFresh}>نعم</button><button type="button" className="k-btn" onClick={() => setSure(false)}>لا</button></div>
@@ -989,7 +999,7 @@ function ChatPanel({ open, onOpen, onClose, msgs, me, onText, onVoice, rec, secs
     </>;
 }
 
-function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFail, showCode = true, typed, resume }: { role: 'host' | 'guest'; name: string; code: string; onExit: () => void; advertise?: boolean; autoStart?: boolean; onFail?: () => void; showCode?: boolean; typed?: boolean; resume?: OSave }) {
+function Online({ role, name, code, onExit: onExit0, advertise, autoStart, noRooms, onFail, showCode = true, typed, resume }: { role: 'host' | 'guest'; name: string; code: string; onExit: () => void; advertise?: boolean; autoStart?: boolean; noRooms?: boolean; onFail?: () => void; showCode?: boolean; typed?: boolean; resume?: OSave }) {
     const onExit = () => { clearOnline(); onExit0(); };
     const topic = topicFor(code);
     const pid = useRef(resume?.pid || makePid()).current;
@@ -1558,6 +1568,7 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, onFai
                         <div className="k-step"><button type="button" disabled={bots <= 0} onClick={() => setBots(bots - 1)}>−</button><span>{bots}</span><button type="button" disabled={lobby.length + bots >= 5} onClick={() => setBots(bots + 1)}>+</button></div>
                     </div>
                     <p className="k-hint k-lobby-x">الإجمالي {total} (اللعبة من 3 لـ 5 لاعبين).</p>
+                    {noRooms && !s ? <p className="k-norooms">مفيش غرف مفتوحة دلوقتي — عملنالك غرفة جديدة. زوّد كمبيوتر وابدأ.</p> : null}
                     <button type="button" className="k-btn primary" disabled={total < 3 || total > 5} onClick={() => start()}>ابدأ اللعبة</button>
                     {total < 3 ? <p className="k-starthint">زوّد كمبيوتر عشان تبدأ — اللعبة من 3 لـ 5 لاعبين.</p> : null}
                 </> : null}
@@ -1650,7 +1661,7 @@ function Auto({ name, onExit }: { name: string; onExit: () => void }) {
     const retry = () => { skip.current.add(code); setTries(x => x + 1); setStage('search'); };
 
     if (stage === 'join') return <Online key={'j' + code} role="guest" name={name} code={code} onExit={onExit} onFail={retry} showCode={false} />;
-    if (stage === 'host') return <Online key={'h' + code} role="host" name={name} code={code} onExit={onExit} advertise autoStart showCode={false} />;
+    if (stage === 'host') return <Online key={'h' + code} role="host" name={name} code={code} onExit={onExit} advertise autoStart noRooms showCode={false} />;
     return <div className="k-app" dir="rtl" lang="ar">
         <header className="k-head"><h1 className="k-title">كوهاندل <i>Kuhhandel</i></h1></header>
         <div className="k-panel">
