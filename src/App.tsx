@@ -533,7 +533,7 @@ function LotCenter({ s }: { s: S }) {
     return <div className="k-deck" aria-label="الكروت الباقية"><span className="k-back"><b>{s.deck.length}</b><small>كارت</small></span><span className="k-back b2" /><span className="k-back b3" /></div>;
 }
 
-function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute, onAskLeave }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; onAskLeave?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
+function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReact, onChat, unreadChat, onVoice, voiceRec, voiceSecs, callOn, callPeers, callMuted, onCallMute, onAskLeave, undo, onUndo }: { s: S; meIdx: number; dispatch: (a: any) => void; online: boolean; top?: React.ReactNode; bottom?: React.ReactNode; onLeave?: () => void; onAskLeave?: () => void; undo?: { left: number; label: string } | null; onUndo?: () => void; reacts?: Bub[]; onReact?: (e: string) => void; onChat?: () => void; unreadChat?: number; onVoice?: () => void; voiceRec?: 'idle' | 'rec' | 'sending'; voiceSecs?: number; callOn?: boolean; callPeers?: number; callMuted?: boolean; onCallMute?: () => void }) {
     const who = actor(s);
     const turnSeat = s.phase.t === 'over' ? null : s.turn;
     const me = s.players[meIdx];
@@ -553,6 +553,12 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
     const [rv, setRv] = useState<NonNullable<S['reveal']> | null>(null);
     useEffect(() => { if (s.reveal && s.reveal.id !== seenRv.current) { seenRv.current = s.reveal.id; if (s.reveal.c === meIdx || s.reveal.d === meIdx) setRv(s.reveal); } }, [s.reveal]);
     useEffect(() => { if (!rv) return; const t = setTimeout(() => setRv(null), 5500); return () => clearTimeout(t); }, [rv]);
+    const undoChip = undo && onUndo && s.phase.t !== 'over' ? <button type="button" className="k-undo" onClick={onUndo} aria-label={'تراجع عن ' + undo.label + ' — باقي ' + undo.left + ' ثانية'}>
+        <span className="k-undo-ic">↩</span>
+        <span className="k-undo-tx">تراجع <s>{undo.label}</s></span>
+        <b className="k-undo-n">{undo.left}</b>
+        <i className="k-undo-bar" style={{ width: Math.max(0, Math.min(100, undo.left * 10)) + '%' }} />
+    </button> : null;
     const opps = s.players.map((p, i) => ({ p, i })).filter(x => x.i !== meIdx).sort((x, y) => ((x.i - meIdx + nP) % nP) - ((y.i - meIdx + nP) % nP));
     const [muted, setM] = useState(isMuted());
     const prev = useRef<S | null>(null);
@@ -740,7 +746,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
                     <b>الفايز: {s.players[la.winner].name} دفع {la.paidW}</b>
                     <b>{la.loser < 0 ? 'محدش دفع حاجة' : 'الخاسر: ' + s.players[la.loser].name + ' دفع ' + la.paidL + (la.paidW > 0 ? ' واستلم ' + la.paidW : '')}</b>
                 </div>; })()}
-            <div className="kt-act">{overResult ? null : <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />}</div>
+            <div className="kt-act">{overResult ? null : <>{undoChip}<Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></>}</div>
             </div>
             <div className={'kt-me kt-mebar' + (who === meIdx ? ' is-turn' : '') + (roleOf(meIdx) ? ' is-' + roleOf(meIdx)!.c : '')}>
                 <div className="kt-mecard">
@@ -770,7 +776,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             </section>
             <div className="k-side" ref={sideRef}>
                 <p className="k-msg" role="status">{s.msg}</p>
-                {overResult ? null : <Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} />}
+                {overResult ? null : <>{undoChip}<Human s={s} dispatch={dispatch} meIdx={meIdx} online={online} /></>}
                 <section className={'k-me' + (who === meIdx ? ' is-turn' : '')}>
                     <div className="k-name"><span className="k-av big">{av(meIdx)}</span>{me.name}{turnSeat === meIdx ? <em>دورك</em> : null}</div>
                     <Badges animals={me.animals} big />
@@ -848,7 +854,7 @@ function plainMove(s: S, w: number): any {
 }
 
 function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resume?: S }) {
-    const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? newGame(a.names) : reduce(st, a), undefined, () => resume || newGame(['أنت', ...pickBots(n)]));
+    const [s, dispatch0] = useReducer((st: S, a: any) => a.type === 'reset' ? newGame(a.names) : a.type === 'restore' ? a.s : reduce(st, a), undefined, () => resume || newGame(['أنت', ...pickBots(n)]));
     useEffect(() => { clearOver(); }, []);
     const namesRef = useRef<string[]>(s.players.map(p => p.name));
     const [sure, setSure] = useState(false);
@@ -858,7 +864,24 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     
     const startFresh = () => { setSure(false); clearOver(); const nn = ['أنت', ...pickBots(n)]; namesRef.current = nn; dispatch0({ type: 'reset', names: nn } as any); };
     const newRound = () => { if (s.phase.t !== 'over') { setSure(true); return; } startFresh(); };
-    const dispatch = dispatch0 as (a: any) => void;
+    // «تراجع»: the last move the player made stays takeable for ten seconds
+    const [undo, setUndo] = useState<{ s: S; label: string; until: number } | null>(null);
+    const [, tick] = useState(0);
+    useEffect(() => {
+        if (!undo) return;
+        const iv = setInterval(() => { if (Date.now() >= undo.until) setUndo(null); else tick(x => x + 1); }, 250);
+        return () => clearInterval(iv);
+    }, [undo]);
+    const UNDOABLE: Record<string, string> = { bid: 'الهندلة', pass: 'العدّي', sellerTake: 'البيع', sellerBuy: 'الشراء', buyerAccept: 'الموافقة على السعر', buyerRaise: 'رفع السعر' };
+    const dispatch = (a: any) => {
+        if (a.type === 'restore' || a.type === 'reset') { setUndo(null); dispatch0(a); return; }
+        const mine = a.by !== undefined ? a.by === 0 : actor(s) === 0;
+        // a new move of mine restarts the ten seconds on the latest move; other players' moves leave it running
+        if (mine && UNDOABLE[a.type]) setUndo({ s, label: UNDOABLE[a.type], until: Date.now() + 10000 });
+        dispatch0(a);
+    };
+    const doUndo = () => { const u = undo; if (!u) return; setUndo(null); dispatch0({ type: 'restore', s: u.s } as any); };
+    const undoLeft = undo ? Math.max(0, Math.ceil((undo.until - Date.now()) / 1000)) : 0;
     useLeaveGuard(s.phase.t !== 'over');
     useEffect(() => { try { if (s.phase.t === 'over') clearSaved(); else localStorage.setItem(SAVE_KEY, JSON.stringify({ s, n, at: Date.now() })); } catch { /* ignore */ } }, [s]);
     const who = actor(s);
@@ -904,7 +927,7 @@ function Solo({ onExit, n = 3, resume }: { onExit: () => void; n?: number; resum
     // names are fixed when a game starts: whatever happens to the state, the table keeps showing the same ones
     const sShown: S = namesRef.current.length === s.players.length ? { ...s, players: s.players.map((p, i) => (p.name === namesRef.current[i] ? p : { ...p, name: namesRef.current[i] })) } : s;
     return <>
-        <Game s={sShown} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} onAskLeave={() => setLeaveAsk(true)} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>ابدأ لعبة جديدة</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />
+        <Game s={sShown} meIdx={0} dispatch={dispatch} online={false} onLeave={onExit} onAskLeave={() => setLeaveAsk(true)} undo={undo && s.phase.t !== 'over' ? { left: undoLeft, label: undo.label } : null} onUndo={doUndo} reacts={reacts} onReact={onReact} bottom={<div className="k-row"><button type="button" className="k-btn small" onClick={newRound}>ابدأ لعبة جديدة</button><button type="button" className="k-btn small" onClick={onExit}>القايمة</button></div>} />
         {leaveAsk ? <div className="k-modalback" role="dialog" aria-modal="true" aria-label="تأكيد الخروج">
             <div className="k-modal" dir="rtl">
                 <h3>متأكد إنك عايز تخرج؟</h3>
