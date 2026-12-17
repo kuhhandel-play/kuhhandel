@@ -173,7 +173,7 @@ function startAuction(s: S) {
     });
     s.sold[seller]++;
     s.phase = { t: 'auction', animal: card, seller, order, i: 0, high: null, pass: 0, limits, sealed: {}, mode };
-    say(s, `${s.players[seller].name} كشف ${ANIMALS[card].e} ${ANIMALS[card].n} للهندلة.`);
+    say(s, `${youDo(s, seller, 'كشف', 'كشفت')} ${ANIMALS[card].e} ${ANIMALS[card].n} للهندلة.`);
 }
 
 // a sale cancelled over a bluff: the card goes back to the seller, who auctions it again right away.
@@ -191,7 +191,7 @@ function reAuction(s: S, card: number, seller: number) {
     // the exposed player cannot bluff again in this auction: everyone knows his money now
     const noOver = s.bluff ? [s.bluff.p] : [];
     s.phase = { t: 'auction', animal: card, seller, order, i: 0, high: null, pass: 0, limits, sealed: {}, mode, noOver };
-    say(s, `${ANIMALS[card].e} ${ANIMALS[card].n} رجعت لـ ${s.players[seller].name} وبيعيد الهندلة عليها.`);
+    say(s, isYou(s, seller) ? `${ANIMALS[card].e} ${ANIMALS[card].n} رجعت ليك والهندلة بتتعاد عليها.` : `${ANIMALS[card].e} ${ANIMALS[card].n} رجعت لـ ${s.players[seller].name} وبيعيد الهندلة عليها.`);
 }
 
 // every player has put this many animals up for sale before the Kuhhandel duels open
@@ -248,7 +248,7 @@ function endAuction(s: S) {
         return endTurn(s);
     }
     s.phase = { t: 'sellerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.high.p, amt: ph.high.amt };
-    say(s, `أعلى سعر من ${s.players[ph.high.p].name}. ${s.players[ph.seller].name} يختار.`);
+    say(s, `أعلى سعر ${fromYou(s, ph.high.p)}. ${youDo(s, ph.seller, 'يختار', 'تختار')}.`);
 }
 
 function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[] | null) {
@@ -265,7 +265,7 @@ function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[]
     if (offerD === null) {
         // accepted: the challenger takes the animal and pays his own hidden offer to the defender
         transfer(s, c, d, ph.offer);
-        say(s, `${nm(d)} قبل عرض ${nm(c)} وسلّم ${qty} ${A.n} ${A.e}.`);
+        say(s, `${youDo(s, d, 'قبل', 'قبلت')} ${offerOf(s, c)} وسلّم ${qty} ${A.n} ${A.e}.`);
     } else {
         const sd = sum(offerD);
         tie = sd === sc;
@@ -273,12 +273,12 @@ function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[]
         const loser = winner === c ? d : c;
         if (tie) {
             // tie: everyone keeps his own money, the challenger gets the animal
-            say(s, `${nm(c)} كسب ${qty} ${A.n} ${A.e} من ${nm(d)}.`); // the log is public: no amounts, no word about a tie
+            say(s, `${youDo(s, c, 'كسب', 'كسبت')} ${qty} ${A.n} ${A.e} ${fromYou(s, d)}.`); // the log is public: no amounts, no word about a tie
         } else {
             // win: the two hidden amounts are swapped. The winner takes the loser's money and the loser takes the winner's money
             transfer(s, c, d, ph.offer);
             transfer(s, d, c, offerD);
-            say(s, `${nm(winner)} كسب ${qty} ${A.n} ${A.e} من ${nm(loser)}.`);
+            say(s, `${youDo(s, winner, 'كسب', 'كسبت')} ${qty} ${A.n} ${A.e} ${fromYou(s, loser)}.`);
         }
     }
     s.reveal = { id: (s.reveal ? s.reveal.id : 0) + 1, c, d, animal, qty, cn: ph.offer.length, dn: offerD ? offerD.length : 0, winner, accepted: offerD === null, tie, paidC: sum(ph.offer), paidD: offerD ? sum(offerD) : 0 };
@@ -287,6 +287,14 @@ function resolveTrade(s: S, ph: Extract<Phase, { t: 'trade' }>, offerD: number[]
     s.players[winner].animals[animal] += qty;
     endTurn(s);
 }
+
+// The human on a solo table is called «أنت», and a third-person sentence breaks on that name
+// («أنت هندل … وفلوسه مش مكفية»). Every line that names a player asks these helpers for the human's
+// own wording instead.
+const isYou = (s: S, i: number) => s.players[i].name === 'أنت';
+const youDo = (s: S, i: number, third: string, second: string) => isYou(s, i) ? 'أنت ' + second : s.players[i].name + ' ' + third;
+const fromYou = (s: S, i: number) => isYou(s, i) ? 'منك' : 'من ' + s.players[i].name;
+const offerOf = (s: S, i: number) => isYou(s, i) ? 'عرضك' : 'عرض ' + s.players[i].name;
 
 export function reduce(prev: S, act: Action): S {
     const s = clone(prev);
@@ -311,7 +319,7 @@ export function reduce(prev: S, act: Action): S {
                     ph.pass = 0;
                     const oi = ph.order.indexOf(by);
                     if (oi >= 0) ph.i = oi;
-                    say(s, `${nm(by)} بيهندل بـ ${act.amt}.`);
+                    say(s, `${youDo(s, by, 'بيهندل', 'بتهندل')} بـ ${act.amt}.`);
                     advanceAuction(s);
                 }
             }
@@ -322,7 +330,7 @@ export function reduce(prev: S, act: Action): S {
                 else {
                     const bidder = ph.order[ph.i];
                     ph.pass++;
-                    s.msg = `${nm(bidder)} عدّى.`;
+                    s.msg = `${youDo(s, bidder, 'عدّى', 'عدّيت')}.`;
                     advanceAuction(s);
                 }
             }
@@ -331,7 +339,7 @@ export function reduce(prev: S, act: Action): S {
             if (ph.t === 'sellerChoice') {
                 if (sum(s.players[ph.seller].money) < ph.amt) return reduce(prev, { type: 'sellerTake' });
                 s.phase = { t: 'buyerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.buyer, amt: ph.amt, raises: ph.raises || 0 };
-                say(s, `${nm(ph.seller)} هيشتري ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بنفس سعر الهندلة. الهندل يزوّد السعر أو يقبل ياخد الفلوس.`);
+                say(s, `${youDo(s, ph.seller, 'هيشتري', 'هتشتري')} ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بنفس سعر الهندلة. الهندل يزوّد السعر أو يقبل ياخد الفلوس.`);
             }
             break;
         case 'buyerAccept':
@@ -340,14 +348,14 @@ export function reduce(prev: S, act: Action): S {
                     const paid = pay(s, ph.buyer, ph.seller, ph.amt);
                     s.players[ph.buyer].animals[ph.animal]++;
                     s.lastA = { a: ph.animal, winner: ph.buyer, loser: ph.seller, paidW: paid, paidL: 0, amt: ph.amt };
-                    say(s, `${nm(ph.buyer)} خد ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} من ${nm(ph.seller)}.`);
+                    say(s, `${youDo(s, ph.buyer, 'خد', 'خدت')} ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} ${fromYou(s, ph.seller)}.`);
                     endTurn(s);
                     break;
                 }
                 const paid = pay(s, ph.seller, ph.buyer, ph.amt);
                 s.players[ph.seller].animals[ph.animal]++;
                 s.lastA = { a: ph.animal, winner: ph.seller, loser: ph.buyer, paidW: paid, paidL: 0, amt: ph.amt };
-                say(s, `${nm(ph.buyer)} قبل. ${nm(ph.seller)} اشترى ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بـ ${ph.amt}.`);
+                say(s, `${youDo(s, ph.buyer, 'قبل', 'قبلت')}. ${youDo(s, ph.seller, 'اشترى', 'اشتريت')} ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} بـ ${ph.amt}.`);
                 endTurn(s);
             }
             break;
@@ -356,7 +364,7 @@ export function reduce(prev: S, act: Action): S {
                 const amt = Math.floor(Number(act.amt));
                 if (!(Number.isFinite(amt) && amt > ph.amt && amt <= sum(s.players[ph.buyer].money))) break; // بلا حد للزيادة: الفلوس بس هي الحد
                 s.phase = { t: 'sellerChoice', animal: ph.animal, seller: ph.seller, buyer: ph.buyer, amt, raises: ph.raises + 1 };
-                say(s, `${nm(ph.buyer)} زوّد السعر لـ ${amt}. ${nm(ph.seller)} يختار تاني.`);
+                say(s, `${youDo(s, ph.buyer, 'زوّد السعر', 'زوّدت السعر')} لـ ${amt}. ${youDo(s, ph.seller, 'يختار', 'تختار')} تاني.`);
             }
             break;
         case 'sellerTake':
@@ -364,7 +372,7 @@ export function reduce(prev: S, act: Action): S {
                 if (sum(s.players[ph.buyer].money) < ph.amt) {
                     // bluff: bid above his money. the sale does not happen and his money is shown to everyone for 2 turns or 30s
                     s.bluff = { p: ph.buyer, turns: 2 * s.players.length, until: Date.now() + 30000 };
-                    say(s, `${nm(ph.buyer)} هندل بـ ${ph.amt} وفلوسه مش مكفية. البيع ما تمش، وفلوس ${nm(ph.buyer)} مكشوفة للكل.`);
+                    say(s, isYou(s, ph.buyer) ? `أنت هندلت بـ ${ph.amt} وفلوسك مش مكفية. البيع ما تمش، وفلوسك مكشوفة للكل.` : `${nm(ph.buyer)} هندل بـ ${ph.amt} وفلوسه مش مكفية. البيع ما تمش، وفلوس ${nm(ph.buyer)} مكشوفة للكل.`);
                     // the card goes back to the seller and is auctioned again right away (محمد's rule)
                     reAuction(s, ph.animal, ph.seller);
                     break;
@@ -372,7 +380,7 @@ export function reduce(prev: S, act: Action): S {
                 const paid = pay(s, ph.buyer, ph.seller, ph.amt);
                 s.players[ph.buyer].animals[ph.animal]++;
                 s.lastA = { a: ph.animal, winner: ph.buyer, loser: ph.seller, paidW: paid, paidL: 0, amt: ph.amt };
-                say(s, `${nm(ph.buyer)} خد ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} من ${nm(ph.seller)}.`);
+                say(s, `${youDo(s, ph.buyer, 'خد', 'خدت')} ${ANIMALS[ph.animal].e} ${ANIMALS[ph.animal].n} ${fromYou(s, ph.seller)}.`);
                 endTurn(s);
             }
             break;
@@ -381,7 +389,7 @@ export function reduce(prev: S, act: Action): S {
                 const t = validTrades(s, s.turn).find(x => x.d === act.d && x.animal === act.animal);
                 if (!t || !owns(s.players[s.turn].money, act.offer)) break;
                 s.phase = { t: 'trade', c: s.turn, d: act.d, animal: act.animal, qty: t.qty, offer: act.offer, round: 1, stage: 'defend' };
-                say(s, `${nm(s.turn)} تحدّى ${nm(act.d)} على ${ANIMALS[act.animal].e} ${ANIMALS[act.animal].n} بعرض مخفي.`);
+                say(s, `${youDo(s, s.turn, 'تحدّى', 'تحدّيت')} ${nm(act.d)} على ${ANIMALS[act.animal].e} ${ANIMALS[act.animal].n} بعرض مخفي.`);
             }
             break;
         case 'accept':
