@@ -389,7 +389,7 @@ export function reduce(prev: S, act: Action): S {
                 const t = validTrades(s, s.turn).find(x => x.d === act.d && x.animal === act.animal);
                 if (!t || !owns(s.players[s.turn].money, act.offer)) break;
                 s.phase = { t: 'trade', c: s.turn, d: act.d, animal: act.animal, qty: t.qty, offer: act.offer, round: 1, stage: 'defend' };
-                say(s, `${youDo(s, s.turn, 'تحدّى', 'تحدّيت')} ${nm(act.d)} على ${ANIMALS[act.animal].e} ${ANIMALS[act.animal].n} بعرض مخفي.`);
+                say(s, `${isYou(s, act.d) ? nm(s.turn) + ' تحدّاك' : `${youDo(s, s.turn, 'تحدّى', 'تحدّيت')} ${nm(act.d)}`} على ${ANIMALS[act.animal].e} ${ANIMALS[act.animal].n} بعرض مخفي.`);
             }
             break;
         case 'accept':

@@ -428,7 +428,7 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
     if (ph.t === 'trade') {
         const A = ANIMALS[ph.animal];
         const cHas = s.players[ph.c].animals[ph.animal], dHas = s.players[ph.d].animals[ph.animal];
-        const head = <p className="k-big">كوهاندل على {arAnimal(A.n, ph.qty)}: {s.players[ph.c].name} عنده {cHas} ضد {s.players[ph.d].name} عنده {dHas}</p>;
+        const head = <p className="k-big">كوهاندل على {arAnimal(A.n, ph.qty)}: {ph.c === meIdx ? 'أنت عندك' : s.players[ph.c].name + ' عنده'} {cHas} ضد {ph.d === meIdx ? 'أنت عندك' : s.players[ph.d].name + ' عنده'} {dHas}</p>;
         if (ph.d === meIdx && ph.stage === 'defend') {
             return <div className="k-panel">{head}
                 <p className="k-big">{s.players[ph.c].name} حط عرض مخفي</p>
@@ -719,7 +719,7 @@ function Game({ s, meIdx, dispatch, online, top, bottom, onLeave, reacts, onReac
             {(() => { const ph = s.phase as any;
                 if (ph.t !== 'auction' && ph.t !== 'sellerChoice' && ph.t !== 'buyerChoice') return null;
                 const sellerName = s.players[ph.seller].name;
-                const line = ph.t === 'auction' ? (ph.high ? 'أعلى هندلة: ' + ph.high.amt + ' جنيه من ' + s.players[ph.high.p].name : 'لسه محدش هندل') : 'أعلى سعر: ' + s.players[ph.buyer].name + ' • ' + ph.amt + ' جنيه';
+                const line = ph.t === 'auction' ? (ph.high ? 'أعلى هندلة: ' + ph.high.amt + ' جنيه ' + (ph.high.p === meIdx ? 'منك' : 'من ' + s.players[ph.high.p].name) : 'لسه محدش هندل') : 'أعلى سعر: ' + (ph.buyer === meIdx ? 'أنت' : s.players[ph.buyer].name) + ' • ' + ph.amt + ' جنيه';
                 return <div className="kt-bid" role="status"><small>🪙 البايع: <u>{sellerName}</u></small><b>{line}</b></div>; })()}
             {(() => { const ph = s.phase as any; const la = (s as any).lastA;
                 if (!la || ph.t === 'auction' || ph.t === 'sellerChoice' || ph.t === 'buyerChoice') return null;
