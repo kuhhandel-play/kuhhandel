@@ -331,9 +331,11 @@ function Human({ s, dispatch, meIdx, online }: { s: S; dispatch: (a: any) => voi
 
     if (ph.t === 'over') {
         const sc = scores(s);
+        // the same order as the result screen: highest score first, not the seating order
+        const rows = sc.map((x, i) => ({ ...x, i })).sort((a, b) => b.pts - a.pts);
         return <div className="k-panel">
             <h2>خلصت اللعبة</h2>
-            <ul className="k-score">{s.players.map((p, i) => <li key={i}><span className="k-name"><span className="k-av">{av(i)}</span>{p.name}</span><b>{sc[i].pts}</b><small>{sc[i].quartets} مجموعة كاملة</small></li>)}</ul>
+            <ul className="k-score">{rows.map(x => <li key={x.i}><span className="k-name"><span className="k-av">{av(x.i)}</span>{s.players[x.i].name}</span><b>{x.pts}</b><small>{x.quartets} مجموعة كاملة</small></li>)}</ul>
             <button type="button" className="k-btn primary" onClick={() => dispatch({ type: 'reset' })}>{online ? 'خروج من الغرفة' : 'العب تاني'}</button>
         </div>;
     }
@@ -1548,7 +1550,8 @@ function Online({ role, name, code, onExit: onExit0, advertise, autoStart, noRoo
         return <>
         <div className="k-app k-lobby" dir="rtl" lang="ar">
             <header className="k-head"><h1>غرفة أونلاين</h1></header>
-            {statusBar}
+            {/* a room that is not there has no connection to show: «متصل» next to «الغرفة دي مش موجودة» is nonsense */}
+            {notFound ? null : statusBar}
             {notFound ? <div className="k-panel k-waitpanel">
                 <h3>الغرفة دي مش موجودة</h3>
                 <p className="k-hint">الغرفة اللي كنت فيها خلصت أو صاحبها قفلها. اتأكد من الكود لو كتبته بنفسك، أو ارجع للرئيسية وابدأ غرفة جديدة.</p>
