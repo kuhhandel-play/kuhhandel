@@ -4386,3 +4386,9 @@ html.kh-portrait .k-farm-home { display: none !important; }
 @media (min-height: 480px) {
   .k-app.kt .kt-me .kt-hand .kt-hc .kt-hc-val.is-wide.is-wide.is-wide.is-wide { font-size: 11px !important; line-height: 13px !important; }
 }
+
+
+/* the «×N» badge sits inside the card corner instead of hanging off it */
+.kt-hc.kt-hc.kt-hc i { top: 2px !important; left: 2px !important; }
+.k-app.kt .kt-mebar .kt-mecard .kt-myhand .k-cards.big .k-card-an.k-card-an.k-card-an.k-card-an.k-card-an i { top: 2px !important; left: 2px !important; }
+.k-seat .k-card-an i, .k-opp .k-card-an i { top: 2px !important; left: 2px !important; }

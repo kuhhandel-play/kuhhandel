@@ -1,6 +1,6 @@
 /* Kuhhandel service worker: a new build takes over at once, and a page never keeps an old shell.
    navigation = network first (a fresh index.html every time), assets = cache first (they are ?v=<build> so they never change). */
-const CACHE = 'kh-20261224-1330';
+const CACHE = 'kh-20261225-1345';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 
